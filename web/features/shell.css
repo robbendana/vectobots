@@ -1,0 +1,349 @@
+/* The laptop shell (Rob, Nov 22 2026): one left menu that is OPEN (about 204 px, words) or THIN (72 px, icons, names on hover), a pin in the brand row
+   to switch, Code first, Apps, Vault and Settings stacked as a list, a drag handle on every side pane, and a live-call mark in both sizes.
+   Laptop only (761 px and up); the phone keeps its bottom tabs. One set of numbers, set once: places are .875rem with an 18 px icon in a 34 px box;
+   a tap is 44 px on a laptop; the list that scrolls ends in a 32 px fade. */
+
+@media (min-width: 761px) {
+  /* ---- hidden: no menu; a 44 px strip in the flow holds one Show button (the chat headers and Docs toolbars are never covered) ---- */
+  .sidebar { position: relative; }
+  .menu-strip { display: none; }
+  .app.menu-hidden > .menu-strip { display: flex; flex: none; width: 44px; padding: 14px 0 0 10px; }
+  .app.menu-hidden > .sidebar { display: none; }
+  /* the hide handle sits on the seam between the menu and the page (a little inside the menu edge, never touching the page): flat, no tile, always seen, a 18 x 40 hit area with the panel icon (Rob, Nov 25 2026: always there so you know you can hide the menu) */
+  .menu-hide { position: absolute; top: 50%; left: 100%; width: 18px; height: 40px; margin: -20px 0 0 -11px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 4px; background: none; color: var(--text-3); z-index: 5; cursor: pointer; transition: color .12s, background .12s; }
+  .menu-hide svg.i { width: 16px; height: 16px; }
+  .menu-hide:hover, .menu-hide:focus-visible { background: var(--hover); color: var(--text); }
+  /* open menu header: the fold arrow, search and the name */
+  .app:not(.rail) .sb-brand:has(> .menu-pin) { gap: 7px; padding-left: 10px; }
+  .app:not(.rail) .sb-brand:has(> .menu-pin) .menu-pin.menu-pin { margin-left: 2px; }
+  .app:not(.rail) .sb-brand:has(> .menu-pin) .icon-btn { width: 26px; min-width: 26px; }
+  .app:not(.rail) .sb-brand:has(> .menu-pin) #search-btn::after { inset: -6px -7px; } /* the 26 px icon keeps its 40 px hit area */
+  .menu-strip { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .menu-strip #menu-show { position: relative; }
+  .menu-strip .show-label { align-self: flex-start; margin-left: 8px; writing-mode: vertical-rl; font-size: .8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-2); cursor: pointer; margin-top: -2px; }
+  .menu-strip .show-label:hover { color: var(--text); }
+  .menu-strip .show-dot { display: none; position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--signal, var(--bone, #8a6a2c)); box-shadow: 0 0 0 2px var(--frame); }
+  .menu-strip #menu-show.has-need .show-dot { display: block; }
+  .strip-call { position: relative; width: 44px; height: 44px; margin-left: -4px; padding: 0; border: 0; border-radius: var(--r-md); background: color-mix(in srgb, var(--ok) 14%, transparent); display: grid; place-items: center; cursor: pointer; }
+  .strip-call[hidden] { display: none; }
+  .strip-call .mc-ico { width: 18px; height: 18px; color: var(--ok); }
+  .strip-call .mc-ico svg { width: 18px; height: 18px; }
+  :root { --sidebar-w: 212px; --rail-w: 72px; } /* the sidebar's own 8 px left gap is inside it: the menu itself is 204 */
+
+  /* ---- the pin: an icon in the brand row, beside search; thin: it sits on the logo tile and shows a chevron on hover ---- */
+  .app:not(.rail) .sb-brand { gap: 8px; padding: 8px 6px 6px 16px; }
+  .app:not(.rail) .sb-brand .icon-btn { width: 28px; height: 30px; min-width: 28px; }
+  .app:not(.rail) .sb-brand .icon-btn + .icon-btn { margin-left: -2px; }
+  .app:not(.rail) .sb-brand .menu-pin::after { inset: -6px -6px -6px 0; } /* a hit area up, down and to the right, never to the left: search keeps its 40 px */
+  .app:not(.rail) .sb-brand .spacer { margin-left: -8px; }
+  .app:not(.rail) .sb-brand b { font-size: 16px; } /* the name is a logo: it keeps its size at every text size so the buttons stay inside the menu */
+  .menu-pin { flex: none; }
+  .menu-pin svg.i { width: 1.125rem; height: 1.125rem; }
+  .app:not(.rail) .menu-pin .mp-shut, .app.rail .menu-pin .mp-open { display: none; }
+  .app.rail .sb-brand { position: relative; padding: 8px 0 4px; width: 100%; justify-content: center; }
+  .app.rail .sb-brand .quilt { width: 28px; height: 28px; }
+  .app.rail .menu-pin { position: absolute; inset: 4px 12px 0; margin: 0; width: auto; height: auto; display: grid; place-items: center; background: none; border-radius: var(--r-md); }
+  .app.rail .menu-pin svg.i { opacity: 0; transition: opacity .12s; }
+  .app.rail .menu-pin:hover, .app.rail .menu-pin:focus-visible { background: var(--bg-3); }
+  .app.rail .menu-pin:hover svg.i, .app.rail .menu-pin:focus-visible svg.i { opacity: 1; }
+  .app.rail .sb-brand:has(.menu-pin:hover) .quilt, .app.rail .sb-brand:has(.menu-pin:focus-visible) .quilt { opacity: 0; }
+  .app.rail #search-btn { display: none; }
+
+  /* ---- one row for every place: Code, Today, Library, Boards, Costs, Apps, Vault, Settings (.875rem, 18 px icon in a 34 px box, words on 71) ---- */
+  .code-row, .foot-tile, .mb-nav-item { min-height: 40px; font-size: .875rem; }
+  .code-row { display: flex; align-items: center; gap: 12px; width: calc(100% - 8px); margin: 0 4px 2px; padding: 4px 10px 4px 12px; border-radius: var(--r-md); font-weight: 700; color: var(--text); background: none; text-align: left; }
+  .code-row:hover { background: var(--hover); }
+  .code-row.active { background: var(--bg-3); }
+  .code-row .cr-ico, .foot-tile .ft-ico { width: 34px; height: 18px; flex: none; display: flex; justify-content: center; align-items: center; }
+  .code-row .cr-ico svg, .foot-tile .ft-ico svg, .mb-nav-icon svg { width: 18px; height: 18px; }
+  .code-row .cr-ico svg { stroke-width: 1.6; } /* the same weight as the other rail icons */
+  .sb-foot { flex-direction: column; align-items: stretch; gap: 0; padding: 4px 0 6px; border-top: 1px solid var(--line-2); margin: 0 4px; }
+  .sb-foot .me, .sb-foot .who { display: none; } /* the account stays under Settings; no lettered circle */
+  .foot-places { flex: none; flex-direction: column; gap: 0; width: 100%; }
+  .app:not(.rail) .sb-foot .foot-tile { flex: none; min-width: 0; width: 100%; justify-content: flex-start; padding: 4px 8px 4px 12px; gap: 12px; text-align: left; font-weight: 600; }
+  .app:not(.rail) .sb-foot .foot-tile .ft-lab { display: inline; }
+  html[data-text] .app:not(.rail) .sb-foot .foot-tile .ft-ico { display: flex; }
+  /* the same at every text size (the text-size rules in sober.css would inset these rows) */
+  html[data-text] .app:not(.rail) .sb-foot { gap: 0; padding: 4px 0 6px; }
+  html[data-text] .app:not(.rail) .sb-foot .foot-tile { padding: 4px 8px 4px 12px; gap: 12px; flex: none; }
+  .app:not(.rail) .sb-foot::before { top: -33px; height: 32px; }
+  /* Today's count sits on its own tile (the thin strip) */
+  .app.rail .mb-nav-item { position: relative; }
+  .app.rail .mb-nav-badge { top: 2px; right: 2px; }
+
+  /* ---- thin strip: 72 wide, 44 taps (the same height as the Bot tiles) ---- */
+  .app.rail .mb-nav-item, .app.rail .foot-tile, .app.rail .code-row, .app.rail .menu-call { width: 44px; height: 44px; min-height: 0; padding: 0; margin-left: auto; margin-right: auto; justify-content: center; }
+  .app.rail .code-row { margin-bottom: 2px; }
+  .app.rail .code-row .cr-ico, .app.rail .foot-tile .ft-ico { width: auto; }
+  .app.rail .nav-group { gap: 2px; padding-bottom: 6px; }
+  .app.rail .sb-foot { border-top: 0; margin: 0; align-items: center; gap: 2px; padding: 6px 0; }
+  .app.rail .cell, .app.rail .cell.wide, .app.rail .cell.rest { width: 48px; min-height: 44px; }
+  .app.rail .code-row .cr-t, .app.rail .sb-recent, .app.rail .rm-side.is-empty { display: none; }
+
+  /* ---- lists that scroll end in a soft 32 px fade, never a cut row ---- */
+  .app.rail .sb-scroll { overflow-y: auto; padding-bottom: 20px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+  .app.rail .wall-box { flex: 0 0 auto; min-height: 0; overflow: visible; max-height: none; }
+  .app:not(.rail) .sb-lower { padding-bottom: 20px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+  .app:not(.rail) .sb-lower .rm-side.is-empty .rm-label > button { white-space: nowrap; }
+  .app:not(.rail) .nav-group { padding-bottom: 0; }
+  .app:not(.rail) .sb-scroll > .rail-sep + .sb-label, .app:not(.rail) .sb-scroll .sb-label:first-child { margin-top: 8px; }
+
+  /* ---- names on hover (thin strip) ---- */
+  .sb-tip { position: fixed; z-index: 60; pointer-events: none; padding: 6px 10px; border-radius: var(--r-md); background: var(--text); color: var(--bg-1); font-size: .875rem; font-weight: 600; line-height: 1.2; white-space: nowrap; box-shadow: var(--shadow-pop); animation: fade .12s both; }
+
+  /* ---- a live call: the Bot's name and a timer in a green row at the top of the open menu; a phone mark in the thin strip; a green dot on the face ---- */
+  .menu-call { display: flex; align-items: center; gap: 2px; margin: 2px 4px 4px; padding: 0 2px 0 8px; min-height: 52px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--text); font-size: .875rem; font-weight: 600; text-align: left; }
+  .menu-call[hidden] { display: none; }
+  .mc-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .mc-ico { width: 18px; height: 18px; flex: none; color: var(--ok); }
+  .mc-ico svg { width: 18px; height: 18px; }
+  .mc-face { flex: none; width: 30px; height: 30px; display: none; }
+  .has-face .mc-face { display: block; }
+  .has-face .mc-ico { display: none; }
+  .mc-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .mc-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.15; }
+  .mc-sub { display: flex; align-items: center; gap: 6px; }
+  .mc-time { font: 600 .8125rem/1 var(--mono); color: var(--text-2); flex: none; }
+  .mc-lvl { flex: 1; min-width: 14px; height: 3px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+  .mc-lvl u { display: block; height: 100%; width: calc(var(--lvl, 0) * 100%); background: var(--ok); border-radius: 2px; transition: width .1s linear; }
+  /* Mute and Hang up: a 32 px neutral circle inside a 40 x 44 hit area; Hang up carries the red mark */
+  .mc-b { position: relative; flex: none; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: var(--text-2); display: grid; place-items: center; cursor: pointer; }
+  .mc-b::before { content: ""; position: absolute; inset: 6px 4px; border-radius: var(--r-f); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .mc-b svg { position: relative; width: 16px; height: 16px; }
+  .mc-b:hover::before { background: var(--bg-4); }
+  .mc-b[aria-pressed="true"] { color: var(--text); }
+  .mc-b[aria-pressed="true"]::before { background: var(--active); box-shadow: inset 0 0 0 1px var(--line-3) }
+  .mc-end { color: var(--danger); }
+  .mc-b:focus-visible, .mc-open:focus-visible { outline: 2px solid var(--accent, var(--text-2)); outline-offset: 1px; border-radius: 8px; }
+  .app.rail .menu-call { margin-top: 2px; margin-bottom: 4px; padding: 0; gap: 0; }
+  .app.rail .menu-call .mc-open { width: 44px; height: 44px; justify-content: center; }
+  .app.rail .menu-call .mc-ico { display: block; }
+  .app.rail .menu-call .mc-face, .app.rail .menu-call .mc-tt, .app.rail .menu-call .mc-b { display: none; }
+  .cell.in-call .fw { position: relative; }
+  .cell.in-call .fw::after { content: ""; position: absolute; right: -2px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px var(--frame); z-index: 3; }
+}
+
+/* ---- the call bar on a phone: above the tabs ---- */
+.phone-call { display: none; }
+@media (max-width: 760px) {
+  .menu-pin, .menu-call { display: none !important; }
+  .phone-call { display: flex; align-items: center; gap: 0; min-height: 56px; padding: 0 4px 0 14px; background: color-mix(in srgb, var(--ok) 16%, var(--frame)); border-top: 1px solid var(--line); font-size: .875rem; font-weight: 600; text-align: left; width: 100%; color: var(--text); }
+  .phone-call[hidden] { display: none; }
+  .phone-call .mc-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+  .phone-call .mc-ico { width: 18px; height: 18px; flex: none; color: var(--ok); }
+  .phone-call .mc-face { flex: none; width: 30px; height: 30px; display: none; }
+  .phone-call.has-face .mc-face { display: block; }
+  .phone-call.has-face .mc-ico { display: none; }
+  .phone-call .mc-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .phone-call .mc-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.15; }
+  .phone-call .mc-sub { display: flex; align-items: center; gap: 8px; }
+  .phone-call .mc-time { font: 600 .8125rem/1 var(--mono); color: var(--text-2); flex: none; }
+  .phone-call .mc-lvl { flex: 1; min-width: 14px; height: 3px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+  .phone-call .mc-lvl u { display: block; height: 100%; width: calc(var(--lvl, 0) * 100%); background: var(--ok); border-radius: 2px; transition: width .1s linear; }
+  .phone-call .mc-b { position: relative; flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--text-2); display: grid; place-items: center; }
+  .phone-call .mc-b::before { content: ""; position: absolute; inset: 6px; border-radius: var(--r-f); background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .phone-call .mc-b svg { position: relative; width: 18px; height: 18px; }
+  .phone-call .mc-b[aria-pressed="true"] { color: var(--text); }
+  .phone-call .mc-b[aria-pressed="true"]::before { background: var(--active); box-shadow: inset 0 0 0 1px var(--line-3) }
+  .phone-call .mc-end { color: var(--danger); }
+}
+
+/* ---- Code: the first row of the left list, above Today and above Chats ---- */
+.code-row .cr-ico { color: var(--text); }
+@media (max-width: 760px) {
+  /* edge 1 = 28 (icon box), words on edge 2 = 76, 48 px tap; the card edge is 14 */
+  .code-row { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 4px 14px 6px; width: calc(100% - 28px); padding: 0 14px; border-radius: var(--r-md); font-size: 1rem; font-weight: 700; color: var(--text); background: none; text-align: left; }
+  .code-row.active { background: var(--bg-3); }
+  .code-row .cr-ico { width: 34px; display: flex; justify-content: center; flex: none; }
+  .code-row .cr-ico svg { width: 1.375rem; height: 1.375rem; stroke-width: 1.8; } /* the same weight as the More page icons */
+}
+.code-page { max-width: 880px; }
+.code-page .code-card { text-align: center; padding: 32px 16px; }
+
+/* ---- drag handles: on the edge of a side pane (laptop only) ---- */
+.pane-grip { display: none; }
+@media (min-width: 761px) {
+  .pane-host { position: relative; }
+  .pane-grip { display: block; position: absolute; top: 0; bottom: 0; left: -7px; width: 14px; cursor: col-resize; z-index: 20; touch-action: none; background: none; }
+  .pane-grip::after { content: ""; position: absolute; top: 50%; left: 5px; width: 4px; height: 36px; margin-top: -18px; border-radius: 2px; background: var(--line-3, var(--line-2)); opacity: .7; transition: opacity .12s; }
+  .pane-grip:hover::after, .pane-grip:focus-visible::after, .pane-grip.drag::after { opacity: 1; background: var(--text-3); }
+  .pane-grip:focus-visible { outline: 2px solid var(--accent, var(--text-2)); outline-offset: -2px; border-radius: 4px; }
+  body.pane-drag { cursor: col-resize; user-select: none; }
+  body.pane-drag iframe { pointer-events: none; }
+  /* a chosen width: the pane keeps it, the chat takes the rest */
+  .screen.pane-host[data-w] { flex: 0 0 var(--pw); width: var(--pw); }
+  .app:has(.screen.pane-host[data-w]:not([hidden])):not(.screen-big) .chat { max-width: none; }
+  .details.pane-host[data-w] { flex: 0 0 var(--pw); width: var(--pw); }
+  .bv-panel.pane-host[data-w] { width: var(--pw); }
+  .rv-layout:has(.rv-rail[data-w]) { grid-template-columns: minmax(0, 1fr) var(--pw, 340px); }
+  .rv-rail.pane-host[data-w] { width: auto; }
+}
+/* The Screen docked beside the chat: the chat is the part that flexes (never under 360). The Screen's default is what is left once the chat has 520,
+   held between 300 and 660 (24 px of gaps and the menu are taken off the window). A width Rob chose (data-w) is his. */
+@media (min-width: 1000px) {
+  .app { --menu-w: var(--sidebar-w); }
+  .app.rail { --menu-w: var(--rail-w); }
+  .app.menu-hidden { --menu-w: 44px; }
+  .app:has(.screen:not([hidden])):not(.screen-big) .chat { flex: 1 1 0; min-width: 360px; max-width: none; }
+  .screen:not([data-w]) { flex: 0 0 clamp(300px, calc(100vw - var(--menu-w) - 544px), 660px); min-width: 300px; }
+}
+.ap-h-other { margin-top: 20px; }
+.code-page .code-gh { margin-top: 16px; }
+.code-page .code-gh .mb-sub { margin: 0 0 12px; }
+.code-page .code-list { margin-top: 16px; }
+
+@media (max-width: 760px) { .menu-strip, .menu-hide { display: none !important; } }
+
+
+/* ======== Free and Pro (see the end of shell.js) ======== */
+/* Free and Pro. One quiet badge, one sheet, one strip. Square corners per BUTTON-STYLE.md; sizes in rem; nothing grows a button. */
+.pro-badge { display: inline-flex; align-items: center; height: 1.125rem; margin-left: .375rem; padding: 0 .3125rem; border-radius: 4px; flex: none; vertical-align: middle;
+  background: var(--hover); color: var(--bone); box-shadow: inset 0 0 0 1px var(--line-2); font: 600 .625rem/1 var(--font); letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+.icon-btn { position: relative; }
+.icon-btn > .pro-badge, .hd-door > .pro-badge { margin: 0; }
+.icon-btn > .pro-badge { position: absolute; right: -.25rem; top: -.25rem; height: .875rem; padding: 0 .1875rem; font-size: .5rem; background: var(--bg-2); }
+.rm-side.is-empty .rm-label > button > .pro-badge { position: static; order: 9; margin: 0 0 0 auto; height: 1.125rem; padding: 0 .3125rem; font-size: .625rem; background: var(--hover); }
+.mb-btn.primary > .pro-badge, .k-btn.primary > .pro-badge { background: transparent; color: var(--p-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-text) 45%, transparent); }
+.ap-tile > .pro-badge { position: absolute; right: .625rem; top: .625rem; margin: 0; }
+.hd-door > .pro-badge { margin-left: auto; }
+
+/* The strip above the footer of the left column */
+.lic-strip { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .125rem; flex: none; width: auto; min-height: 2rem; margin: 10px 6px 4px; padding: .25rem .5rem; position: relative;
+  border: 0; border-radius: var(--r-c); background: transparent; color: var(--text-3); font: 600 .75rem/1.25 var(--font); text-align: left; cursor: pointer; }
+.lic-strip { z-index: 3; }
+.lic-strip[hidden] { display: none; }
+.lic-strip:hover { background: var(--hover); color: var(--text-2); }
+.lic-strip .lic-t { min-width: 0; }
+.lic-strip .lic-go { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-3); }
+.lic-strip::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+@media (max-width: 760px) { .lic-strip { min-height: 2.25rem; margin: 12px 12px 6px; } }
+/* The narrow icon rail has no room for the sentence: a trial shows a short "Pro" mark, a Free plan shows nothing there. */
+.app.rail .lic-strip .lic-t, .app.rail .lic-strip .lic-go { display: none; }
+.app.rail .lic-strip { min-height: 0; align-items: center; margin: 6px 4px 2px; padding: .125rem .25rem; border-radius: 4px; }
+.app.rail .lic-strip[data-short=""] { display: none; }
+.app.rail .lic-strip::before { content: attr(data-short); font-size: .75rem; font-weight: 600; color: var(--text-2); }
+
+/* Asleep Bots: the row is not dimmed and the face is untouched; the name takes the second text colour, the status says Asleep, Wake the team is full strength */
+.cell.asleep .name { color: var(--text-2); }
+.cell.asleep .preview { color: var(--text-3); display: block; -webkit-line-clamp: unset; }
+.cell.asleep .lc-wake { color: var(--text); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-3); display: block; }
+
+/* The upgrade sheet */
+.lc-sheet .lc-lead { margin: 0 0 .75rem; color: var(--text-2); font-size: .9375rem; }
+.lc-sheet .lc-h { font: 600 .75rem/1 var(--font); color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .5rem; }
+.lc-sheet .lc-feats { margin: 0 0 .875rem; padding: 0; list-style: none; display: grid; gap: .25rem; }
+.lc-sheet .lc-feats li { font-size: .875rem; color: var(--text-2); padding-left: .875rem; position: relative; }
+.lc-sheet .lc-feats li::before { content: ""; position: absolute; left: 0; top: .5em; width: 4px; height: 4px; border-radius: 1px; background: var(--text-4); }
+.lc-sheet .lc-feats li.here { color: var(--text); font-weight: 600; }
+.lc-sheet .lc-plans { display: grid; gap: .5rem; margin-bottom: .875rem; }
+.lc-sheet .lc-plan { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .625rem .75rem; border-radius: var(--r-p); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lc-sheet .lc-pt { display: grid; gap: .125rem; min-width: 0; font-size: .875rem; }
+.lc-sheet .lc-pt span { color: var(--text-2); }
+.lc-sheet .lc-pt i { font-style: normal; color: var(--text-3); font-size: .8125rem; display: block; }
+.lc-sheet .lc-plan .k-btn { flex: none; }
+.lc-sheet .lc-key label { display: block; font-size: .8125rem; font-weight: 600; color: var(--text-2); margin-bottom: .375rem; }
+.lc-sheet .lc-row { display: flex; gap: .5rem; align-items: center; }
+.lc-sheet .lc-row .mb-input { flex: 1; min-width: 0; height: var(--c-h); }
+.lc-sheet .lc-row .lc-keybtn { height: var(--c-h); }
+.lc-sheet .lc-plan .k-btn, .lc-sheet .lc-row .lc-keybtn { position: relative; }
+@media (max-width: 760px) { .lc-sheet .lc-row .lc-keybtn::after, .lc-sheet .lc-plan .k-btn::after { content: ""; position: absolute; left: 0; right: 0; top: -.4375rem; bottom: -.4375rem; } }
+.lc-sheet .lc-msg { margin: .375rem 0 0; min-height: 1.1em; font-size: .8125rem; color: var(--text-2); }
+.lc-sheet .lc-msg.bad { color: var(--danger); }
+.lc-sheet .lc-fine { margin: .5rem 0 0; font-size: .8125rem; color: var(--text-3); }
+.k-dialog.lc-sheet { overflow-wrap: anywhere; }
+
+/* Plan page */
+.lc-code { font: 600 .8125rem/1 var(--mono, ui-monospace, monospace); padding: .375rem .5rem; border-radius: var(--r-c); background: var(--hover); margin-right: .5rem; user-select: all; }
+
+/* The badge on the routine form's schedule choice sits beside the word "When" */
+.rt-form .mb-field > .pro-badge { margin: 0 0 .25rem; align-self: flex-start; }
+.rt-form .mb-field > .pro-badge[hidden] { display: none; }
+
+/* ---- laptop left column: more room for Chats, Group chats, Huddles and Sprints ----
+   Costs and Memory sit behind one "More" row; Apps, Vault and Settings are one row of three icons. */
+@media (min-width: 761px) {
+  .app:not(.rail) #nav-main .nav-extra { display: none; }
+  .app.rail #nav-main .nav-more { display: none; }
+  .nav-more .mb-nav-icon, .nav-more > svg { width: 18px; height: 18px; flex: none; }
+  .app:not(.rail) .sb-foot { flex-direction: row; align-items: center; padding: 2px 0 4px; }
+  .app:not(.rail) .sb-foot .foot-places { flex: 1 1 auto; flex-direction: row; gap: 2px; width: auto; }
+  .app:not(.rail) .sb-foot .foot-tile, html[data-text] .app:not(.rail) .sb-foot .foot-tile { flex: 1 1 0; width: auto; justify-content: center; padding: 4px 0; gap: 0; }
+  .app:not(.rail) .sb-foot .foot-tile .ft-lab { display: none; }
+}
+
+/* Thin menu: the button that opens it again is always in view, a small outlined button under the logo (it used to show only on hover). */
+@media (min-width: 761px) {
+  .app.rail .sb-brand { flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 2px; }
+  .app.rail .menu-pin { position: static; inset: auto; width: 28px; height: 20px; min-height: 0; margin: 0 auto; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 4px; background: none; }
+  .app.rail .menu-pin svg.i, .app.rail .menu-pin:hover svg.i { opacity: 1; width: .875rem; height: .875rem; }
+  .app.rail .sb-brand:has(.menu-pin:hover) .quilt, .app.rail .sb-brand:has(.menu-pin:focus-visible) .quilt { opacity: 1; }
+}
+
+/* The count on a thin-menu icon is the number alone, in its colour, with no grey round tile behind it. */
+.app.rail .mb-nav-badge, .app.rail .mb-nav-badge.signal { background: transparent; border-radius: 0; min-width: 0; padding: 0; }
+
+/* ---- Thin menu: the "All Bots" row is one centered number (its name shows on hover), and the plan mark is a small centered chip, not words cut across the strip ---- */
+.app.rail .lic-strip { width: 40px; margin: 6px auto 2px; justify-content: center; box-shadow: inset 0 0 0 1px var(--line-2); }
+
+/* ---------- The thin strip: one logo each for Group chats, Huddles and Sprints, with a count; a click lists them ---------- */
+.rail-lists { display: none; }
+@media (min-width: 761px) {
+  .app.rail .sb-lower, .app.rail .sb-scroll .rail-sep { display: none; }
+  .app.rail .rail-lists:not([hidden]) { display: flex; flex-direction: column; align-items: center; width: 100%; flex: none; gap: 0; padding: 2px 0 4px; }
+  /* the whole column scrolls inside the strip and the row of icons at the bottom stays where it is; a soft shade at an edge says there is more that way (no mask: see standard.css) */
+  .app.rail .sb-scroll { min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 4px;
+    background:
+      linear-gradient(var(--frame, var(--bg-1)) 30%, transparent) 0 0 / 100% 22px no-repeat local,
+      linear-gradient(transparent, var(--frame, var(--bg-1)) 70%) 0 100% / 100% 22px no-repeat local,
+      linear-gradient(color-mix(in srgb, var(--text) 10%, transparent), transparent) 0 0 / 100% 12px no-repeat scroll,
+      linear-gradient(transparent, color-mix(in srgb, var(--text) 10%, transparent)) 0 100% / 100% 12px no-repeat scroll; }
+  .app.rail .sb-scroll::-webkit-scrollbar { display: none; }
+  /* a short laptop (720 high) must show all three kinds without scrolling: the menu icons and the Bots' cells are a little closer, the faces themselves do not change */
+  .app.rail .nav-group { gap: 0; padding-bottom: 4px; }
+  .app.rail .nav-group .mb-nav-item { height: 34px; min-height: 34px; }
+  .app.rail .sb-scroll .cell, .app.rail .sb-scroll .cell.wide { height: 42px; min-height: 42px; }
+  .app.rail .sb-scroll .bot-list.wall, .app.rail .sb-scroll .wall-box { gap: 1px; }
+  .app.rail .sb-foot { padding: 2px 0; gap: 0; }
+  .app.rail .foot-places .foot-tile { min-height: 34px; height: 34px; }
+  .app.rail .sb-scroll .wall-box { flex: none; min-height: 0; max-height: none; overflow: visible; margin: 0; padding: 0; }
+  .rl-kind { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 40px; padding: 0; border: 0; border-radius: var(--r-c); background: none; color: var(--text-2); cursor: pointer; }
+  .rl-kind:hover { background: var(--hover); color: var(--text); }
+  .rl-kind:active { background: var(--active); }
+  .rl-tile { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line-3); }
+  .rl-tile svg { width: 20px; height: 20px; }
+  .rl-kind.on, .rl-kind.on:hover { background: none; color: var(--text); }
+  .rl-kind.on .rl-tile { background: var(--active); box-shadow: inset 0 0 0 1px var(--line-3), 0 0 0 2px var(--frame, var(--bg-1)), 0 0 0 3.5px var(--text-2); }
+  /* the one count badge: a number in a small rounded box (the Bots' "+N" under their faces is the same) */
+  .rl-badge, .app.rail .bots-all { display: flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; border: 0; border-radius: 8px; background: var(--bg-4); box-shadow: none; color: var(--text-2); font: 600 .75rem/16px var(--font, inherit); font-style: normal; }
+  .rl-badge { position: absolute; right: 2px; bottom: 1px; }
+  .app.rail .bots-all { flex: none; width: auto; min-height: 0; margin: 4px auto 2px; gap: 0; cursor: pointer; }
+  .app.rail .bots-all:hover { background: var(--active); color: var(--text); }
+  .app.rail .bots-all > span:not(.ba-n), .app.rail .bots-all svg.i { display: none; }
+  .app.rail .bots-all .ba-n { margin: 0; font-size: .75rem; color: inherit; line-height: 16px; }
+  .rl-dot { position: absolute; left: 3px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 2px var(--frame, var(--bg-1)); }
+  .rl-kind:focus-visible, .rl-fi:focus-visible { outline: 2px solid var(--text-2); outline-offset: -2px; }
+  /* the list beside the strip */
+  .rl-fly { position: fixed; z-index: 60; display: flex; flex-direction: column; min-width: 14rem; max-width: 20rem; max-height: calc(100vh - 16px); overflow-y: auto; padding: 4px; border-radius: var(--r-p); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-pop); }
+  .rl-fh { padding: 6px 8px 4px; color: var(--text-3); font-size: .75rem; font-weight: 600; }
+  .rl-fi { position: relative; display: flex; align-items: center; gap: 10px; flex: none; min-height: 2.75rem; padding: 4px 10px 4px 8px; border: 0; border-radius: var(--r-c); background: none; color: var(--text); font: 600 .875rem/1.25 var(--font, inherit); text-align: left; cursor: pointer; }
+  .rl-fi:hover { background: var(--hover); }
+  .rl-fi:active { background: var(--active); }
+  .rl-fi.on { background: var(--active); }
+  .rl-fn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rl-fi .rl-dot { position: static; flex: none; box-shadow: none; order: 3; }
+  .rl-ic { position: relative; display: block; flex: none; width: 34px; height: 34px; }
+  .rl-group .still { position: absolute; right: 0; top: 0; display: block; width: 20px; height: 20px; }
+  .rl-group .still + .still { right: auto; left: 0; top: 14px; border-radius: 8px; box-shadow: 0 0 0 2px var(--bg-2); }
+  .rl-plus { position: absolute; right: -3px; bottom: -3px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: var(--bg-4); color: var(--text-2); font: 600 .75rem/16px var(--font, inherit); text-align: center; font-style: normal; }
+  .rl-huddle { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--bg-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3), inset 0 -3px 0 var(--cv); }
+  .rl-huddle b { font-size: .875rem; font-weight: 600; line-height: 1; letter-spacing: .02em; }
+  .rl-sprint { display: flex; align-items: center; justify-content: center; }
+  .rl-sprint svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 3; }
+  .rl-trk { stroke: var(--line-3); }
+  .rl-prg { stroke: var(--text-2); stroke-linecap: round; }
+  .rl-sprint b { font-size: .8125rem; font-weight: 600; line-height: 1; }
+  .app.rail .lic-strip { margin: 0 4px; padding: 0 .25rem; min-height: 16px; line-height: 1; box-shadow: none; }
+}
+
+/* Phone: the menu is a full screen with a tab bar, so folding it does nothing there (Rob, Nov 25): no fold or pin buttons on a phone. */
+@media (max-width: 760px) { .menu-pin, .menu-hide, .menu-strip { display: none !important; } }

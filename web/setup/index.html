@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex" />
+  <title>VectoBots setup</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/tokens.css" />
+  <link rel="stylesheet" href="setup.css" />
+</head>
+<body>
+  <!-- Static page: no server, no framework, no analytics, no outside files. Host it anywhere or open it from disk.
+       All words live in the `strings` object in setup.js (en and es). -->
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="6" fill="currentColor"/><circle cx="10" cy="6.4" r="2.1" fill="var(--on-bone)"/><circle cx="6.1" cy="12.9" r="2.1" fill="var(--on-bone)"/><circle cx="13.9" cy="12.9" r="2.1" fill="var(--on-bone)"/></svg>
+        <span id="brand">VectoBots</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="seg" id="lang" role="group" aria-label="Language"></div>
+    </header>
+    <main id="app"><noscript>This page needs JavaScript to make your setup text. It sends nothing anywhere.</noscript></main>
+  </div>
+  <script src="setup.js"></script>
+</body>
+</html>

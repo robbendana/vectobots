@@ -1,0 +1,44 @@
+/* GitHub for Code: sign in, pick a project. Follows the tidy rules: rem sizes 0.75-1.875, weights 400/600/700, one edge. */
+.gh { max-width: 640px; display: flex; flex-direction: column; gap: 12px; padding: 4px 0 24px; }
+.gh-h { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.gh-lead { margin-top: -6px; }
+.gh-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.gh-steps { padding: 4px 14px; }
+.gh-step { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
+.gh-step + .gh-step { border-top: 1px solid var(--line); }
+.gh-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--text-2); font-size: .875rem; font-weight: 600; }
+.gh-t { display: flex; flex-direction: column; min-width: 0; }
+.gh-t b { font-size: 1rem; font-weight: 600; }
+.gh-note { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-lg); background: var(--bg-3); color: var(--text-2); font-size: .875rem; }
+.gh-note .i, .gh-mark .i { flex: none; }
+.gh-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.gh-btns .mb-btn { flex: 1 1 200px; height: 48px; }
+.gh-fine { font-size: .8125rem; }
+.gh-fine a { color: var(--text-2); text-decoration: underline; }
+.gh-err { padding: 10px 14px; border-radius: var(--r-md); background: var(--bg-3); color: var(--text); font-size: .875rem; }
+.gh-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 44px; border-radius: var(--r-md); background: var(--bg-3); }
+.gh-search .mb-input, .modal .gh-search .mb-input, .modal .gh-search .mb-input:not(:focus), .gh-search input.mb-input { flex: 1; min-width: 0; height: 40px; border: 0; background-color: transparent; box-shadow: none; font-size: 1rem; padding: 0; border: 0 !important; background-color: transparent !important; height: 100% !important; }
+.gh-list { padding: 0; overflow: hidden; }
+/* Two classes more than the sheet's own card rule (.sbody .d-card hides overflow), so the box really scrolls. */
+.gh .gh-list.gh-box { max-height: 344px; overflow-x: hidden; overflow-y: auto; }
+.gh-none { padding: 12px 4px; }
+.gh-more { align-self: flex-start; }
+.gh-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; }
+.gh-row + .gh-row { border-top: 1px solid var(--line); }
+.gh-mark { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--bg-3); color: var(--text); border: 1px solid var(--line-2); display: grid; place-items: center; }
+.gh-main { min-width: 0; }
+.gh-main .s-t { font-weight: 600; overflow-wrap: anywhere; }
+.gh-confirm { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.gh-ct { display: flex; flex-direction: column; }
+.gh-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 28px 14px; text-align: center; }
+.gh-foot { display: flex; }
+.gh-row .mb-btn + .mb-btn { margin-left: 4px; }
+/* Phone: every tap is 48 px (the standard sheet makes small buttons 36). Sign out sits on the words' edge, not the card's. */
+@media (max-width: 760px) {
+  .gh .mb-btn, .gh .mb-btn.sm { min-height: 48px !important; }
+  .gh-search { height: 48px; }
+  .gh-foot { padding-left: 14px; }
+  .gh-row { min-height: 64px; }
+  .gh .gh-list.gh-box { max-height: 360px; }
+}
+.gh-fine a.k-learn { color: var(--text-3); }

@@ -1,0 +1,265 @@
+/* MegaBots feature: Today (the page with id "waiting"). Tokens and shared classes live in styles.css. The look is the mockup's Today. */
+.view-body.full > .wt-today { width: 100%; max-width: 980px; margin: 0 auto; padding: 18px 28px 28px; display: flex; flex-direction: column; gap: 22px; flex-shrink: 0; }
+.wt-today section, .wt-today .wt-deck, .wt-colL, .wt-colR { min-width: 0; }
+.wt-deck:empty { display: none; }
+
+/* Greeting with the date beside it (under it on a phone), and the box */
+.wt-hero { display: flex; flex-direction: column; gap: 14px; }
+.wt-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.wt-hero h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+.wt-box { width: 100%; height: 56px; margin-top: 0; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-p);
+  cursor: text; transition: border-color var(--fast); }
+.wt-box:hover { border-color: var(--line-3); }
+.wt-box .ph { flex: 1; min-width: 0; color: var(--text-3); font-size: 1rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-box .pick { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text-2); white-space: nowrap; }
+.wt-box .send { width: 38px; height: 38px; border-radius: 12px; background: var(--bg-4); color: var(--text-2); display: grid; place-items: center; flex-shrink: 0; }
+
+/* Today is one strict grid. The status line (All clear, or the Needs you cards), Ready to review and Working now are full-width bands one under the other, so
+   nothing sits beside a taller neighbour with a hole under it. Inside a band the cards share one set of equal columns (.wt-g, below). */
+.wt-cols { display: flex; flex-direction: column; gap: 22px; }
+.wt-colL, .wt-colR { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.wt-colL:empty { display: none; }
+.wt-colL > :empty, .wt-colR > :empty { display: none; }
+
+/* The card grid: six equal columns, equal gaps, every row the same height. A card spans 2 (three across), 3 (two across) or 6 (alone).
+   The counts come from the cards themselves (no script): 1 fills the row; 2 and 4 are two across; 3 and 6 are three across; 5 is 3 + 2 and 7 is 3 + 2 + 2,
+   where the short last row's cards are wider so the row ends flush with the others. */
+.wt-g { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; align-items: stretch; }
+.wt-g > * { grid-column: span 2; min-width: 0; }
+.wt-g > :only-child { grid-column: span 6; }
+.wt-g > :first-child:nth-last-child(2), .wt-g > :first-child:nth-last-child(2) ~ *,
+.wt-g > :first-child:nth-last-child(4), .wt-g > :first-child:nth-last-child(4) ~ * { grid-column: span 3; }
+.wt-g > :first-child:nth-last-child(5) ~ :nth-child(n+4), .wt-g > :first-child:nth-last-child(7) ~ :nth-child(n+4) { grid-column: span 3; }
+.wt-g > :first-child:nth-last-child(8) ~ :nth-child(n+7) { grid-column: span 3; }
+/* Needs you cards hold up to three buttons, so they go two across at most; a last odd card takes the whole row. */
+.wt-g.wt-g2 > * { grid-column: span 3; }
+.wt-g.wt-g2 > :last-child:nth-child(odd) { grid-column: span 6; }
+
+/* Section heads: the small mono caps label (the mockup's .lbl). The count after Needs you is amber. */
+.wt-head { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 8px 8px; }
+.wt-head h2 { font: 400 .8125rem/1 var(--mono); letter-spacing: 0; text-transform: none; color: var(--text-3); display: inline-flex; gap: 7px; align-items: baseline; }
+.wt-pager { font-weight: 600; color: var(--text-3); letter-spacing: 0; }
+.wt-deck .wt-head:first-child .wt-pager { color: var(--signal); }
+.wt-keys { font: 400 .8125rem/1 var(--mono); color: var(--text-3); }
+.wt-head .grow, .wt-top .grow { flex: 1; min-width: 0; }
+/* The label, the day's spend and the link stay on one line each (a phone squeezed them onto two). */
+.wt-head h2, .wt-day, .wt-more-link { white-space: nowrap; flex-shrink: 0; }
+.wt-day { font: 400 .8125rem/1 var(--mono); color: var(--text-2); margin-right: 6px; }
+.wt-earlier .wt-head { font: 400 .8125rem/1 var(--mono); flex-wrap: wrap; row-gap: 0; }
+.wt-earlier .wt-more-link { margin-left: auto; }
+.wt-more-link { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; min-height: 40px; border-radius: var(--r-sm); font-size: .8125rem; color: var(--text-3); }
+.wt-more-link:hover { color: var(--text); background: var(--bg-3); }
+.wt-resthead { margin-top: 12px; }
+
+/* Needs you cards (the mockup's .card): face, "Name what it wants" and the cost on one line; the question; one chip line; up to three buttons. */
+.wt-cards { gap: 12px; }
+.wt-rest { display: flex; flex-direction: column; gap: 8px; }
+.wt-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border-radius: var(--r-p); background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--signal) 38%, transparent); }
+.wt-card.sel { box-shadow: 0 0 0 3px var(--signal-soft); }
+/* The needs-you glow: a soft amber edge that breathes (one of the few things that loops). */
+.wt-card.cd-hero:not(.cmp)::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; border: 1px solid var(--signal); box-shadow: inset 0 0 22px -14px var(--signal); opacity: 0; animation: glow 3s ease-in-out infinite; }
+/* The poster: the Bot's tile in its colour, faint, behind the top right corner, drifting slowly (the drift is in styles.css). It shows at every width. */
+.wt-card .poster .f-bead { display: none; }
+.wt-card .poster { animation-duration: 40s; }
+/* Only the first card (the one that glows) has a drifting poster; the others rest (Part K: one loud thing). */
+.wt-card:not(.cd-hero) .poster { animation: none; }
+.wt-card .poster { position: absolute; z-index: 0; right: -34px; top: -34px; opacity: .2; pointer-events: none; transform: rotate(8deg); line-height: 0; }
+.wt-card > :not(.poster) { position: relative; z-index: 1; }
+.wt-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wt-who { flex: 1; min-width: 0; font-size: .8125rem; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-who b { font-weight: 600; color: var(--text); font-size: .875rem; }
+/* The small "working" mark on a needs-you card: the working face and the word. No glow, no light, no loop of its own. */
+.wt-top .wk-mark { flex: none; }
+.wt-cost, .wt-left { flex: none; font: 400 .8125rem/1 var(--mono); color: var(--text-2); white-space: nowrap; }
+.wt-left.hot { color: var(--signal); }
+.wt-ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: -4px; }
+.wt-frees { display: inline-flex; align-items: center; gap: 5px; font: 400 .8125rem/1 var(--mono); color: var(--signal); white-space: nowrap; }
+.wt-frees svg.i { width: 12px; height: 12px; }
+.wt-card h3 { font-size: 1rem; font-weight: 600; letter-spacing: -.012em; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.wt-d { font-size: .875rem; color: var(--text-2); line-height: 1.5; overflow-wrap: anywhere; }
+/* The chip line (the mockup's .chip): one line with an ellipsis; a tap shows the whole detail under it. */
+.wt-chip { align-self: flex-start; max-width: 100%; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; border-radius: 9px; background: var(--bg-3); color: var(--text-2); font-size: .8125rem; text-align: left; cursor: pointer; }
+.wt-chip:hover { background: var(--bg-4); }
+.wt-chip svg.i { width: 15px; height: 15px; flex: none; }
+.wt-chip .t { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; line-height: 1.35; } /* up to two lines, then an ellipsis */
+.wt-dfull { display: flex; flex-direction: column; gap: 8px; }
+.wt-dfull[hidden], .wt-menu[hidden] { display: none; }
+.wt-card .approval-detail { margin: 0; padding: 9px 11px; max-height: min(160px, 22vh); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wt-card .approval-rule { margin: 0; }
+/* Buttons: up to three of equal width in one row, the first one amber (a laptop's are 40 px tall, a phone's 48). */
+.wt-btns { display: flex; gap: 8px; margin-top: 2px; }
+.wt-btns .mb-btn { white-space: normal; overflow-wrap: anywhere; flex: 1 1 0; min-width: 0; height: auto; min-height: 40px; padding: 8px 10px; font-size: .875rem; font-weight: 600; border-radius: 11px; background: var(--bg-3); border-color: var(--line-2); color: var(--text); line-height: 1.15; text-align: center; }
+.wt-btns .mb-btn:hover { background: var(--bg-4); }
+.wt-btns .mb-btn.signal { background: var(--signal); border-color: transparent; color: #1a1204; }
+.wt-btns .mb-btn.signal:hover { filter: brightness(1.07); }
+.wt-btns .mb-btn svg.i { width: 15px; height: 15px; flex: none; }
+.wt-morebtn svg.i { transition: transform var(--fast); }
+.wt-morebtn[aria-expanded="true"] svg.i { transform: rotate(180deg); }
+.wt-menu { display: flex; flex-direction: column; gap: 6px; margin-top: -2px; }
+.wt-menu .mb-btn { white-space: normal; overflow-wrap: anywhere; width: 100%; justify-content: flex-start; height: auto; min-height: 40px; padding: 0 14px; font-size: .875rem; font-weight: 600; border-radius: 11px; background: var(--bg-3); border-color: var(--line); color: var(--text-2); }
+.wt-menu .mb-btn:hover { background: var(--bg-4); color: var(--text); }
+.wt-rev { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: start; }
+.wt-rev.nopv { display: block; }
+.wt-pv { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--line-2); background: var(--paper); color: var(--text-3); transition: border-color var(--fast); }
+.wt-pv:hover { border-color: var(--line-3); }
+.wt-pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wt-pv.blank { background: var(--bg-3); }
+.wt-pv.blank svg { width: 28px; height: 28px; }
+
+/* Compact rows (the cards after the third, under "N more"): face, name, question, an arrow. A tap opens the whole card. */
+.wt-tog { display: none; width: 40px; height: 40px; margin: -8px -10px -8px 0; place-items: center; border-radius: var(--r-md); color: var(--text-3); flex: none; }
+.wt-tog:hover { background: var(--bg-3); color: var(--text); }
+.wt-tog svg.i { transition: transform var(--fast); }
+.wt-card.cmp .wt-tog, .wt-card.open .wt-tog { display: inline-grid; }
+.wt-card.open .wt-tog svg.i { transform: rotate(180deg); }
+.wt-card.cmp { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; padding: 11px 14px 12px; cursor: pointer; border-color: var(--line-2); }
+.wt-card.cmp .wt-top { display: contents; }
+.wt-card.cmp .wt-top > .fw, .wt-card.cmp .wt-top > .p { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.wt-card.cmp .wt-who { grid-column: 2; grid-row: 1; padding-right: 36px; }
+.wt-card.cmp .wt-tog { z-index: 2; position: absolute; right: 8px; top: 50%; margin: -16px 0 0; }
+.wt-card.cmp h3 { grid-column: 2; grid-row: 2; font-size: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: 36px; }
+.wt-card.cmp .poster, .wt-card.cmp .wt-extra, .wt-card.cmp .wt-cost, .wt-card.cmp .wt-left { display: none; }
+
+/* Ready to review: result cards with the real preview picture */
+.wt-rcards { gap: 12px; }
+.wt-rcard { display: flex; gap: 12px; align-items: stretch; width: 100%; min-height: 84px; padding: 8px; text-align: left; border-radius: var(--r-p); background: var(--bg-2); border: 1px solid var(--line); transition: border-color var(--fast), transform var(--fast); }
+.wt-rcard:hover { border-color: var(--line-2); transform: translateY(-2px); }
+.wt-rpv { flex: none; width: 104px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, var(--bg-3)); color: var(--text-3); }
+.wt-rpv img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.wt-rpv.blank svg { width: 26px; height: 26px; }
+.wt-rtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 2px 4px 2px 0; justify-content: center; }
+.wt-rtx .wt-qtitle { font-size: .875rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wt-rmeta { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: .8125rem; color: var(--text-3); min-width: 0; }
+.wt-rmeta .ell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Also waiting on others, parked */
+.wt-rows { padding: 0; overflow: hidden; margin: 0; border-radius: var(--r-p); background: var(--bg-2); border: 1px solid var(--line); }
+.wt-qrow { padding: 6px 10px 6px 6px; gap: 8px; min-height: 52px; transition: opacity var(--slow); }
+.wt-qrow.done { opacity: .35; }
+.wt-qmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 6px 8px; border-radius: var(--r-md); text-align: left; transition: background var(--fast); }
+button.wt-qmain:hover { background: var(--bg-3); }
+.wt-qmain .grow { display: flex; flex-direction: column; min-width: 0; }
+.wt-qtitle { font-size: .875rem; font-weight: 600; }
+.wt-qsub { font-size: .8125rem; color: var(--text-3); margin-top: 1px; }
+.wt-qsub em { font-style: normal; color: var(--signal); }
+.wt-qacts { display: flex; gap: 4px; flex-shrink: 0; }
+.wt-disc { min-width: 0; }
+.wt-disc > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; cursor: pointer; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-c); font-size: .875rem; font-weight: 600; }
+.wt-disc > summary::-webkit-details-marker { display: none; }
+.wt-disc > summary:hover { border-color: var(--line-2); }
+.wt-disc > summary .grow { flex: 1; }
+.wt-disc > summary svg { color: var(--text-3); transition: transform var(--move); }
+.wt-disc[open] > summary svg { transform: rotate(90deg); }
+.wt-disc[open] > summary { margin-bottom: 10px; }
+.wt-note { margin: 0 4px 10px; }
+.wt-t { font-size: .8125rem; color: var(--text-3); }
+.wt-jchip { height: 20px; max-width: 200px; font-size: .8125rem; background: var(--bg-4); display: inline-flex; align-items: center; line-height: 20px; flex-shrink: 1; min-width: 0; }
+.wt-jchip .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-live-tiles:empty { display: none; } /* the mount point for the live tiles strip: nothing shows until something mounts */
+
+/* Working now: a tile for each working Bot or Huddle. The tile glows softly in the Bot's colour and a line of light runs along its bottom
+   (the mockup's working cell). A laptop stacks them; a phone scrolls them sideways and they snap. */
+.wt-tiles { gap: 12px; }
+.wt-working > .wt-more { margin-top: 8px; }
+.wt-tile { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 104px; padding: 16px 16px 16px 24px; text-align: left; box-sizing: border-box; border-radius: var(--r-p); background: var(--bg-2); border: 1px solid var(--line); transition: transform var(--fast); }
+.wt-tile:hover { transform: translateY(-2px); }
+/* Only the first three working tiles (two on a phone) glow and run; the rest keep a still coloured ring. While a needs-you card is there, the
+   tiles show only the face (class calm): no glow, no running light. */
+.wt-tile.s-working:not(.lit) { border-color: color-mix(in srgb, var(--cv) 55%, transparent); }
+.wt-tile.calm { border-color: var(--line); }
+.wt-tile::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; }
+.wt-tile.s-working.lit::before { border: 1px solid var(--cv); box-shadow: 0 0 26px -8px var(--cv), inset 0 0 22px -14px var(--cv); animation: glow 3s ease-in-out infinite; }
+.wt-tile.s-working.lit::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--cv), transparent) 0 0 / 42% 100% no-repeat; animation: run 1.5s ease-in-out infinite alternate; }
+.wt-thead { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.wt-thead .grow { display: flex; flex-direction: column; min-width: 0; }
+.wt-tile .wt-qtitle { font-size: .875rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wt-tile .wt-qsub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+.wt-tfoot { display: flex; align-items: center; gap: 8px; min-height: 22px; margin-top: auto; }
+.wt-tfoot .grow { flex: 1; }
+.wt-spend { font: 400 .8125rem/1 var(--mono); color: var(--text-2); }
+.wt-watch { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; color: var(--text-3); }
+.wt-watch svg.i { width: 14px; height: 14px; }
+.wt-more { width: 100%; text-align: left; font-size: .8125rem; color: var(--text-3); gap: 6px; min-height: 40px; }
+button.wt-more:hover { color: var(--text); background: var(--bg-3); }
+.wt-more svg.i { width: 13px; height: 13px; }
+
+/* Earlier today: the mockup's rows (a time, the Bot's face, what it did, what it cost) */
+.wt-frow { min-height: 48px; padding: 8px 16px; gap: 12px; }
+.wt-ftime { width: 62px; flex-shrink: 0; font-size: .8125rem; color: var(--text-3); }
+.wt-fgap { width: 24px; flex-shrink: 0; }
+.wt-ftxt { flex: 1; min-width: 0; font-size: .875rem; line-height: 1.45; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-ftxt b { font-weight: 600; color: var(--text); }
+.wt-fcost { flex: none; min-width: 48px; text-align: right; font-size: .8125rem; color: var(--text-2); white-space: nowrap; }
+.wt-fcost.bad { color: var(--danger); font: 600 .8125rem/1 var(--font); }
+
+/* Teach by answering */
+.wt-teach { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 10px 10px 14px; margin-bottom: 10px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--line-2); font-size: .875rem; }
+.wt-teach > svg.i { color: var(--ok); }
+.wt-teach .q { flex: 1; min-width: 200px; color: var(--text-2); overflow-wrap: anywhere; }
+.wt-teach .q b { color: var(--text); font-weight: 600; }
+.wt-teach-row { width: 100%; }
+.wt-teach-row .wt-teach { width: 100%; max-width: 580px; margin: 0; }
+
+/* All clear (the mockup's .clear): the check draws itself */
+.wt-clear { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--r-p); border: 1px solid var(--line); background: var(--bg-2); }
+.wt-clear .ok { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; }
+.wt-clear .ok svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wt-clear .ok svg path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: draw .5s .2s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.wt-clear-text { min-width: 0; }
+.wt-clear .t { font-size: 1rem; font-weight: 700; }
+.wt-clear .s { color: var(--text-3); }
+
+.wt-flash { animation: wt-flash 2s ease-out; border-radius: var(--r-lg); }
+@keyframes wt-flash { 0% { box-shadow: 0 0 0 3px var(--signal); } 100% { box-shadow: 0 0 0 3px transparent; } }
+
+/* Arriving: bands, tiles and cards enter once, one after another (260 ms each, 40 ms apart, the first eight), when Today opens.
+   A card that is repainted later stays still. */
+.boot .wt-today .mo-enter, .boot .wt-today .wt-box, .boot .wt-today .wt-rows,
+.swap .wt-today .mo-enter, .swap .wt-today .wt-box, .swap .wt-today .wt-rows { animation: pop .26s cubic-bezier(.2, .9, .3, 1.1) backwards; animation-delay: calc(min(var(--i, 0), 8) * 40ms + var(--d0, 0ms)); }
+.boot .wt-today .seen, .swap .wt-today .seen { animation: none; }
+.boot .wt-today .wt-card.seen.answered, .swap .wt-today .wt-card.seen.answered { animation: away .42s cubic-bezier(.5, 0, .8, .4) .16s forwards; }
+.boot .wt-today .mo-enter.seen, .swap .wt-today .mo-enter.seen { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .boot .wt-today .wt-card.seen.answered, .swap .wt-today .wt-card.seen.answered, .wt-card::before, .wt-tile, .wt-tile::before, .wt-tile::after, .wt-clear .ok svg path, .wt-rcard { animation: none !important; transition: none !important; }
+  .wt-tile.s-working::before { opacity: .55; }
+  .wt-tile.s-working::after { display: none; }
+  .wt-card.cd-hero:not(.cmp)::before { opacity: .4; }
+  .wt-clear .ok svg path { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 760px) {
+  .view-body.full > .wt-today { padding: 14px 16px 24px; gap: 22px; }
+  .wt-g, .wt-g.wt-g2 { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .wt-g > *, .wt-g.wt-g2 > *, .wt-g > :only-child, .wt-g > :first-child ~ *, .wt-g.wt-g2 > :last-child:nth-child(odd) { grid-column: auto !important; }
+  .wt-line { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .wt-hero h1 { font-size: 1.5rem; }
+  .wt-box .pick { display: none; }
+  .wt-keys { display: none; }
+  .wt-btns .mb-btn { min-height: var(--c-h); }
+  .wt-btns .mb-btn kbd, .wt-menu .mb-btn kbd { display: none; }
+  .wt-menu .mb-btn { height: 48px; }
+  .wt-chip { min-height: 36px; }
+  .wt-card.cmp { min-height: 64px; }
+  .wt-rev { grid-template-columns: minmax(0, 1fr); }
+  .wt-disc > summary { min-height: 48px; }
+  .wt-more-link { min-height: 48px; padding: 4px 10px; }
+  .wt-qrow { flex-wrap: wrap; padding: 8px; }
+  .wt-qmain { flex: 1 0 100%; padding: 4px; }
+  .wt-qacts { flex: 1 0 100%; flex-wrap: wrap; padding: 0 4px 2px 37px; }
+  .wt-qacts .mb-btn { height: var(--c-h); flex: 1; max-width: 150px; }
+  .wt-more { min-height: 48px; }
+  /* Working tiles: one tidy column on a phone, the same width and gap as every other card. */
+  .wt-tile.lit:nth-child(n+3)::before, .wt-tile.lit:nth-child(n+3)::after { display: none; } /* a phone: two loops at most */
+  .wt-tile { min-height: 112px; }
+  .wt-rpv { width: 88px; }
+  .wt-frow { padding: 8px 14px; align-items: center; }
+  .wt-ftime { display: none; }
+  .wt-ftxt { white-space: normal; overflow: visible; }
+}
+
+/* Touch: a phone's chip and arrow are 48 px; in Calm a lit working tile keeps a still coloured ring, no glow and no running light. */
+@media (max-width: 760px) { .wt-chip { min-height: 48px; } .wt-tog { width: 48px; height: 48px; margin: -12px -14px -12px 0; } }
+html[data-motion="calm"] .wt-tile.s-working.lit { border-color: color-mix(in srgb, var(--cv) 55%, transparent); }
+html[data-motion="calm"] .wt-tile.s-working.lit::before, html[data-motion="calm"] .wt-tile.s-working.lit::after { animation: none; opacity: 0; }

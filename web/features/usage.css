@@ -1,0 +1,43 @@
+/* MegaBots feature: the Spending page. Rows and meters come from the shared Settings styles in styles.css. */
+.usg-box { padding: 18px 18px 16px; }
+.usg-big { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.usg-big b { font-size: 1.875rem; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
+.usg-big span { font-size: .8125rem; color: var(--text-3); }
+.usg-big .spacer { flex: 1; }
+.usg-pace { margin-top: 10px; font-size: .8125rem; }
+.usg-warn { margin-top: 10px; font-size: .8125rem; }
+.usg-warn.warn { color: var(--signal); }
+.usg-warn.bad { color: var(--danger); }
+.usg-chart { padding: 14px 16px; }
+.usg-spark { width: 100%; height: 90px; display: block; }
+.usg-line { fill: none; stroke: var(--text-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.usg-area { fill: color-mix(in srgb, var(--text) 7%, transparent); stroke: none; }
+.usg-spark-labels { display: flex; justify-content: space-between; color: var(--text-3); font: 400 .8125rem/1.2 var(--mono); margin-top: 8px; }
+.usg-hit { fill: transparent; stroke: none; }
+.usg-hit:hover { fill: var(--line); }
+@media (max-width: 760px) {
+  .usg-big b { font-size: 1.5rem; }
+}
+
+/* The Limits list: one row per limit, a mode, an amount and a 75% notice bell. */
+.lim-sec { padding: 12px 14px 4px; font-size: .75rem; color: var(--text-3); }
+.lim-card .lim-sec:first-of-type { padding-top: 4px; }
+.lim-acts { gap: 6px; }
+.lim-row select.lim-mode { height: 38px; min-width: 112px; max-width: 132px; border-radius: var(--r-md); }
+.lim-field { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg-1); flex: 0 0 auto; }
+.lim-field:focus-within { border-color: var(--you); box-shadow: 0 0 0 3px var(--you-soft); }
+.lim-unit { color: var(--text-3); font: 400 .8125rem/1 var(--mono); }
+.lim-field input.lim-num { width: 64px; min-width: 0; min-height: 32px; height: 32px; padding: 0; text-align: right; background: none; border: 0; outline: 0; font: 400 .8125rem/1 var(--mono); color: var(--text); appearance: textfield; -moz-appearance: textfield; }
+.lim-field input.lim-num::-webkit-outer-spin-button, .lim-field input.lim-num::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.lim-bell { color: var(--text-3); }
+.lim-bell.on { color: var(--text); }
+.lim-row.off .s-t { color: var(--text-2); }
+@media (max-width: 760px) {
+  .lim-row { min-height: 47px; }
+  .lim-row > .grow { flex: 1 1 100%; }
+  .lim-row .s-acts { flex: 1 1 100%; margin-left: 0; justify-content: flex-start; flex-wrap: nowrap; }
+  .lim-row select.lim-mode { height: 47px; flex: 1 1 auto; max-width: none; font-size: 1rem; }
+  .lim-field { min-height: 47px; }
+  .lim-field input.lim-num { min-height: 47px; height: 47px; font-size: 1rem; }
+  .lim-row .lim-bell.icon-btn, .lim-row .lim-bell { width: 47px; height: 47px; min-width: 47px; min-height: 47px; }
+}

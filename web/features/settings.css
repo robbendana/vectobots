@@ -1,0 +1,37 @@
+/* MegaBots feature: Settings sections General, Computer, Saved logins. Rows come from the shared Settings styles in styles.css. */
+.st-error { color: var(--danger); margin: 8px 0; font-size: .8125rem; }
+.st-error:empty { display: none; }
+.st-warn { background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); color: var(--text); border-radius: var(--r-lg); padding: 12px 16px; margin: 0 0 16px; font-size: .875rem; }
+.st-box { padding: 0 14px 12px; }
+.st-box:empty { display: none; }
+.st-box > .mb-sub { margin: 0; }
+#st-screen-box:not(:empty) { margin-top: -12px; margin-bottom: 24px; }
+.st-confirm { margin-top: 8px; background: var(--bg-1); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: 14px 16px; font-size: .875rem; line-height: 1.5; }
+.st-confirm-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.st-result { margin-top: 8px; font-size: .875rem; }
+.st-files { margin: 8px 0 0; padding-left: 18px; max-height: 240px; overflow: auto; font: .71875rem/1.6 var(--mono); color: var(--text-2); word-break: break-all; }
+.st-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-card-head .spacer { flex: 1; }
+@media (max-width: 760px) {
+  .st-confirm-btns .mb-btn { flex: 1; }
+}
+/* Text size: three choices side by side. Each "Aa" is drawn at its own absolute size (px on purpose: it must not follow the setting). */
+.ts-row { flex-wrap: wrap; }
+.ts-opts { display: flex; gap: 8px; flex: 1 1 100%; }
+.ts-opt { flex: 1 1 0; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px; text-align: center; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--bg-3); color: var(--text-2); }
+.ts-opt:hover { border-color: var(--line-3); color: var(--text); }
+.ts-opt.on { border-color: var(--you); background: var(--you-soft); color: var(--you); }
+.ts-aa { line-height: 1.1; font-weight: 600; color: inherit; }
+.ts-opt[data-text-size="mockup"] .ts-aa { font-size: 1rem; }
+.ts-opt[data-text-size="large"] .ts-aa { font-size: 1.125rem; }
+.ts-opt[data-text-size="larger"] .ts-aa { font-size: 1.25rem; }
+/* Motion: Lively and Calm, the same row as text size. The mark is a wave or a flat line. */
+.mo-ic { width: 22px; height: 22px; stroke-width: 2; }
+.ts-name { font-size: .8125rem; line-height: 1.2; overflow-wrap: anywhere; }
+
+/* Profile: your round photo, and "about me". */
+.pf-photo { flex-wrap: wrap; gap: 12px; }
+.pf-face .you-face { box-shadow: 0 0 0 2px var(--you-bubble-line); }
+.pf-about { flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.pf-about textarea { flex: 1 1 100%; resize: vertical; min-height: 84px; font: inherit; line-height: 1.45; padding: 10px 12px; }
+.pf-photo [hidden] { display: none; }

@@ -1,0 +1,49 @@
+# Placeholders only. Nothing here is a real id, domain or key.
+# Secrets are NEVER put in this file. See README.md, "Set the secrets".
+name = "checkpoint"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+
+# Where the checkpoint itself answers (a custom domain on the MAIN domain, placeholder).
+# Uncomment and fill in only when Rob has said go. See README step 8.
+# routes = [{ pattern = "<checkpoint-host>", custom_domain = true }]
+
+# Daily clean-up of names whose server has been silent for 90 days.
+[triggers]
+crons = ["17 3 * * *"]
+
+# One KV namespace holds everything (names, hashes, rate counters).
+# Create it, then paste its id here. See README.md.
+[[kv_namespaces]]
+binding = "STORE"
+id = "<kv-namespace-id>"
+
+[vars]
+# The second domain that customer names live under, for example x7k2q.<customer-domain>
+CUSTOMER_DOMAIN = "<customer-domain>"
+# The Cloudflare zone id of that domain (not secret, but still a placeholder here).
+CF_ZONE_ID = "<cloudflare-zone-id>"
+# The only web page allowed to call us from a browser (CORS). Placeholder = nobody.
+SETUP_PAGE_ORIGIN = "<setup-page-origin>"
+# Word used in the emails.
+PRODUCT_NAME = "VectoBots"
+# Polar (license provider). Placeholders until the account exists.
+POLAR_API_BASE = "<polar-api-base>"
+POLAR_ORG_ID = "<polar-organization-id>"
+# Email service (placeholders until Rob picks one and says yes to the price).
+MAIL_API_URL = "<mail-api-url>"
+MAIL_FROM = "<from-address>"
+# Reset-email and recovery routes. OFF until the app side binds them to a per-server
+# credential that Bots cannot read. Do not turn on before that. See README.
+RESET_EMAIL_ENABLED = "0"
+# Optional limits. Defaults are in src/config.js.
+# NAME_PER_IP_PER_DAY = "5"
+# NAME_GLOBAL_PER_WEEK = "40"
+# STALE_DAYS = "90"
+
+# SECRETS (set with `wrangler secret put <NAME>`, never written here):
+#   CF_DNS_TOKEN        Cloudflare API token, DNS edit on the one zone only
+#   ADMIN_SECRET        takedown password (long random)
+#   RESET_SIGNING_KEY   ed25519 seed for reset links (see scripts/gen-keys.js)
+#   POLAR_TOKEN         Polar read token (customer email lookup)
+#   MAIL_API_KEY        email service key

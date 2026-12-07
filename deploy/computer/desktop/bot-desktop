@@ -1,0 +1,197 @@
+#!/bin/sh
+# Starts the desktop on one Bot's screen: wallpaper and icons (PCManFM), a Windows-style
+# taskbar with a Start menu (lxpanel), and the window manager (Openbox), which it becomes.
+# botd runs it with DISPLAY, DBUS_SESSION_BUS_ADDRESS and the Bot's browser settings set, plus:
+#   BOT_NAME      the Bot's name, for the file manager title
+#   BOT_HOME      the Bot's own folder (Desktop, Downloads, Documents, Projects)
+#   BOT_SHARED    the folder all Bots share (WORKSPACE_DIR)
+#   DESKTOP_CONF  this screen's private config folder (rewritten on every start)
+# Installed to /usr/local/bin by install-computer.sh. Safe to run again.
+set -eu
+: "${BOT_HOME:?}" "${BOT_SHARED:?}" "${DESKTOP_CONF:?}"
+SHARE=${DESKTOP_SHARE:-/opt/computer/share/desktop}
+REAL_HOME=${REAL_HOME:-$HOME}
+export REAL_HOME BOT_HOME BOT_SHARED
+
+# The Bot's folders. Desktop shortcuts are links, so the real files stay in one place.
+mkdir -p "$BOT_HOME/Desktop" "$BOT_HOME/Downloads" "$BOT_HOME/Documents" "$BOT_HOME/Projects"
+link() { [ -e "$BOT_HOME/Desktop/$2" ] || [ -L "$BOT_HOME/Desktop/$2" ] || ln -s "$1" "$BOT_HOME/Desktop/$2"; }
+link "$BOT_HOME/Downloads" "Downloads"
+link "$BOT_HOME/Documents" "Documents"
+link "$BOT_HOME/Projects" "Projects"
+link "$BOT_SHARED" "Shared workspace"
+
+# Each screen gets its own settings, so screens never fight over one config file.
+C=$DESKTOP_CONF/config
+D=$DESKTOP_CONF/data
+mkdir -p "$C/pcmanfm/default" "$C/libfm" "$C/lxpanel/default/panels" "$C/openbox" "$C/gtk-3.0" \
+  "$D/applications" "$DESKTOP_CONF/cache"
+export XDG_CONFIG_HOME=$C XDG_DATA_HOME=$D XDG_CACHE_HOME=$DESKTOP_CONF/cache
+export HOME=$BOT_HOME  # "Home" in the file manager is the Bot's folder. Apps that need the real one reset it.
+export GTK2_RC_FILES=$C/gtkrc-2.0 GTK_OVERLAY_SCROLLING=0 NO_AT_BRIDGE=0
+export XDG_CURRENT_DESKTOP=LXDE DESKTOP_SESSION=LXDE
+
+cat > "$C/user-dirs.dirs" <<EOT
+XDG_DESKTOP_DIR="$BOT_HOME/Desktop"
+XDG_DOWNLOAD_DIR="$BOT_HOME/Downloads"
+XDG_DOCUMENTS_DIR="$BOT_HOME/Documents"
+XDG_TEMPLATES_DIR="$BOT_HOME"
+XDG_PUBLICSHARE_DIR="$BOT_HOME"
+XDG_MUSIC_DIR="$BOT_HOME"
+XDG_PICTURES_DIR="$BOT_HOME"
+XDG_VIDEOS_DIR="$BOT_HOME"
+EOT
+echo enabled=False > "$C/user-dirs.conf"
+
+# Look: light Arc windows, Papirus icons, Noto Sans.
+cat > "$C/gtkrc-2.0" <<'EOT'
+gtk-theme-name="Arc"
+gtk-icon-theme-name="Papirus"
+gtk-font-name="Noto Sans 10"
+gtk-toolbar-style=GTK_TOOLBAR_ICONS
+gtk-button-images=0
+gtk-menu-images=1
+EOT
+cat > "$C/gtk-3.0/settings.ini" <<'EOT'
+[Settings]
+gtk-theme-name=Arc
+gtk-icon-theme-name=Papirus
+gtk-font-name=Noto Sans 10
+gtk-menu-images=1
+EOT
+# Sidebar shortcuts in the file manager.
+cat > "$C/gtk-3.0/bookmarks" <<EOT
+file://$BOT_HOME/Downloads Downloads
+file://$BOT_HOME/Documents Documents
+file://$BOT_HOME/Projects Projects
+file://$BOT_SHARED Shared workspace
+EOT
+
+# File manager: double-click to open, delete goes to Trash and asks first, icon view.
+cat > "$C/libfm/libfm.conf" <<'EOT'
+[config]
+single_click=0
+use_trash=1
+confirm_del=1
+confirm_trash=1
+quick_exec=1
+show_internal_volumes=0
+terminal=lxterminal -e %s
+thumbnail_local=1
+[ui]
+big_icon_size=48
+small_icon_size=20
+pane_icon_size=20
+thumbnail_size=96
+show_hidden=0
+[places]
+places_home=1
+places_desktop=1
+places_root=0
+places_computer=0
+places_trash=1
+places_applications=0
+places_network=0
+places_unmounted=0
+EOT
+cat > "$C/pcmanfm/default/pcmanfm.conf" <<'EOT'
+[config]
+bm_open_method=0
+[volume]
+mount_on_startup=0
+mount_removable=0
+autorun=0
+[ui]
+always_show_tabs=0
+hide_close_btn=0
+win_width=980
+win_height=620
+splitter_pos=180
+media_in_new_tab=0
+desktop_folder_new_win=1
+change_tab_on_drop=1
+close_on_unmount=1
+focus_previous=0
+side_pane_mode=places
+view_mode=icon
+show_hidden=0
+sort=name;ascending;
+toolbar=newtab;navigation;home;
+show_statusbar=1
+pathbar_mode_buttons=0
+EOT
+cat > "$C/pcmanfm/default/desktop-items-0.conf" <<EOT
+[*]
+wallpaper_mode=crop
+wallpaper_common=1
+wallpaper=$SHARE/wallpaper.jpg
+desktop_bg=#14325a
+desktop_fg=#ffffff
+desktop_shadow=#000000
+desktop_font=Noto Sans 10
+show_wm_menu=0
+sort=name;ascending;
+show_documents=0
+show_trash=1
+show_mounts=0
+EOT
+
+# Double-clicking a file opens it in a sensible app; web pages open in the Bot's browser.
+cat > "$C/mimeapps.list" <<'EOT'
+[Default Applications]
+inode/directory=pcmanfm.desktop
+text/plain=org.xfce.mousepad.desktop
+text/markdown=org.xfce.mousepad.desktop
+text/csv=org.xfce.mousepad.desktop
+application/json=org.xfce.mousepad.desktop
+application/x-shellscript=org.xfce.mousepad.desktop
+image/png=gpicview.desktop
+image/jpeg=gpicview.desktop
+image/gif=gpicview.desktop
+image/webp=gpicview.desktop
+image/svg+xml=bot-browser.desktop
+application/pdf=bot-browser.desktop
+text/html=bot-browser.desktop
+x-scheme-handler/http=bot-browser.desktop
+x-scheme-handler/https=bot-browser.desktop
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop
+application/msword=libreoffice-writer.desktop
+application/vnd.oasis.opendocument.text=libreoffice-writer.desktop
+application/rtf=libreoffice-writer.desktop
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=libreoffice-calc.desktop
+application/vnd.ms-excel=libreoffice-calc.desktop
+application/vnd.oasis.opendocument.spreadsheet=libreoffice-calc.desktop
+application/vnd.openxmlformats-officedocument.presentationml.presentation=libreoffice-impress.desktop
+application/vnd.ms-powerpoint=libreoffice-impress.desktop
+application/vnd.oasis.opendocument.presentation=libreoffice-impress.desktop
+EOT
+cp "$C/mimeapps.list" "$D/applications/mimeapps.list"
+
+# LibreOffice: no "Tip of the day" or "What's new" on first open. Kept if the user changes settings later.
+LO=$C/libreoffice/4/user
+if [ ! -f "$LO/registrymodifications.xcu" ]; then
+  mkdir -p "$LO"
+  cat > "$LO/registrymodifications.xcu" <<'EOT'
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<item oor:path="/org.openoffice.Office.Common/Misc"><prop oor:name="ShowTipOfTheDay" oor:op="fuse"><value>false</value></prop></item>
+<item oor:path="/org.openoffice.Office.Common/Misc"><prop oor:name="FirstRun" oor:op="fuse"><value>false</value></prop></item>
+<item oor:path="/org.openoffice.Setup/Product"><prop oor:name="ooSetupLastVersion" oor:op="fuse"><value>99.0</value></prop></item>
+<item oor:path="/org.openoffice.Office.Common/Save/Document"><prop oor:name="WarnAlienFormat" oor:op="fuse"><value>false</value></prop></item>
+</oor:items>
+EOT
+fi
+
+# Taskbar.
+cp "$SHARE/panel" "$C/lxpanel/default/panels/panel"
+printf '[Command]\nFileManager=bot-desktop-open files\nTerminal=bot-desktop-open terminal\nLogout=true\n' > "$C/lxpanel/default/config"
+
+# Window manager: our theme, one desktop, Windows-style title buttons (minimize, maximize, close).
+sed -e 's|<name>Clearlooks</name>|<name>SuperBot</name>|' \
+    -e 's|<titleLayout>[A-Z]*</titleLayout>|<titleLayout>NLIMC</titleLayout>|' \
+    -e '/<desktops>/,/<\/desktops>/ s|<number>[0-9]*</number>|<number>1</number>|' \
+    -e 's|<name>sans</name>|<name>Noto Sans</name>|' \
+    /etc/xdg/openbox/rc.xml > "$C/openbox/rc.xml"
+
+# Openbox starts the taskbar and desktop once it is running, then stays in front.
+exec openbox --config-file "$C/openbox/rc.xml" --startup "sh -c 'lxpanel --profile default & pcmanfm --desktop --profile default &'"

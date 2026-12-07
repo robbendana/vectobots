@@ -1,0 +1,10 @@
+# Wakes the update helper when the app drops a request into the inbox (the Install button, Check now, Go back).
+[Unit]
+Description=Watch the update inbox
+
+[Path]
+DirectoryNotEmpty=/var/lib/botd-update/inbox
+Unit=botd-update.service
+
+[Install]
+WantedBy=multi-user.target

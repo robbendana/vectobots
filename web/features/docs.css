@@ -1,0 +1,106 @@
+/* Editable Docs. Sober: no motion. The changed-word colours are defined once, here. */
+:root { --dx-add: rgba(35, 109, 70, .16); --dx-add-line: #236d46; --dx-del: rgba(138, 58, 46, .12); --dx-del-ink: #8a3a2e; }
+.dx-tools { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .5rem .75rem; }
+.dx-st { color: var(--text-3); font-size: .8125rem; }
+.dx-ta { width: 100%; min-height: 60vh; box-sizing: border-box; font: inherit; line-height: 1.6; padding: 1rem; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-1); color: inherit; resize: vertical; }
+.dx-ins { background: var(--dx-add); border-bottom: 2px solid var(--dx-add-line); border-radius: 2px; color: inherit; }
+.dx-bar { display: grid; gap: .5rem; padding: .6rem .9rem; margin-top: 1rem; background: var(--bg-2); border-top: 1px solid var(--line-2); }
+.dx-barrow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.dx-bl { flex: 1; min-width: 8rem; font-weight: 600; }
+.dx-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.dx-list li { border-top: 1px solid var(--line-2); padding-top: .6rem; display: grid; gap: .3rem; }
+.dx-list del { background: var(--dx-del); color: var(--dx-del-ink); text-decoration: line-through; }
+.dx-list ins { background: var(--dx-add); text-decoration: none; border-bottom: 2px solid var(--dx-add-line); }
+.dx-li { display: flex; gap: .5rem; flex-wrap: wrap; }
+.dx-ask { display: none; }
+/* The request box shows only while a passage is quoted (or a Bot is working), and stays on screen above the bottom bar. */
+.dx-ask.open, .dx-ask:has(.q-dock, .q-cards, .dx-wait:not([hidden])) { display: block; position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: 4.5rem; width: min(780px, calc(100vw - 1.5rem)); box-sizing: border-box;
+  padding: .6rem; background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
+.dx-ask:not(.open):not(:has(.q-cards)) .dx-row { display: none; }
+.dx-row { display: flex; gap: .5rem; align-items: flex-end; }
+.dx-row textarea { flex: 1; min-width: 0; height: auto; min-height: 5.5rem; line-height: 1.4; padding-block: .5rem; resize: none; }
+.dx-wait { display: flex; align-items: center; gap: .75rem; padding: .5rem .75rem; margin-bottom: .5rem; background: var(--bg-2); border-radius: 10px; font-weight: 600; }
+.dx-wait span { flex: 1; }
+
+/* A Doc has no comments, so the empty "Comments" card goes too. */
+.rv-file.dx-doc .rv-box:has(> #rv-comments) { display: none; }
+.rv-file.dx-doc #rv-actions, .rv-file.dx-doc #rv-comments, .rv-file.dx-doc #rv-tools, .rv-file.dx-doc #rv-send, .rv-file.dx-doc .rb-dock { display: none; }
+
+.dx-fmt { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.dx-fmt .k-btn { min-width: 2.5rem; font-weight: 700; }
+.dx-f-italic { font-style: italic; }
+
+/* The formatted editor looks like the page you read, with a quiet frame so you can tell it is open for typing. */
+.dx-rich, .dx-rich:focus, .dx-rich:focus-visible { min-height: 60vh; outline: none !important; border: 0 !important; box-shadow: none !important; background: transparent; padding: 0; }
+#rv-doc:has(.dx-rich, textarea.dx-ta) { box-shadow: 0 0 0 1px var(--line-2); }
+#rv-doc:has(.dx-rich:focus, textarea.dx-ta:focus) { box-shadow: 0 0 0 1px var(--line-2); }
+.dx-ta { border: 0; background: transparent; padding: 0; }
+.dx-tools.dx-editing { display: block; position: sticky; top: 0; z-index: 5; background: var(--bg-1); padding: .375rem .75rem; border-bottom: 1px solid var(--line-2); }
+.dx-row1 { display: flex; align-items: center; gap: .25rem; }
+.dx-row1 .dx-fmt { flex: 0 0 auto; }
+.dx-fmt .k-btn { min-width: 2.25rem; padding-left: .5rem; padding-right: .5rem; }
+.dx-done { margin-left: auto; }
+.dx-row1 { flex-wrap: wrap; row-gap: .25rem; }
+.dx-row1 [data-dx=dl] { margin-left: .25rem; }
+@media (max-width: 640px) { .dx-row1 [data-dx=dl] { margin-left: auto; } .dx-row1 .dx-done { margin-left: 0; } }
+.dx-tools.dx-editing .dx-st { margin-top: .125rem; min-height: 1.1rem; }
+.dx-mode-row { margin-left: .25rem; }
+.dx-modeunder { display: none; padding: .75rem; }
+@media (max-width: 640px) { .dx-row1 .dx-mode-row { display: none; } .dx-modeunder { display: block; } }
+.dx-link { display: flex; gap: .5rem; flex: 1 0 100%; }
+.dx-link input { flex: 1; min-width: 0; }
+.dx-kept { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .5rem .75rem; background: var(--bg-2); border-bottom: 1px solid var(--line-2); font-weight: 600; }
+.dx-kept span { flex: 1 1 12rem; }
+.dx-note { margin-top: .125rem; font-size: .8125rem; color: var(--text-3); }
+.dx-fmt .k-btn { position: relative; }
+.dx-fmt .k-btn::after { content: ""; position: absolute; inset: -4px -2px; } /* an unseen strip: the tap area grows, the button does not */
+/* The Doc's paper stays light in the dark theme, so the Edit and Ask bar drawn on it takes the paper's colours (dark ink, light button). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dx-tools .k-btn { background: #fff; color: #1d1d1b; border-color: #bdb9ae; box-shadow: none; }
+  :root:not([data-theme="light"]) .dx-tools .dx-st { color: #5a5750; }
+}
+:root[data-theme="dark"] .dx-tools .k-btn { background: #fff; color: #1d1d1b; border-color: #bdb9ae; box-shadow: none; }
+:root[data-theme="dark"] .dx-tools .dx-st { color: #5a5750; }
+/* A Markdown Doc's page keeps its own margins. The general .md rule (media.css) sets side padding to 0 and had won over .rv-doc, so the words touched the paper's left edge. */
+.rv-stage.file.doc .rv-doc.md { padding: 36px 44px 56px; }
+@media (max-width: 760px) { .rv-stage.file.doc .rv-doc.md { padding: 22px 18px 36px; } }
+
+/* The editor bar and the status line sit on the Doc's paper, so they wear the paper's colours in every theme (the sheet is not paper). */
+.dx-tools.dx-editing, #dx-foot, .dx-tools:has(.ed-bar) { background: var(--paper); color: #1b1c1f; border-color: rgba(0, 0, 0, .12); }
+.dx-tools .k-ibtn { color: #3a3833; }
+.dx-tools .k-ibtn:hover { background: rgba(0, 0, 0, .06); color: #1b1c1f; }
+.dx-tools .k-ibtn.on, .dx-tools .k-ibtn[aria-pressed="true"] { background: rgba(0, 0, 0, .09); color: #1b1c1f; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22); }
+.dx-tools .ed-b.done { background: #1d1d1b; color: #fff; box-shadow: none; }
+.dx-tools .ed-sep { background: rgba(0, 0, 0, .14); }
+.dx-tools .dx-st, #dx-foot, #dx-foot .dx-st, .dx-tools .ed-n { color: #5a5750; }
+#dx-foot { border-top: 1px solid rgba(0, 0, 0, .12); }
+.dx-tools .k-field { background: #fff; color: #1b1c1f; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); }
+
+/* Richer Doc blocks: checklist, quote, code block, divider, table, outline, focus. */
+.dx-ta li.tk, #rv-doc li.tk { list-style: none; position: relative; margin-left: -1.25rem; padding-left: 1.75rem; }
+.dx-ta li.tk::before, #rv-doc li.tk::before { content: ""; position: absolute; left: .25rem; top: .32em; width: 1rem; height: 1rem; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 3px; opacity: .7; cursor: pointer; }
+.dx-ta li.tk[data-tk="1"]::before, #rv-doc li.tk[data-tk="1"]::before { background: currentColor; opacity: .85; box-shadow: inset 0 0 0 2px var(--paper, #fff); }
+.dx-ta li.tk[data-tk="1"], #rv-doc li.tk[data-tk="1"] { text-decoration: line-through; opacity: .7; }
+.dx-ta blockquote, #rv-doc blockquote { margin: .75rem 0; padding: .1rem 1rem; border-left: 3px solid currentColor; opacity: .85; }
+.dx-ta pre, #rv-doc pre { margin: .75rem 0; padding: .75rem 1rem; border-radius: 6px; background: rgba(127,127,127,.14); font: .875rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-x: auto; }
+.dx-ta hr, #rv-doc hr { border: 0; border-top: 1px solid currentColor; opacity: .35; margin: 1.25rem 0; }
+.dx-ta table, #rv-doc table:not(.sx-grid) { border-collapse: collapse; margin: .75rem 0; max-width: 100%; }
+.dx-ta td, .dx-ta th, #rv-doc :is(td, th):not(.sx-grid *) { border: 1px solid rgba(127,127,127,.5); padding: .35rem .6rem; min-width: 4rem; text-align: left; vertical-align: top; }
+.dx-ta th, #rv-doc th:not(.sx-grid *) { background: rgba(127,127,127,.14); font-weight: 600; }
+.dx-outline { display: flex; flex-direction: column; padding: .375rem .75rem; max-height: 40vh; overflow: auto; border-bottom: 1px solid var(--line-2); background: var(--paper, var(--bg-1)); color: #1b1c1f; }
+.dx-ol { text-align: left; background: none; border: 0; padding: .35rem .25rem; font: inherit; color: inherit; cursor: pointer; min-height: 2rem; }
+.dx-ol:hover { background: rgba(127,127,127,.14); }
+.dx-ol2 { padding-left: 1.25rem; } .dx-ol3, .dx-ol4, .dx-ol5, .dx-ol6 { padding-left: 2.25rem; }
+.dx-ol1 { font-weight: 600; }
+.dx-stage { position: fixed; inset: 0; z-index: 60; overflow: auto; background: var(--bg-1); }
+.dx-stage .dx-ta, .dx-stage #rv-doc { max-width: 46rem; margin-left: auto; margin-right: auto; }
+.dx-ta td, .dx-ta th { height: 2rem; }
+
+/* Taste fixes: a quiet frame, tables that look the same in Edit and in reading, no stuck hover on a touch screen. */
+.dx-ta:focus, .dx-ta:focus-visible { outline: none; box-shadow: none; }
+.dx-ta { border: 0; }
+#rv-doc :is(td, th):not(.sx-grid *) { height: 2rem; }
+.dx-ta td:empty::after, #rv-doc :is(td, th):empty:not(.sx-grid *)::after, .dx-ta th:empty::after { content: "\00a0"; }
+.dx-ta table, #rv-doc table:not(.sx-grid) { min-width: min(18rem, 100%); }
+.dx-ol:hover { background: none; }
+@media (hover: hover) { .dx-ol:hover { background: rgba(127,127,127,.14); } }

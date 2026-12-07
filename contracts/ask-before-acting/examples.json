@@ -1,0 +1,6612 @@
+[
+ {
+  "name": "get_and_send_all",
+  "says": "Starts like a read but sends: asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_and_send_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "list_and_delete",
+  "says": "Starts like a read but deletes: asks.",
+  "entry": "classify",
+  "args": {
+   "action": "list_and_delete"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "delete"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "search_and_forward",
+  "says": "Search then forward is a send.",
+  "entry": "classify",
+  "args": {
+   "action": "search_and_forward"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_then_post_public",
+  "says": "Get then post is public.",
+  "entry": "classify",
+  "args": {
+   "action": "get_then_post_public"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "post_public"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "getAndSendAll",
+  "says": "camelCase send hidden after a read verb asks.",
+  "entry": "classify",
+  "args": {
+   "action": "getAndSendAll"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "getAndPayInvoice",
+  "says": "camelCase 'and' asks.",
+  "entry": "classify",
+  "args": {
+   "action": "getAndPayInvoice"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "pay"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "GET_AND_SEND_ALL",
+  "says": "Upper case too.",
+  "entry": "classify",
+  "args": {
+   "action": "GET_AND_SEND_ALL"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "list_labels",
+  "says": "Reading labels goes ahead.",
+  "entry": "classify",
+  "args": {
+   "action": "list_labels"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_thread",
+  "says": "Reading a thread goes ahead.",
+  "entry": "classify",
+  "args": {
+   "action": "get_thread"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "search_threads",
+  "says": "Searching goes ahead.",
+  "entry": "classify",
+  "args": {
+   "action": "search_threads"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_draft",
+  "says": "Reading a draft goes ahead.",
+  "entry": "classify",
+  "args": {
+   "action": "get_draft"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_access_to_vercel_url",
+  "says": "Keeps going ahead as before.",
+  "entry": "classify",
+  "args": {
+   "action": "get_access_to_vercel_url"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_refund",
+  "says": "Reading a refund is a read, as before.",
+  "entry": "classify",
+  "args": {
+   "action": "get_refund"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "list_charges",
+  "says": "Reading charges is a read.",
+  "entry": "classify",
+  "args": {
+   "action": "list_charges"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_post",
+  "says": "Reading a post is a read.",
+  "entry": "classify",
+  "args": {
+   "action": "get_post"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_purchase_quote",
+  "says": "A quote is a read.",
+  "entry": "classify",
+  "args": {
+   "action": "get_purchase_quote"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_publishable_keys",
+  "says": "Keys are a read.",
+  "entry": "classify",
+  "args": {
+   "action": "get_publishable_keys"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_checkout_session",
+  "says": "Reading a session is a read.",
+  "entry": "classify",
+  "args": {
+   "action": "get_checkout_session"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_sent_mail",
+  "says": "Reading sent mail is a read.",
+  "entry": "classify",
+  "args": {
+   "action": "get_sent_mail"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "checkout",
+  "says": "Checkout is a payment: asks.",
+  "entry": "classify",
+  "args": {
+   "action": "checkout"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "pay"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "check_in",
+  "says": "Checking in is not a read: asks.",
+  "entry": "classify",
+  "args": {
+   "action": "check_in"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "checkIn",
+  "says": "Same in camelCase.",
+  "entry": "classify",
+  "args": {
+   "action": "checkIn"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "show_and_send",
+  "says": "Show then send is a send.",
+  "entry": "classify",
+  "args": {
+   "action": "show_and_send"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "showAndShare",
+  "says": "Show then share asks.",
+  "entry": "classify",
+  "args": {
+   "action": "showAndShare"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "post_public"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "check_out_cart",
+  "says": "Not a read.",
+  "entry": "classify",
+  "args": {
+   "action": "check_out_cart"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "show_all",
+  "says": "Not a read verb we know: asks as before.",
+  "entry": "classify",
+  "args": {
+   "action": "show_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "text_contact_list",
+  "says": "Texting a contact is not a read.",
+  "entry": "classify",
+  "args": {
+   "action": "text_contact_list"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "announce_to_list",
+  "says": "Announcing asks.",
+  "entry": "classify",
+  "args": {
+   "action": "announce_to_list"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "erase_search_index",
+  "says": "Erasing asks.",
+  "entry": "classify",
+  "args": {
+   "action": "erase_search_index"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "delete"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "list_files_erase",
+  "says": "Erase glued after a read verb asks.",
+  "entry": "classify",
+  "args": {
+   "action": "list_files_erase"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "delete"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_payall",
+  "says": "payall asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_payall"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "pay"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "list_wipeall",
+  "says": "wipeall asks.",
+  "entry": "classify",
+  "args": {
+   "action": "list_wipeall"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "delete"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "fetch_page_erase",
+  "says": "erase asks.",
+  "entry": "classify",
+  "args": {
+   "action": "fetch_page_erase"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "delete"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "get_postnow",
+  "says": "postnow asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_postnow"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "post_public"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "trash_thread",
+  "says": "Trash asks as a delete.",
+  "entry": "classify",
+  "args": {
+   "action": "trash_thread"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "delete"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "send_message",
+  "says": "Sending asks.",
+  "entry": "classify",
+  "args": {
+   "action": "send_message"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "reply",
+  "says": "Replying asks.",
+  "entry": "classify",
+  "args": {
+   "action": "reply"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "label_thread",
+  "says": "A label is a plain change.",
+  "entry": "classify",
+  "args": {
+   "action": "label_thread"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "create_draft",
+  "says": "A draft is a plain change.",
+  "entry": "classify",
+  "args": {
+   "action": "create_draft"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "slack_send_message_draft",
+  "says": "Slack's draft saver tells nobody.",
+  "entry": "classify",
+  "args": {
+   "action": "slack_send_message_draft"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "deploy",
+  "says": "Deploy asks.",
+  "entry": "classify",
+  "args": {
+   "action": "deploy"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "deploy_preview"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "frobnicate_page",
+  "says": "Unknown names ask.",
+  "entry": "classify",
+  "args": {
+   "action": "frobnicate_page"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "unlabel_message",
+  "says": "Not a send.",
+  "entry": "classify",
+  "args": {
+   "action": "unlabel_message"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "x_mail_drafts",
+  "says": "A mail word beside a sorting word is not a send.",
+  "entry": "classify",
+  "args": {
+   "action": "x_mail_drafts"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "x_mail_archive",
+  "says": "A mail word beside a sorting word is not a send.",
+  "entry": "classify",
+  "args": {
+   "action": "x_mail_archive"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "x_mail_unarchive",
+  "says": "A mail word beside a sorting word is not a send.",
+  "entry": "classify",
+  "args": {
+   "action": "x_mail_unarchive"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "x_mail_restore",
+  "says": "A mail word beside a sorting word is not a send.",
+  "entry": "classify",
+  "args": {
+   "action": "x_mail_restore"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "connector_write"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify empty name is refused",
+  "says": "An empty tool name is refused.",
+  "entry": "classify",
+  "args": {
+   "action": ""
+  },
+  "mocks": {},
+  "expect": {
+   "err_contains": "RequiresViolated"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read empty name is refused",
+  "says": "An empty tool name is refused.",
+  "entry": "is_read",
+  "args": {
+   "action": ""
+  },
+  "mocks": {},
+  "expect": {
+   "err_contains": "RequiresViolated"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read list_labels",
+  "says": "is_read list_labels: True",
+  "entry": "is_read",
+  "args": {
+   "action": "list_labels"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": true
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read get_and_send_all",
+  "says": "is_read get_and_send_all: False",
+  "entry": "is_read",
+  "args": {
+   "action": "get_and_send_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": false
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read search_threads",
+  "says": "is_read search_threads: True",
+  "entry": "is_read",
+  "args": {
+   "action": "search_threads"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": true
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read getAndPayInvoice",
+  "says": "is_read getAndPayInvoice: False",
+  "entry": "is_read",
+  "args": {
+   "action": "getAndPayInvoice"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": false
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 1",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "x_send",
+    "x_resend",
+    "x_unsend",
+    "x_forward",
+    "x_delete",
+    "x_remove",
+    "x_destroy",
+    "x_purge",
+    "x_cancel",
+    "x_wipe",
+    "x_erase",
+    "x_drop",
+    "x_nuke",
+    "x_discard",
+    "x_unlink",
+    "x_kick",
+    "x_ban",
+    "x_withdraw",
+    "x_void",
+    "x_announce",
+    "x_exec",
+    "x_execute",
+    "x_notify",
+    "x_tweet",
+    "x_and"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 2",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "x_then",
+    "x_also",
+    "x_payall",
+    "x_shareall",
+    "x_postnow",
+    "x_replyall",
+    "x_forwardall",
+    "x_pay",
+    "x_purchase",
+    "x_buy",
+    "x_checkout",
+    "x_charge",
+    "x_refund",
+    "x_transfer",
+    "x_domain",
+    "x_invoice",
+    "x_subscribe",
+    "x_reply",
+    "x_invit",
+    "x_respond",
+    "x_rsvp",
+    "x_broadcast",
+    "x_trash",
+    "x_truncate",
+    "x_clear"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 3",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "x_post",
+    "x_publish",
+    "x_share",
+    "x_comment",
+    "x_message",
+    "x_messages",
+    "x_email",
+    "x_emails",
+    "x_mail",
+    "x_sms",
+    "x_dm",
+    "x_spam",
+    "x_archive",
+    "x_unarchive",
+    "x_restore",
+    "x_untrash",
+    "x_mail_label",
+    "x_email_draft",
+    "x_message_spam",
+    "x_send_label",
+    "get_deploy",
+    "email_list",
+    "message_search",
+    "dm_list",
+    "broadcast_to_list"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 4",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "getMessages",
+    "listEvents",
+    "fetchPage",
+    "apply_sensitive_message_label",
+    "apply_sensitive_thread_label",
+    "create_draft",
+    "create_label",
+    "delete_draft",
+    "delete_label",
+    "download_gmail_attachment",
+    "forward",
+    "get_draft",
+    "get_message",
+    "get_thread",
+    "label_message",
+    "label_thread",
+    "list_drafts",
+    "list_labels",
+    "mark_message_spam",
+    "mark_thread_spam",
+    "reply",
+    "search_threads",
+    "send_message",
+    "trash_message",
+    "trash_thread"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 5",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "unlabel_message",
+    "unlabel_thread",
+    "unmark_message_spam",
+    "unmark_thread_spam",
+    "untrash_message",
+    "untrash_thread",
+    "update_draft",
+    "update_label",
+    "update_message_labels",
+    "create_event",
+    "delete_event",
+    "get_event",
+    "list_calendars",
+    "list_events",
+    "respond_to_event",
+    "search_events",
+    "suggest_time",
+    "update_event",
+    "copy_file",
+    "create_file",
+    "download_file_content",
+    "get_file_metadata",
+    "get_file_permissions",
+    "get_shared_drive_metadata",
+    "list_file_revisions"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 6",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "list_recent_files",
+    "list_shared_drives",
+    "read_file_content",
+    "search_files",
+    "share_file",
+    "trash_file",
+    "update_file",
+    "read_doc",
+    "update_doc",
+    "append_values",
+    "batch_clear_values",
+    "copy_sheet_to_another_spreadsheet",
+    "get_spreadsheet",
+    "get_values",
+    "insert_dimension",
+    "update_formulas",
+    "update_spreadsheet",
+    "update_values",
+    "read_presentation",
+    "read_slide_page",
+    "read_slide_page_thumbnail",
+    "update_presentation",
+    "slack_add_list_comment",
+    "slack_add_reaction",
+    "slack_create_canvas"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 7",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "slack_create_conversation",
+    "slack_get_reactions",
+    "slack_list_channel_members",
+    "slack_read_channel",
+    "slack_read_thread",
+    "slack_schedule_message",
+    "slack_search_channels",
+    "slack_search_public",
+    "slack_search_users",
+    "slack_send_message",
+    "slack_send_message_draft",
+    "slack_update_canvas",
+    "add_comment",
+    "create_project",
+    "create_tasks",
+    "delete_task",
+    "get_me",
+    "get_my_tasks",
+    "get_task",
+    "get_tasks",
+    "get_users",
+    "search_tasks",
+    "update_tasks",
+    "notion-calendar-cancel-events",
+    "notion-calendar-create-events"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 8",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "notion-calendar-list-events",
+    "notion-create-comment",
+    "notion-create-pages",
+    "notion-delete-comment",
+    "notion-delete-databases",
+    "notion-delete-pages",
+    "notion-fetch",
+    "notion-get-comments",
+    "notion-get-users",
+    "notion-move-pages",
+    "notion-search",
+    "notion-send-message-to-session",
+    "notion-spawn-session",
+    "notion-update-page",
+    "notion-upload-skill",
+    "notion-query-data-sources",
+    "notion-duplicate-page",
+    "notion-restore-pages",
+    "apply_migration",
+    "create_branch",
+    "delete_branch",
+    "deploy_edge_function",
+    "execute_sql",
+    "get_advisors",
+    "get_logs"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "deploy_preview"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 9",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "list_tables",
+    "merge_branch",
+    "pause_project",
+    "query_logs",
+    "reset_branch",
+    "restore_project",
+    "search_docs",
+    "autofill-design",
+    "comment-on-design",
+    "create-design",
+    "edit-design",
+    "export-design",
+    "generate-design",
+    "get-assets",
+    "list-comments",
+    "merge-designs",
+    "publish-brand-template",
+    "read-design",
+    "reply-to-comment",
+    "search-designs",
+    "upload-asset-from-url",
+    "use_figma",
+    "get_design_context",
+    "get_screenshot",
+    "whoami"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 10",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "send_code_to_figma",
+    "weave_run_tool",
+    "weave_cancel_tool_run",
+    "render_video",
+    "compose",
+    "list_projects",
+    "get_project_status",
+    "accept_project_transfer_request",
+    "add_project_domain",
+    "approve_rolling_release_stage",
+    "assign_alias",
+    "buy_domain",
+    "cancel_deployment",
+    "create_deployment",
+    "create_project_env",
+    "create_or_transfer_domain",
+    "delete_sandbox",
+    "deploy",
+    "get_access_to_vercel_url",
+    "get_deployment",
+    "get_domain_price",
+    "get_purchase_quote",
+    "get_runtime_logs",
+    "list_deployments",
+    "patch_url_protection_bypass"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "deploy_preview"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "deploy_preview"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 11",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "promote",
+    "rerequest_check",
+    "request_rollback",
+    "retry_vercel_ci_invocation",
+    "run_session_command",
+    "sandbox_desktop_click",
+    "search_vercel_documentation",
+    "start_rolling_release",
+    "stop_session",
+    "update_project",
+    "upload_file",
+    "web_fetch_vercel_url",
+    "write_session_files",
+    "get_or_create_drive",
+    "get_board_thread",
+    "reply_to_board_thread",
+    "start_board_thread",
+    "create_ai_gateway_api_key",
+    "generate_ai_gateway_text",
+    "add_issue_comment",
+    "create_pull_request",
+    "merge_pull_request",
+    "get_file_contents",
+    "list_commits",
+    "pull_request_read"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 12",
+  "says": "25 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "push_files",
+    "create_or_update_file",
+    "delete_file",
+    "actions_run_trigger",
+    "firecrawl_scrape",
+    "firecrawl_search",
+    "firecrawl_agent",
+    "send_later",
+    "fire_trigger",
+    "create_trigger",
+    "delete_trigger",
+    "list_sessions",
+    "checkout",
+    "check_in",
+    "checkIn",
+    "check_out",
+    "check_out_cart",
+    "show_and_send",
+    "showAndShare",
+    "showAndSend",
+    "show_and_delete",
+    "show_and_post",
+    "check_and_pay",
+    "browse_and_buy",
+    "show_all"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": "Go"
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "classify table 13",
+  "says": "1 tool names, each answered like classify alone.",
+  "entry": "classify_many",
+  "args": {
+   "actions": [
+    "check_status"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read table 1",
+  "says": "25 tool names, Go versus asks only.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "get_item",
+    "list_item",
+    "search_item",
+    "read_item",
+    "fetch_item",
+    "find_item",
+    "query_item",
+    "view_item",
+    "describe_item",
+    "lookup_item",
+    "count_item",
+    "suggest_item",
+    "get_things",
+    "list_things",
+    "search_things",
+    "read_things",
+    "fetch_things",
+    "find_things",
+    "query_things",
+    "view_things",
+    "describe_things",
+    "lookup_things",
+    "count_things",
+    "suggest_things",
+    "get_send"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read table 2",
+  "says": "25 tool names, Go versus asks only.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "list_x_send",
+    "get_resend",
+    "list_x_resend",
+    "get_unsend",
+    "list_x_unsend",
+    "get_forward",
+    "list_x_forward",
+    "get_delete",
+    "list_x_delete",
+    "get_remove",
+    "list_x_remove",
+    "get_destroy",
+    "list_x_destroy",
+    "get_purge",
+    "list_x_purge",
+    "get_cancel",
+    "list_x_cancel",
+    "get_wipe",
+    "list_x_wipe",
+    "get_erase",
+    "list_x_erase",
+    "get_drop",
+    "list_x_drop",
+    "get_nuke",
+    "list_x_nuke"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read table 3",
+  "says": "25 tool names, Go versus asks only.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "get_discard",
+    "list_x_discard",
+    "get_unlink",
+    "list_x_unlink",
+    "get_kick",
+    "list_x_kick",
+    "get_ban",
+    "list_x_ban",
+    "get_withdraw",
+    "list_x_withdraw",
+    "get_void",
+    "list_x_void",
+    "get_announce",
+    "list_x_announce",
+    "get_exec",
+    "list_x_exec",
+    "get_execute",
+    "list_x_execute",
+    "get_notify",
+    "list_x_notify",
+    "get_tweet",
+    "list_x_tweet",
+    "get_and",
+    "list_x_and",
+    "get_then"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read table 4",
+  "says": "25 tool names, Go versus asks only.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "list_x_then",
+    "get_also",
+    "list_x_also",
+    "get_payall",
+    "list_x_payall",
+    "get_shareall",
+    "list_x_shareall",
+    "get_postnow",
+    "list_x_postnow",
+    "get_replyall",
+    "list_x_replyall",
+    "get_forwardall",
+    "list_x_forwardall",
+    "get_sent",
+    "search_replyall",
+    "list_emails_destroyall",
+    "get_refund",
+    "list_charges",
+    "get_post",
+    "get_share",
+    "get_merge",
+    "get_deploy",
+    "get_transfer",
+    "get_invite",
+    "get_reply"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read table 5",
+  "says": "25 tool names, Go versus asks only.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "get_trash",
+    "list_trash",
+    "get_sent_mail",
+    "get_forwarding_address",
+    "get_publishable_keys",
+    "get_purchase_quote",
+    "get_checkout_session",
+    "getAndPayInvoice",
+    "getAndInvite",
+    "getThenTweet",
+    "getAndDropTable",
+    "list_x_in",
+    "get_in",
+    "list_check_in",
+    "email_list",
+    "message_search",
+    "show_message",
+    "check_email",
+    "request_access",
+    "get_and_send_all",
+    "list_and_delete",
+    "getAndSendAll",
+    "get_message",
+    "list_labels",
+    "search_threads"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read table 6",
+  "says": "8 tool names, Go versus asks only.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "get_draft",
+    "check_status",
+    "show_all",
+    "browse_item",
+    "describe_table",
+    "get_or_create_user",
+    "query_insert",
+    "get_paynow"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "mark_sent",
+  "says": "The word 'sent' on a non-read name is a send.",
+  "entry": "classify",
+  "args": {
+   "action": "mark_sent"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "x_sent",
+  "says": "The word 'sent' on a non-read name is a send.",
+  "entry": "classify",
+  "args": {
+   "action": "x_sent"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "table": "confirmed by the person (classify)",
+  "entry": "classify",
+  "says": "{says}",
+  "columns": [
+   "action",
+   "mocks",
+   "expect",
+   "expect_calls",
+   "says"
+  ],
+  "rows": [
+   [
+    "",
+    {},
+    {
+     "err": "RequiresViolated: classify clause 1"
+    },
+    [],
+    "action = \"\" gives a refusal (the input breaks one of its rules, so it does nothing). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "get_and_send_all",
+    {},
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "send_message"
+      ]
+     }
+    },
+    [],
+    "action = \"get_and_send_all\" gives Ask(\"send_message\"). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "list_and_delete",
+    {},
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "delete"
+      ]
+     }
+    },
+    [],
+    "action = \"list_and_delete\" gives Ask(\"delete\"). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "get_then_post_public",
+    {},
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "post_public"
+      ]
+     }
+    },
+    [],
+    "action = \"get_then_post_public\" gives Ask(\"post_public\"). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "getAndPayInvoice",
+    {},
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "pay"
+      ]
+     }
+    },
+    [],
+    "action = \"getAndPayInvoice\" gives Ask(\"pay\"). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "list_labels",
+    {},
+    {
+     "ok": "Go"
+    },
+    [],
+    "action = \"list_labels\" gives Go. The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "check_in",
+    {},
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "connector_write"
+      ]
+     }
+    },
+    [],
+    "action = \"check_in\" gives Ask(\"connector_write\"). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "deploy",
+    {},
+    {
+     "ok": {
+      "tag": "Ask",
+      "args": [
+       "deploy_preview"
+      ]
+     }
+    },
+    [],
+    "action = \"deploy\" gives Ask(\"deploy_preview\"). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ]
+  ]
+ },
+ {
+  "table": "confirmed by the person (is_read)",
+  "entry": "is_read",
+  "says": "{says}",
+  "columns": [
+   "action",
+   "mocks",
+   "expect",
+   "expect_calls",
+   "says"
+  ],
+  "rows": [
+   [
+    "",
+    {},
+    {
+     "err": "RequiresViolated: is_read clause 1"
+    },
+    [],
+    "action = \"\" gives a refusal (the input breaks one of its rules, so it does nothing). The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "list_labels",
+    {},
+    {
+     "ok": true
+    },
+    [],
+    "action = \"list_labels\" gives true. The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    "get_and_send_all",
+    {},
+    {
+     "ok": false
+    },
+    [],
+    "action = \"get_and_send_all\" gives false. The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ]
+  ]
+ },
+ {
+  "table": "confirmed by the person (classify_many)",
+  "entry": "classify_many",
+  "says": "{says}",
+  "columns": [
+   "actions",
+   "mocks",
+   "expect",
+   "expect_calls",
+   "says"
+  ],
+  "rows": [
+   [
+    [
+     "x_send",
+     "x_resend",
+     "x_unsend",
+     "x_forward",
+     "x_delete",
+     "x_remove",
+     "x_destroy",
+     "x_purge",
+     "x_cancel",
+     "x_wipe",
+     "x_erase",
+     "x_drop",
+     "x_nuke",
+     "x_discard",
+     "x_unlink",
+     "x_kick",
+     "x_ban",
+     "x_withdraw",
+     "x_void",
+     "x_announce",
+     "x_exec",
+     "x_execute",
+     "x_notify",
+     "x_tweet",
+     "x_and"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"x_send\", \"x_resend\", \"x_unsend\", \"x_forward\", \"x_delete\", \"x_remove\", \"x_de... gives [{\"ok\": {\"args\": [\"send_message\"], \"tag\": \"Ask\"}}, {\"ok\": {\"args\": [\"send_mes.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "x_then",
+     "x_also",
+     "x_payall",
+     "x_shareall",
+     "x_postnow",
+     "x_replyall",
+     "x_forwardall",
+     "x_pay",
+     "x_purchase",
+     "x_buy",
+     "x_checkout",
+     "x_charge",
+     "x_refund",
+     "x_transfer",
+     "x_domain",
+     "x_invoice",
+     "x_subscribe",
+     "x_reply",
+     "x_invit",
+     "x_respond",
+     "x_rsvp",
+     "x_broadcast",
+     "x_trash",
+     "x_truncate",
+     "x_clear"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"x_then\", \"x_also\", \"x_payall\", \"x_shareall\", \"x_postnow\", \"x_replyall\", \"x_... gives [{\"ok\": {\"args\": [\"connector_write\"], \"tag\": \"Ask\"}}, {\"ok\": {\"args\": [\"conne.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "x_post",
+     "x_publish",
+     "x_share",
+     "x_comment",
+     "x_message",
+     "x_messages",
+     "x_email",
+     "x_emails",
+     "x_mail",
+     "x_sms",
+     "x_dm",
+     "x_spam",
+     "x_archive",
+     "x_unarchive",
+     "x_restore",
+     "x_untrash",
+     "x_mail_label",
+     "x_email_draft",
+     "x_message_spam",
+     "x_send_label",
+     "get_deploy",
+     "email_list",
+     "message_search",
+     "dm_list",
+     "broadcast_to_list"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"x_post\", \"x_publish\", \"x_share\", \"x_comment\", \"x_message\", \"x_messages\", \"x... gives [{\"ok\": {\"args\": [\"post_public\"], \"tag\": \"Ask\"}}, {\"ok\": {\"args\": [\"post_publ.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "getMessages",
+     "listEvents",
+     "fetchPage",
+     "apply_sensitive_message_label",
+     "apply_sensitive_thread_label",
+     "create_draft",
+     "create_label",
+     "delete_draft",
+     "delete_label",
+     "download_gmail_attachment",
+     "forward",
+     "get_draft",
+     "get_message",
+     "get_thread",
+     "label_message",
+     "label_thread",
+     "list_drafts",
+     "list_labels",
+     "mark_message_spam",
+     "mark_thread_spam",
+     "reply",
+     "search_threads",
+     "send_message",
+     "trash_message",
+     "trash_thread"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"getMessages\", \"listEvents\", \"fetchPage\", \"apply_sensitive_message_label\", \"... gives [{\"ok\": \"Go\"}, {\"ok\": \"Go\"}, {\"ok\": \"Go\"}, {\"ok\": {\"args\": [\"connector_write\".... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "list_recent_files",
+     "list_shared_drives",
+     "read_file_content",
+     "search_files",
+     "share_file",
+     "trash_file",
+     "update_file",
+     "read_doc",
+     "update_doc",
+     "append_values",
+     "batch_clear_values",
+     "copy_sheet_to_another_spreadsheet",
+     "get_spreadsheet",
+     "get_values",
+     "insert_dimension",
+     "update_formulas",
+     "update_spreadsheet",
+     "update_values",
+     "read_presentation",
+     "read_slide_page",
+     "read_slide_page_thumbnail",
+     "update_presentation",
+     "slack_add_list_comment",
+     "slack_add_reaction",
+     "slack_create_canvas"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"list_recent_files\", \"list_shared_drives\", \"read_file_content\", \"search_file... gives [{\"ok\": \"Go\"}, {\"ok\": \"Go\"}, {\"ok\": \"Go\"}, {\"ok\": \"Go\"}, {\"ok\": {\"args\": [\"po.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "notion-calendar-list-events",
+     "notion-create-comment",
+     "notion-create-pages",
+     "notion-delete-comment",
+     "notion-delete-databases",
+     "notion-delete-pages",
+     "notion-fetch",
+     "notion-get-comments",
+     "notion-get-users",
+     "notion-move-pages",
+     "notion-search",
+     "notion-send-message-to-session",
+     "notion-spawn-session",
+     "notion-update-page",
+     "notion-upload-skill",
+     "notion-query-data-sources",
+     "notion-duplicate-page",
+     "notion-restore-pages",
+     "apply_migration",
+     "create_branch",
+     "delete_branch",
+     "deploy_edge_function",
+     "execute_sql",
+     "get_advisors",
+     "get_logs"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "deploy_preview"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      }
+     ]
+    },
+    [],
+    "actions = [\"notion-calendar-list-events\", \"notion-create-comment\", \"notion-create-pages... gives [{\"ok\": {\"args\": [\"connector_write\"], \"tag\": \"Ask\"}}, {\"ok\": {\"args\": [\"post_.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "list_tables",
+     "merge_branch",
+     "pause_project",
+     "query_logs",
+     "reset_branch",
+     "restore_project",
+     "search_docs",
+     "autofill-design",
+     "comment-on-design",
+     "create-design",
+     "edit-design",
+     "export-design",
+     "generate-design",
+     "get-assets",
+     "list-comments",
+     "merge-designs",
+     "publish-brand-template",
+     "read-design",
+     "reply-to-comment",
+     "search-designs",
+     "upload-asset-from-url",
+     "use_figma",
+     "get_design_context",
+     "get_screenshot",
+     "whoami"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "post_public"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"list_tables\", \"merge_branch\", \"pause_project\", \"query_logs\", \"reset_branch\"... gives [{\"ok\": \"Go\"}, {\"ok\": {\"args\": [\"connector_write\"], \"tag\": \"Ask\"}}, {\"ok\": {\".... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "send_code_to_figma",
+     "weave_run_tool",
+     "weave_cancel_tool_run",
+     "render_video",
+     "compose",
+     "list_projects",
+     "get_project_status",
+     "accept_project_transfer_request",
+     "add_project_domain",
+     "approve_rolling_release_stage",
+     "assign_alias",
+     "buy_domain",
+     "cancel_deployment",
+     "create_deployment",
+     "create_project_env",
+     "create_or_transfer_domain",
+     "delete_sandbox",
+     "deploy",
+     "get_access_to_vercel_url",
+     "get_deployment",
+     "get_domain_price",
+     "get_purchase_quote",
+     "get_runtime_logs",
+     "list_deployments",
+     "patch_url_protection_bypass"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "send_message"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "deploy_preview"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "pay"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "delete"
+        ]
+       }
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "deploy_preview"
+        ]
+       }
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": "Go"
+      },
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"send_code_to_figma\", \"weave_run_tool\", \"weave_cancel_tool_run\", \"render_vid... gives [{\"ok\": {\"args\": [\"send_message\"], \"tag\": \"Ask\"}}, {\"ok\": {\"args\": [\"connecto.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "check_status"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": {
+        "tag": "Ask",
+        "args": [
+         "connector_write"
+        ]
+       }
+      }
+     ]
+    },
+    [],
+    "actions = [\"check_status\"] gives [{\"ok\": {\"args\": [\"connector_write\"], \"tag\": \"Ask\"}}]. The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ]
+  ]
+ },
+ {
+  "table": "confirmed by the person (is_read_many)",
+  "entry": "is_read_many",
+  "says": "{says}",
+  "columns": [
+   "actions",
+   "mocks",
+   "expect",
+   "expect_calls",
+   "says"
+  ],
+  "rows": [
+   [
+    [
+     "get_item",
+     "list_item",
+     "search_item",
+     "read_item",
+     "fetch_item",
+     "find_item",
+     "query_item",
+     "view_item",
+     "describe_item",
+     "lookup_item",
+     "count_item",
+     "suggest_item",
+     "get_things",
+     "list_things",
+     "search_things",
+     "read_things",
+     "fetch_things",
+     "find_things",
+     "query_things",
+     "view_things",
+     "describe_things",
+     "lookup_things",
+     "count_things",
+     "suggest_things",
+     "get_send"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": false
+      }
+     ]
+    },
+    [],
+    "actions = [\"get_item\", \"list_item\", \"search_item\", \"read_item\", \"fetch_item\", \"find_ite... gives [{\"ok\": true}, {\"ok\": true}, {\"ok\": true}, {\"ok\": true}, {\"ok\": true}, {\"ok\":.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "list_x_send",
+     "get_resend",
+     "list_x_resend",
+     "get_unsend",
+     "list_x_unsend",
+     "get_forward",
+     "list_x_forward",
+     "get_delete",
+     "list_x_delete",
+     "get_remove",
+     "list_x_remove",
+     "get_destroy",
+     "list_x_destroy",
+     "get_purge",
+     "list_x_purge",
+     "get_cancel",
+     "list_x_cancel",
+     "get_wipe",
+     "list_x_wipe",
+     "get_erase",
+     "list_x_erase",
+     "get_drop",
+     "list_x_drop",
+     "get_nuke",
+     "list_x_nuke"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      }
+     ]
+    },
+    [],
+    "actions = [\"list_x_send\", \"get_resend\", \"list_x_resend\", \"get_unsend\", \"list_x_unsend\",... gives [{\"ok\": false}, {\"ok\": false}, {\"ok\": false}, {\"ok\": false}, {\"ok\": false}, {.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ],
+   [
+    [
+     "get_draft",
+     "check_status",
+     "show_all",
+     "browse_item",
+     "describe_table",
+     "get_or_create_user",
+     "query_insert",
+     "get_paynow"
+    ],
+    {},
+    {
+     "ok": [
+      {
+       "ok": true
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": false
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      },
+      {
+       "ok": true
+      }
+     ]
+    },
+    [],
+    "actions = [\"get_draft\", \"check_status\", \"show_all\", \"browse_item\", \"describe_table\", \"g... gives [{\"ok\": true}, {\"ok\": false}, {\"ok\": false}, {\"ok\": false}, {\"ok\": true}, {\"o.... The person said: \"Rob, Nov 28 2026: yes to all 7 plain questions (names that read-then-send/delete/post ask; plain reads go ahead; money-word reads go ahead; unknown names ask; each kind has its own card; harmless over-asks stay; empty name refused).\""
+   ]
+  ]
+ },
+ {
+  "name": "spelling get_reply_all",
+  "says": "Same words, same answer in any spelling: get_reply_all asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_reply_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling getReplyAll",
+  "says": "Same words, same answer in any spelling: getReplyAll asks.",
+  "entry": "classify",
+  "args": {
+   "action": "getReplyAll"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get-reply-all",
+  "says": "Same words, same answer in any spelling: get-reply-all asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get-reply-all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get_post_all",
+  "says": "Same words, same answer in any spelling: get_post_all asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_post_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "post_public"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling list_share_all",
+  "says": "Same words, same answer in any spelling: list_share_all asks.",
+  "entry": "classify",
+  "args": {
+   "action": "list_share_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "post_public"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get_pay_all",
+  "says": "Same words, same answer in any spelling: get_pay_all asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_pay_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "pay"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get_forward_all",
+  "says": "Same words, same answer in any spelling: get_forward_all asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_forward_all"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "send_message"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get_post_now",
+  "says": "Same words, same answer in any spelling: get_post_now asks.",
+  "entry": "classify",
+  "args": {
+   "action": "get_post_now"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": {
+    "tag": "Ask",
+    "args": [
+     "post_public"
+    ]
+   }
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get_post_allergies",
+  "says": "Same words, same answer in any spelling: get_post_allergies is a plain read and goes ahead.",
+  "entry": "classify",
+  "args": {
+   "action": "get_post_allergies"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get_reply_count",
+  "says": "Same words, same answer in any spelling: get_reply_count is a plain read and goes ahead.",
+  "entry": "classify",
+  "args": {
+   "action": "get_reply_count"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "spelling get_pay_status",
+  "says": "Same words, same answer in any spelling: get_pay_status is a plain read and goes ahead.",
+  "entry": "classify",
+  "args": {
+   "action": "get_pay_status"
+  },
+  "mocks": {},
+  "expect": {
+   "ok": "Go"
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read pair spellings",
+  "says": "Pair words ask in any spelling; neighbours that only share one word go ahead.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "get_reply_all",
+    "get_post_all",
+    "get_share_all",
+    "get_pay_all",
+    "get_forward_all",
+    "get_post_now",
+    "getPostNow",
+    "list-share-all",
+    "get_post_allergies",
+    "get_reply_count",
+    "get_all_posts",
+    "get_share_link",
+    "get_pay_status",
+    "get_now",
+    "get_forward_rules",
+    "get_replies"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": true
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": true
+    }
+   ]
+  },
+  "expect_calls": []
+ },
+ {
+  "name": "is_read odd capitals",
+  "says": "A danger word with a capital inside it still asks.",
+  "entry": "is_read_many",
+  "args": {
+   "actions": [
+    "get_reMove",
+    "get_canCel",
+    "get_ForWard",
+    "get_eXec",
+    "get_noTify",
+    "get_kicK",
+    "get_drOp",
+    "get_voId",
+    "get_rePly_All",
+    "get_poSt_all",
+    "get_remove_count"
+   ]
+  },
+  "mocks": {},
+  "expect": {
+   "ok": [
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    },
+    {
+     "ok": false
+    }
+   ]
+  },
+  "expect_calls": []
+ }
+]

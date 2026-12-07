@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice dashboard · Meridian Executive Coaching</title>
+<link rel="stylesheet" href="/kit/inter.css">
+<script src="/kit/tailwind-3.4.17.js"></script>
+<script src="/kit/chart-4.4.1.umd.min.js"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+    colors: { ink: "#17211f", paper: "#f6f5f1", line: "#e3e1da", accent: "#0f6b60", accentSoft: "#dcefeb", mute: "#6b7471" }
+  } } };
+</script>
+<style>
+  body { background: #f6f5f1; }
+  .num { font-variant-numeric: tabular-nums; }
+  th[data-sort] { cursor: pointer; user-select: none; }
+  th[data-sort]:hover { color: #17211f; }
+  .chart-box { position: relative; height: 240px; }
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+
+<header class="border-b border-line bg-white">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-3 px-4 py-5 sm:px-6">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent">Meridian Executive Coaching</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Practice dashboard, 2026</h1>
+      <p class="mt-1 text-sm text-mute">How full the calendar is, where revenue comes from, and what is in the pipeline.</p>
+    </div>
+    <div class="text-sm text-mute sm:text-right">
+      <div><span class="font-medium text-ink">As of 14 Nov 2026</span></div>
+      <div>Period: 1 Jan to 14 Nov 2026</div>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+
+  <!-- KPI row -->
+  <section aria-label="Key numbers" class="grid grid-cols-2 gap-3 lg:grid-cols-5" id="kpis"></section>
+
+  <!-- Charts -->
+  <section class="grid gap-4 lg:grid-cols-5">
+    <div class="rounded-xl border border-line bg-white p-5 lg:col-span-3">
+      <h2 class="text-base font-semibold">Revenue is 18% ahead of last year</h2>
+      <p class="mb-3 text-sm text-mute">Monthly revenue, USD thousands. November is partial (14 days).</p>
+      <div class="chart-box"><canvas id="revenue" role="img" aria-label="Bar chart of monthly revenue for 2026 against 2025"></canvas></div>
+    </div>
+    <div class="rounded-xl border border-line bg-white p-5 lg:col-span-2">
+      <h2 class="text-base font-semibold">Leadership programs bring in half the revenue</h2>
+      <p class="mb-3 text-sm text-mute">Share of 2026 revenue by program.</p>
+      <div class="chart-box"><canvas id="programs" role="img" aria-label="Doughnut chart of revenue share by program"></canvas></div>
+    </div>
+    <div class="rounded-xl border border-line bg-white p-5 lg:col-span-5">
+      <h2 class="text-base font-semibold">Referrals convert best, but cold inquiries fill the top</h2>
+      <p class="mb-3 text-sm text-mute">Open pipeline by stage, number of prospects, and how many come from referrals.</p>
+      <div class="chart-box" style="height:220px"><canvas id="pipeline" role="img" aria-label="Horizontal bar chart of prospects by pipeline stage"></canvas></div>
+    </div>
+  </section>
+
+  <!-- Table -->
+  <section class="rounded-xl border border-line bg-white">
+    <div class="flex flex-wrap items-end justify-between gap-2 px-5 pt-5">
+      <div>
+        <h2 class="text-base font-semibold">Active engagements</h2>
+        <p class="text-sm text-mute">Click a column heading to sort.</p>
+      </div>
+      <p class="text-sm text-mute" id="table-total"></p>
+    </div>
+    <div class="mt-3 overflow-x-auto">
+      <table class="w-full min-w-[640px] text-left text-sm" id="table">
+        <thead class="border-y border-line bg-paper text-xs uppercase tracking-wide text-mute">
+          <tr>
+            <th class="px-5 py-2.5 font-medium" data-sort="client">Client</th>
+            <th class="px-3 py-2.5 font-medium" data-sort="program">Program</th>
+            <th class="px-3 py-2.5 text-right font-medium" data-sort="sessions">Sessions</th>
+            <th class="px-3 py-2.5 text-right font-medium" data-sort="fee">Monthly fee</th>
+            <th class="px-3 py-2.5 font-medium" data-sort="next">Next session</th>
+            <th class="px-5 py-2.5 font-medium" data-sort="status">Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows" class="divide-y divide-line"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="pb-8 text-xs leading-relaxed text-mute">
+    <p><span class="font-medium text-ink">Source:</span> session log and invoicing sheet, exported 14 Nov 2026. Revenue is invoiced amounts, before tax. 2025 figures come from the closed-year ledger. Client names are fictional sample data.</p>
+  </footer>
+</main>
+
+<script type="application/json" id="data">
+{
+  "asOf": "2026-11-14",
+  "months": ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"],
+  "revenue2026": [14.2, 15.8, 17.1, 16.4, 18.9, 19.6, 15.2, 13.8, 20.4, 22.1, 10.9],
+  "revenue2025": [12.1, 13.0, 14.5, 14.9, 15.2, 16.8, 13.1, 12.0, 16.9, 18.0, 14.2],
+  "programs": [
+    { "name": "Leadership programs", "value": 98.4 },
+    { "name": "1:1 executive coaching", "value": 71.2 },
+    { "name": "Team workshops", "value": 29.6 },
+    { "name": "Assessments", "value": 14.7 }
+  ],
+  "pipeline": [
+    { "stage": "Inquiry", "count": 14, "referral": 3 },
+    { "stage": "Intro call", "count": 9, "referral": 4 },
+    { "stage": "Proposal sent", "count": 5, "referral": 3 },
+    { "stage": "Verbal yes", "count": 2, "referral": 2 }
+  ],
+  "kpis": [
+    { "label": "Active clients", "value": 18, "format": "int", "delta": 2, "deltaLabel": "vs last month" },
+    { "label": "Sessions this month", "value": 41, "format": "int", "delta": 6, "deltaLabel": "vs Oct, same days" },
+    { "label": "Revenue, year to date", "value": 213900, "format": "usd", "delta": 0.18, "deltaLabel": "vs 2025", "pct": true },
+    { "label": "Calendar utilization", "value": 0.74, "format": "pct", "delta": 0.05, "deltaLabel": "vs last month", "pct": true },
+    { "label": "Client retention, 12 mo", "value": 0.91, "format": "pct", "delta": -0.02, "deltaLabel": "vs last quarter", "pct": true }
+  ],
+  "engagements": [
+    { "client": "Northvale Logistics, COO", "program": "1:1 executive coaching", "sessions": 14, "fee": 2400, "next": "2026-11-17", "status": "On track" },
+    { "client": "Halden Health, leadership team", "program": "Leadership programs", "sessions": 22, "fee": 6800, "next": "2026-11-19", "status": "On track" },
+    { "client": "Brightwell Capital, CFO", "program": "1:1 executive coaching", "sessions": 9, "fee": 2400, "next": "2026-11-18", "status": "On track" },
+    { "client": "Orchard & Pine, founders", "program": "Team workshops", "sessions": 3, "fee": 3100, "next": "2026-11-25", "status": "Renewal due" },
+    { "client": "Kestrel Energy, VP People", "program": "1:1 executive coaching", "sessions": 17, "fee": 2400, "next": "2026-11-21", "status": "On track" },
+    { "client": "Lumen Studio, creative director", "program": "Assessments", "sessions": 2, "fee": 900, "next": "2026-12-02", "status": "Paused" },
+    { "client": "Tidewater Foods, regional heads", "program": "Leadership programs", "sessions": 11, "fee": 5200, "next": "2026-11-20", "status": "At risk" },
+    { "client": "Alder Robotics, CEO", "program": "1:1 executive coaching", "sessions": 6, "fee": 3000, "next": "2026-11-16", "status": "On track" }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var ACCENT = "#0f6b60", SOFT = "#b9d9d2", GREY = "#c9cdca", INK = "#17211f";
+
+  // ---- helpers
+  var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  var int = new Intl.NumberFormat("en-US");
+  var pct0 = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
+  function fmt(v, f) { return f === "usd" ? usd.format(v) : f === "pct" ? pct0.format(v) : int.format(v); }
+  function dateText(iso) { return new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }); }
+
+  // ---- KPI row
+  document.getElementById("kpis").innerHTML = D.kpis.map(function (k, i) {
+    var up = k.delta >= 0;
+    var d = k.pct ? (up ? "+" : "") + (k.delta * 100).toFixed(0) + (k.format === "pct" ? " pts" : "%") : (up ? "+" : "") + k.delta;
+    var tone = up ? "text-accent" : "text-red-700";
+    var arrow = up ? "M5 10l4-4 4 4M9 6v8" : "M5 8l4 4 4-4M9 12V4";
+    return '<div class="rounded-xl border border-line bg-white p-4' + (i === 4 ? ' col-span-2 lg:col-span-1' : '') + '">' +
+      '<div class="text-xs font-medium text-mute">' + k.label + '</div>' +
+      '<div class="num mt-1 text-2xl font-semibold tracking-tight">' + fmt(k.value, k.format) + '</div>' +
+      '<div class="mt-1 flex items-center gap-1 text-xs ' + tone + '">' +
+      '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + arrow + '"/></svg>' +
+      '<span class="num font-medium">' + d + '</span><span class="text-mute">' + k.deltaLabel + '</span></div></div>';
+  }).join("");
+
+  // ---- charts
+  Chart.defaults.font.family = "Inter, ui-sans-serif, system-ui, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = "#6b7471";
+  var grid = { color: "#ecebe5" };
+
+  new Chart(document.getElementById("revenue"), {
+    type: "bar",
+    data: { labels: D.months, datasets: [
+      { label: "2026", data: D.revenue2026, backgroundColor: ACCENT, borderRadius: 4, maxBarThickness: 26 },
+      { label: "2025", data: D.revenue2025, backgroundColor: GREY, borderRadius: 4, maxBarThickness: 26 }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: "top", align: "end", labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+        tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": $" + c.parsed.y.toFixed(1) + "k"; } } } },
+      scales: { x: { grid: { display: false } }, y: { grid: grid, border: { display: false }, ticks: { callback: function (v) { return "$" + v + "k"; } } } } }
+  });
+
+  new Chart(document.getElementById("programs"), {
+    type: "doughnut",
+    data: { labels: D.programs.map(function (p) { return p.name; }), datasets: [{ data: D.programs.map(function (p) { return p.value; }), backgroundColor: [ACCENT, "#4a9a8e", SOFT, GREY], borderColor: "#fff", borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%",
+      plugins: { legend: { position: "right", labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, padding: 12 } },
+        tooltip: { callbacks: { label: function (c) { var t = c.dataset.data.reduce(function (a, b) { return a + b; }, 0); return c.label + ": $" + c.parsed.toFixed(1) + "k (" + Math.round(c.parsed / t * 100) + "%)"; } } } } }
+  });
+
+  new Chart(document.getElementById("pipeline"), {
+    type: "bar",
+    data: { labels: D.pipeline.map(function (p) { return p.stage; }), datasets: [
+      { label: "From referrals", data: D.pipeline.map(function (p) { return p.referral; }), backgroundColor: ACCENT, borderRadius: 4 },
+      { label: "Other sources", data: D.pipeline.map(function (p) { return p.count - p.referral; }), backgroundColor: GREY, borderRadius: 4 }
+    ] },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: "top", align: "end", labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true } } },
+      scales: { x: { stacked: true, grid: grid, border: { display: false }, title: { display: true, text: "Prospects" }, ticks: { precision: 0 } }, y: { stacked: true, grid: { display: false } } } }
+  });
+
+  // ---- sortable table
+  var state = { key: "next", dir: 1 };
+  var badge = { "On track": "bg-accentSoft text-accent", "Renewal due": "bg-amber-100 text-amber-800", "At risk": "bg-red-100 text-red-800", "Paused": "bg-stone-100 text-stone-600" };
+  var body = document.getElementById("rows");
+  function draw() {
+    var rows = D.engagements.slice().sort(function (a, b) {
+      var x = a[state.key], y = b[state.key];
+      return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * state.dir;
+    });
+    body.innerHTML = rows.map(function (r) {
+      return '<tr class="hover:bg-paper/60">' +
+        '<td class="px-5 py-3 font-medium">' + r.client + '</td>' +
+        '<td class="px-3 py-3 text-mute">' + r.program + '</td>' +
+        '<td class="num px-3 py-3 text-right">' + r.sessions + '</td>' +
+        '<td class="num px-3 py-3 text-right">' + usd.format(r.fee) + '</td>' +
+        '<td class="px-3 py-3">' + dateText(r.next) + '</td>' +
+        '<td class="px-5 py-3"><span class="rounded-full px-2.5 py-0.5 text-xs font-medium ' + badge[r.status] + '">' + r.status + '</span></td></tr>';
+    }).join("");
+    document.querySelectorAll("th[data-sort]").forEach(function (th) {
+      var on = th.dataset.sort === state.key;
+      th.setAttribute("aria-sort", on ? (state.dir > 0 ? "ascending" : "descending") : "none");
+      th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (on ? (state.dir > 0 ? " ▲" : " ▼") : "");
+    });
+    var total = D.engagements.reduce(function (a, r) { return a + r.fee; }, 0);
+    document.getElementById("table-total").innerHTML = D.engagements.length + " engagements · <span class='num font-medium text-ink'>" + usd.format(total) + "</span> per month";
+  }
+  document.querySelectorAll("th[data-sort]").forEach(function (th) {
+    th.addEventListener("click", function () {
+      var k = th.dataset.sort;
+      state = { key: k, dir: state.key === k ? -state.dir : 1 };
+      draw();
+    });
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

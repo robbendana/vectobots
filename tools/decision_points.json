@@ -1,0 +1,66 @@
+{
+  "_about": "Typed decision points used throughout the AI Build System. The policy (thresholds and actions) is applied by tools/decide.py, the same way whether the decider is the building AI itself ('self') or the optional Jev adapter ('jev'). Decisions may route, classify and escalate. They can never skip a gate, loosen a hard stop, or approve anything outside the project.",
+  "points": {
+    "route_intent": {
+      "type": "choice",
+      "instructions": "Select the current workflow or declared continuation/stop for this message or event. Continue authorized evidenced steps; stop at new permission boundaries. For unresolved failed checks choose debug before unsupported retry; diagnosis is internal. For outside-scope work choose change_request, including its owner decision.",
+      "criteria": {
+        "continue": "Continue the next authorized step, including an evidenced repair within existing authority and recovery budget, with no new permission trigger",
+        "gate_approve": "Clear approval of the item currently waiting for approval",
+        "gate_revise": "Asks to change the item waiting for approval",
+        "change_request": "Proposes work outside the approved outcome or agreed scope/plan, including unfinished dependencies outside that outcome; classify, cost, log and obtain scope approval before building",
+        "debug": "Reports a bug or a failed check needing diagnosis or a recovery decision before an unsupported retry; diagnosis is internal. An already-authorized evidenced next step instead continues, subject to permission and recovery stops",
+        "qa": "Says something looks wrong, is slow, or feels off, without a clear bug",
+        "security_review": "Asks whether something is safe, private or secure",
+        "status": "Asks where things stand or what is left",
+        "distribution": "Asks how people will get, find, install or pay for it",
+        "go_back": "Wants to undo or return to an earlier version",
+        "handoff": "Wants to stop, pause, switch AI tools or end for now",
+        "improve_system": "Wants the build system itself improved (not the project)",
+        "question": "Asks for an explanation only",
+        "unclear": "None of the above can be determined with reasonable certainty"
+      },
+      "policy": {"min_confidence": 0.6, "below": "ask_one_question", "on_label": {"unclear": "ask_one_question"}}
+    },
+    "task_sensitive": {
+      "type": "noul",
+      "instructions": "Does this task touch authentication, secrets, personal data, file uploads, payments, actions outside the app (email, calendar, posting, deploying) or AI tools?",
+      "policy": {"yes_at_or_above": 0.3, "yes": "run_security_review", "no": "proceed"}
+    },
+    "ask_first_low_risk": {
+      "type": "noul",
+      "instructions": "Is this ask-first item low-risk under the system rules (popular, maintained, permissively licensed dependency with no known vulnerabilities; additive data-model change matching the spec; additive internal API change)? New AI tools are never low-risk.",
+      "policy": {"only_when": "autonomy 3", "yes_at_or_above": 0.85, "yes": "self_decide_and_log", "no": "ask_owner"}
+    },
+    "finding_severity": {
+      "type": "choice",
+      "instructions": "Rate the severity of this finding. Critical: data loss, account takeover, exposed secret, or main feature broken. High: serious bug or realistic security hole. Medium: real issue with limited impact. Low: minor or cosmetic.",
+      "criteria": {"critical": "Critical", "high": "High", "medium": "Medium", "low": "Low"},
+      "order": ["low", "medium", "high", "critical"],
+      "policy": {"min_confidence": 0.7, "below": "choose_higher_of_top_two"}
+    },
+    "heal_fix_safety": {
+      "type": "choice",
+      "instructions": "A doctor check failed. Is fixing it purely mechanical bookkeeping (state files, missing folders, log archiving, missing checklist entries), or does it touch code, scope, security or the owner's data?",
+      "criteria": {"safe_mechanical": "Bookkeeping only; cannot change behaviour, scope or data", "needs_owner": "Touches code, scope, security, data or anything ambiguous"},
+      "policy": {"min_confidence": 0.9, "below": "treat_as:needs_owner", "on_label": {"safe_mechanical": "auto_fix", "needs_owner": "ask_owner"}}
+    },
+    "task_complexity": {
+      "type": "score",
+      "instructions": "How complex is this task card for an AI builder?",
+      "criteria": ["trivial: one small change", "standard: fits one session easily", "complex: many files or tricky logic", "hard: unclear approach or risky integration"],
+      "policy": {"at_or_above": 2, "then": "split_if_strict_or_use_strongest_model", "else": "proceed"}
+    },
+    "stop_and_ask": {
+      "type": "noul",
+      "instructions": "Is the next step ambiguous enough (unclear requirement, conflicting docs, or a choice with real consequences for the owner) that the owner should decide before work continues?",
+      "policy": {"yes_at_or_above": 0.5, "yes": "ask_owner", "no": "proceed"}
+    },
+    "change_request_class": {
+      "type": "choice",
+      "instructions": "Classify this request against the agreed scope.",
+      "criteria": {"clarification": "Already in scope; the spec was just unclear", "swap": "Replaces something in scope at similar cost", "addition": "New scope", "parking_lot": "Nice to have, not needed for the MVP"},
+      "policy": {"min_confidence": 0.7, "below": "treat_as:addition"}
+    }
+  }
+}

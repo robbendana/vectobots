@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI dashboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 data-i>KPI dashboard</h1>
+    <p class="muted" data-i>A few numbers you type in or import, with simple charts and a week or month compare. Your data stays in this browser.</p>
+  </header>
+  <div id="keeps" class="notice warn" hidden></div>
+  <div id="sample" class="sample" hidden></div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div id="main">
+    <div class="row">
+      <div class="tabs" role="group" id="per" data-i-label="Compare by" aria-label="Compare by"></div>
+      <button type="button" class="primary" data-a="addv" data-i>Add a number</button>
+      <button type="button" data-a="addm" data-i>Add a measure</button>
+    </div>
+    <div id="forms"></div>
+    <div id="view"></div>
+    <div id="csv"></div>
+  </div>
+  <footer class="fine" data-i>This is a simple starter, not a finished product. It keeps your data in this browser only. A shared version with sign-in and a database is a later step you can ask your Builder Bot to propose.</footer>
+</div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+/* MegaBots feature: Huddles (the list under the Sprints, the New Huddle window, the Huddle page). Tokens and shared classes live in styles.css.
+   The answer card is the biggest, brightest thing on the page (docs/design-strategy.md Part K); Bots are the cast, so faces stay small. */
+
+/* ---------- Left column ---------- */
+.hd-side { padding-bottom: 8px; }
+.hd-row .rm-stack, .hd-row .hd-stack { flex-shrink: 0; }
+.hd-stack { display: inline-flex; align-items: center; flex-shrink: 0; }
+.hd-stack > .fw, .hd-stack > .hd-noface { flex-shrink: 0; }
+.hd-stack > * + :not(.hd-extra) { margin-left: -8px; }
+.hd-extra { margin-left: 5px; font: 600 .75rem/1 var(--mono); color: var(--text-3); font-style: normal; }
+.hd-row .meta { gap: 3px; }
+.hd-row .name .ell { display: block; }
+.hd-row .preview { white-space: normal; display: flex; align-items: center; gap: 6px; font-size: .875rem; }
+.hd-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); flex-shrink: 0; }
+.hd-door { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px; border: 1px dashed var(--line-3); border-radius: 14px; color: var(--text-2); font-size: .875rem; font-weight: 600; text-align: left; transition: background var(--fast), color var(--fast), border-color var(--fast); }
+.hd-door:hover { background: var(--bg-3); color: var(--text); border-color: var(--text-3); }
+.hd-door svg { width: 16px; height: 16px; }
+.hd-side .rm-wall { gap: 8px; }
+
+/* ---------- The page ---------- */
+#view:has(.hd-page) .view-header { display: none; }
+.view-body.full > .hd-page { height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--bg-1); }
+.hd-back { display: none; width: 44px; height: 44px; margin-left: -10px; color: var(--text); }
+.hd-back svg { width: 22px; height: 22px; }
+.hd-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hd-cap { font: 400 14px/1 var(--mono); letter-spacing: .12em; color: var(--text-3); }
+.hd-faces { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.hd-faces > .fw { flex-shrink: 0; }
+.hd-faces { gap: 0; }
+.hd-faces > * + .fw { margin-left: -10px; }
+
+.hd-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.hd-col { max-width: 760px; margin: 0 auto; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+.hd-thread { display: flex; flex-direction: column; gap: 14px; margin-top: auto; }
+.hd-thread > * { flex-shrink: 0; }
+.hd-tick { width: 30px; height: 30px; border-radius: 9px; background: var(--ok); color: #05210f; display: inline-grid; place-items: center; flex-shrink: 0; }
+.hd-tick svg { width: 17px; height: 17px; stroke-width: 2.6; }
+.hd-tick.dim { background: var(--bg-4); color: var(--text-3); }
+.hd-tick.big { width: 34px; height: 34px; border-radius: 10px; }
+
+/* the decisions strip: fixed under the header, the thread scrolls below it */
+.hd-stripwrap { flex-shrink: 0; max-width: 760px; width: 100%; margin: 0 auto; padding: 12px 20px 0; }
+.hd-stripwrap:empty { display: none; }
+.hd-dlist { max-height: 38vh; overflow-y: auto; }
+.hd-decisions { border: 1px solid var(--line-2); border-radius: var(--r-p); background: var(--bg-1); overflow: hidden; }
+.hd-strip { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 14px 0 12px; text-align: left; color: var(--text-2); font-size: 1rem; }
+.hd-strip:hover { background: var(--bg-2); }
+.hd-dtext { flex: 1; min-width: 0; color: var(--text-2); }
+.hd-count, .hd-day { flex-shrink: 0; font: 400 .8125rem/1 var(--mono); color: var(--text-3); }
+.hd-chev { display: inline-grid; place-items: center; width: 20px; color: var(--text-3); flex-shrink: 0; transition: transform .15s ease; }
+.hd-chev svg { width: 16px; height: 16px; }
+.hd-decisions.open .hd-strip .hd-chev, .hd-old.open .hd-chev { transform: rotate(180deg); }
+.hd-dlist { list-style: none; margin: 0; padding: 4px 14px 10px 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.hd-dlist li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1rem; color: var(--text); }
+.hd-dlist .hd-dtext { color: var(--text); }
+.hd-dlist .hd-tick { width: 22px; height: 22px; border-radius: 7px; }
+.hd-dlist .hd-tick svg { width: 13px; height: 13px; }
+
+/* older asks: quiet lines */
+.hd-olds { display: flex; flex-direction: column; gap: 4px; }
+.hd-oldbtn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 8px 0 4px; border-radius: 12px; text-align: left; color: var(--text-3); font-size: 1rem; }
+.hd-oldbtn:hover { background: var(--bg-2); color: var(--text-2); }
+.hd-oldbtn .hd-tick { width: 24px; height: 24px; border-radius: 8px; }
+.hd-oldbtn .hd-tick svg { width: 14px; height: 14px; }
+.hd-oldt { flex: 1; min-width: 0; }
+.hd-oldr { font: 400 .8125rem/1 var(--mono); flex-shrink: 0; }
+.hd-oldbody { display: flex; flex-direction: column; gap: 12px; padding: 6px 0 12px; }
+
+/* your question */
+.hd-q { display: flex; justify-content: flex-end; align-items: flex-end; gap: 10px; }
+.hd-bubble { max-width: 86%; padding: 14px 18px; border-radius: var(--r-p) var(--r-p) 6px var(--r-p); background: var(--you-bubble); border: 1px solid var(--you-bubble-line); color: var(--text); font-size: 1.125rem; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* the working strip */
+.hd-work { display: flex; flex-direction: column; gap: 18px; padding: 16px 16px; border: 1px solid var(--line-2); border-radius: var(--r-p); background: var(--bg-2); }
+.hd-wrow { display: flex; align-items: center; gap: 14px; min-height: 44px; font-size: 1.125rem; line-height: 1.35; color: var(--text); }
+.hd-wrow.done { color: var(--text-2); }
+.hd-wface { position: relative; display: inline-flex; flex-shrink: 0; }
+.hd-wtick { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: var(--ok); color: #05210f; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg-2); }
+.hd-wtick svg { width: 11px; height: 11px; stroke-width: 3; }
+.hd-wtext b { font-weight: 600; }
+
+/* the answer card: the biggest, brightest thing */
+.hd-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 16px; border-radius: var(--r-p); border: 1.5px solid color-mix(in srgb, var(--you) 78%, transparent);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--you) 15%, var(--bg-1)) 0%, var(--bg-1) 62%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--you) 24%, transparent), 0 0 34px color-mix(in srgb, var(--you) 24%, transparent); }
+.hd-card::before { content: ""; position: absolute; top: -20px; right: -50px; width: 190px; height: 110px; transform: skewX(-18deg) rotate(-4deg); background: var(--c, var(--you)); opacity: .13; pointer-events: none; }
+.hd-card > :not(.hd-listen) { position: relative; }
+.hd-card > .hd-listen { position: relative; }
+.hd-card:not(.now) { box-shadow: none; border-color: var(--line-2); }
+.hd-card.now { animation: hd-breath 3s ease-in-out infinite; }
+@keyframes hd-breath {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--you) 24%, transparent), 0 0 26px color-mix(in srgb, var(--you) 18%, transparent); }
+  50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--you) 34%, transparent), 0 0 44px color-mix(in srgb, var(--you) 34%, transparent); }
+}
+.hd-chead { display: flex; align-items: center; gap: 12px; }
+.hd-ctitle { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hd-who { font-size: 1.125rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+.hd-who span { font-weight: 600; font-size: 1rem; color: var(--text-2); }
+.hd-meta { font: 400 .8125rem/1.3 var(--mono); color: var(--text-2); }
+.hd-answer { margin: 2px 0 0; font-size: 1.125rem; line-height: 1.32; font-weight: 600; letter-spacing: -.012em; color: var(--text); text-wrap: pretty; overflow-wrap: anywhere; }
+.hd-listen { display: none; align-self: flex-start; align-items: center; gap: 8px; min-height: 44px; margin: -6px 0 -4px -8px; padding: 0 14px 0 10px; border-radius: 12px; color: var(--text-2); font-size: 1rem; font-weight: 600; }
+body.mb-speech .hd-listen { display: inline-flex; }
+@media (min-width: 761px) { .hd-listen { position: absolute !important; top: 12px; right: 14px; margin: 0; } }
+.hd-listen:hover { background: color-mix(in srgb, var(--you) 14%, transparent); color: var(--text); }
+.hd-listen svg { width: 20px; height: 20px; }
+.hd-listen.loading, .hd-listen.playing { color: var(--you); }
+.hd-answers { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.hd-ans { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r-p); border: 1px solid var(--line); background: color-mix(in srgb, var(--c) 13%, var(--bg-1)); }
+.hd-ansbody { flex: 1; min-width: 0; }
+.hd-pos { font-size: 1rem; line-height: 1.3; color: var(--text-2); }
+.hd-pos b { font-weight: 600; }
+.hd-ans.k-ok .hd-pos b + *, .hd-ans.k-ok .hd-pos { color: var(--ok); }
+.hd-ans.k-okif .hd-pos { color: color-mix(in srgb, var(--ok) 55%, var(--signal)); }
+.hd-ans.k-no .hd-pos { color: var(--signal); }
+.hd-ans.k-none .hd-pos { color: var(--text-3); }
+.hd-line { font-size: 1rem; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.hd-line:empty { display: none; }
+.hd-more { color: var(--text-3); display: inline-grid; flex-shrink: 0; }
+.hd-more svg { width: 18px; height: 18px; }
+.hd-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.hd-again { margin: 0; padding: 4px 2px; font-size: 1rem; line-height: 1.4; color: var(--text-2); }
+.hd-go { display: grid; place-items: center; text-align: center; width: 100%; min-height: 52px; border-radius: var(--r-c); background: var(--signal); color: #1a1204; font-size: 1.125rem; font-weight: 700; letter-spacing: -.005em; transition: filter var(--fast), transform .12s ease; }
+.hd-go:hover { filter: brightness(1.07); }
+.hd-two { display: flex; gap: 10px; }
+.hd-alt { display: grid; place-items: center; text-align: center; flex: 1; min-width: 0; min-height: 52px; padding: 0 10px; border-radius: var(--r-c); background: var(--bg-2); border: 1px solid var(--line-3); color: var(--text); font-size: 1rem; font-weight: 600; transition: background var(--fast), border-color var(--fast); }
+.hd-alt:hover { background: var(--bg-3); border-color: var(--text-3); }
+.hd-go:active, .hd-alt:active { transform: scale(.98); }
+.hd-go:disabled, .hd-alt:disabled { opacity: .6; cursor: default; transform: none; }
+
+/* after Use this answer / Make it a Sprint */
+.hd-decided { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border-radius: var(--r-p); border: 1px solid color-mix(in srgb, var(--ok) 36%, var(--line)); background: color-mix(in srgb, var(--ok) 8%, var(--bg-1)); }
+.hd-decided.sprint { border-color: color-mix(in srgb, var(--you) 40%, var(--line)); background: color-mix(in srgb, var(--you) 9%, var(--bg-1)); }
+.hd-decided.sprint .hd-tick { background: var(--you); color: #06162e; }
+.hd-decided > div { min-width: 0; }
+.hd-dlabel { display: block; font: 600 14px/1.2 var(--mono); letter-spacing: 0; text-transform: none; color: var(--ok); margin-top: 2px; }
+.hd-decided.sprint .hd-dlabel { color: var(--you); }
+.hd-decided p { margin: 6px 0 0; font-size: 1.125rem; line-height: 1.4; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.hd-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 2px; color: var(--you); font-size: 1rem; font-weight: 600; }
+.hd-link svg { width: 16px; height: 16px; }
+
+.hd-empty { padding: 36px 6px 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.hd-etitle { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--text); }
+.hd-etext { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--text-2); max-width: 520px; }
+.hd-empty .hd-stack { margin-top: 8px; }
+
+/* the box */
+.hd-pickrow { padding: 0 6px 10px; display: flex; flex-direction: column; gap: 8px; }
+.hd-picklabel { font-size: .875rem; font-weight: 600; color: var(--text-2); }
+.hd-picklabel small { font-weight: 400; font-size: .875rem; color: var(--text-3); }
+.hd-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.hd-pk { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: var(--r-c); border: 1.5px solid var(--line-3); background: var(--bg-2); color: var(--text); font-size: 1rem; max-width: 100%; }
+.hd-pk:hover { background: var(--bg-3); }
+.hd-pk.on { border-color: var(--you); background: var(--you-soft); font-weight: 600; }
+
+/* the New Huddle window */
+.hd-flabel { display: block; font-size: .875rem; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+.hd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.hd-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; min-height: 96px; border-radius: var(--r-p); border: 1.5px solid var(--line-2); background: var(--bg-2); color: var(--text); }
+.hd-tile:hover { background: var(--bg-3); }
+.hd-tile.on { border-color: var(--you); background: var(--you-soft); }
+.hd-tn { font-size: .875rem; max-width: 100%; }
+.hd-tl { display: none; position: absolute; top: 6px; right: 6px; font: 600 14px/1 var(--mono); letter-spacing: .04em; color: var(--signal); }
+.hd-tile.lead .hd-tl { display: block; }
+.hd-modal .hint { font-size: .875rem; }
+.hd-modal .modal-close { min-width: 44px; min-height: 44px; }
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  .hd-back { display: inline-grid; }
+  .hd-col { padding: 12px 14px 14px; gap: 12px; }
+  .hd-strip { min-height: 52px; font-size: 1rem; }
+  .hd-stripwrap { padding: 10px 14px 0; }
+  .hd-bubble { max-width: 92%; font-size: 1.125rem; }
+  .hd-card { padding: 16px 14px 14px; border-radius: var(--r-p); }
+  .hd-tiles { grid-template-columns: repeat(3, 1fr); }
+  .hd-modal { width: 100vw; }
+}
+
+/* A short laptop window (633 px): the answer card and its three buttons must still show whole under the strip. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .hd-stripwrap { padding-top: 8px; }
+  .hd-strip { min-height: 44px; }
+  .hd-col { padding: 8px 20px 6px; gap: 8px; }
+  .hd-thread { gap: 8px; }
+  .hd-bubble { padding: 8px 14px; font-size: 1rem; line-height: 1.35; }
+  .hd-card { padding: 10px 16px 12px; gap: 6px; }
+  .hd-answers { gap: 6px; }
+  .hd-ans { padding: 6px 12px; }
+  .hd-actions { gap: 8px; margin-top: 2px; }
+}
+/* Laptop: the answer buttons are the one compact control (2rem); the taller sizes above are for the phone. */
+@media (min-width: 761px) {
+  .hd-go, .hd-alt { min-height: var(--c-h); padding-top: 0; padding-bottom: 0; font-size: var(--c-fs); }
+  .hd-actions { gap: 8px; }
+}
+.hd-modal .modal-body { align-items: stretch; }
+.hd-modal .mb-field { font-size: .875rem; }
+.hd-modal .mb-field input { min-height: 44px; font-size: 1rem; }
+.hd-modal .hd-flabel { font-size: .875rem; }
+.hd-modal .modal-foot .mb-btn { min-height: 44px; font-size: 1rem; padding: 0 18px; }
+
+/* the HUDDLES section label: 12px minimum, follows the text size (other eyebrows stay 11px) */
+#hd-side .rm-label { font-size: max(12px, .75rem); }
+
+/* Laptop, no Huddles yet: the section is only the door, kept slim so the Bots above keep their height at the largest text */
+@media (min-width: 761px) {
+  .app:not(.rail) .hd-side.hd-none { padding-bottom: 0; }
+  .app:not(.rail) .hd-side.hd-none .rm-wall { display: none; }
+  .app:not(.rail) .hd-side.hd-none .rm-label, .app:not(.rail) .rm-side:not(:has(.room-row)) .rm-label { padding-top: 8px; padding-bottom: 2px; }
+  .app:not(.rail) .rm-side:has(+ .hd-side.hd-none) { padding-bottom: 4px; }
+}
+
+/* Who to ask sits in ONE quiet row above the box, one line whatever the number of Bots (it scrolls sideways), so the text box keeps its full width. Same in a group chat. */
+.hd-pickrow { padding: 0 2px 6px; gap: 4px; }
+.hd-picklabel { font-size: .875rem; font-weight: 600; }
+.hd-picklabel small { font-size: .875rem; }
+.hd-picks, .gc-compose .gc-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 4px 28px 4px 4px; margin: -4px 0 -4px -4px; }
+.hd-picks::-webkit-scrollbar, .gc-compose .gc-strip::-webkit-scrollbar { display: none; }
+.hd-pk, .gc-compose .gc-ask { flex: 0 0 auto; min-height: 44px; max-width: 12rem; }
+.hd-pk { gap: 6px; padding: 0 12px 0 6px; border-width: 1px; font-size: .875rem; }
+.composer-wrap #hd-pick, .gc-compose .gc-strip { max-width: 720px; margin-left: auto; margin-right: auto; }
+
+/* Listen on one Bot's line and on a decided answer: the same speaker as under a Bot's reply (features/speech.js). */
+.hd-say { display: none; flex: none; width: 44px; height: 44px; place-items: center; border-radius: var(--r-c, 6px); color: var(--text-3); }
+body.mb-speech .hd-say { display: grid; }
+.hd-say svg { width: 20px; height: 20px; }
+.hd-say .stopsq { display: none; fill: currentColor; stroke: none; }
+.hd-say:hover { background: var(--bg-3); color: var(--text); }
+.hd-say.playing { color: var(--you, var(--text)); }
+.hd-say.playing .wave1, .hd-say.playing .wave2 { display: none; }
+.hd-say.playing .stopsq { display: inline; }
+.hd-say.loading svg { animation: mb-speak-pulse 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hd-say.loading svg { animation: none; opacity: .5; } }
+.hd-decided > .hd-say { margin: -6px -6px -6px auto; }

@@ -1,0 +1,31 @@
+/* New Bot: one short sheet. The look, the name, Create. The AI, how it moves and the job fields sit under "More options". */
+.nb-modal { width: 460px; }
+.nb-modal .modal-body { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 18px 20px; }
+.nb-modal .modal-body > * { min-width: 0; }
+.nb-look { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 12px; background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.nb-modal .nb-preview { height: 64px; width: 64px; }
+.nb-modal .nb-shapes { grid-template-columns: repeat(5, 40px); gap: 4px; }
+.nb-modal .nb-shape { width: 40px; height: 40px; }
+.nb-name-field { margin: 0; }
+.nb-modal .nb-error { margin: -6px 0 0; }
+.nb-more { border-top: 1px solid var(--line); padding-top: 4px; }
+.nb-more > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--text-2); font-size: .875rem; font-weight: 600; }
+.nb-more > summary::-webkit-details-marker { display: none; }
+.nb-more > summary:hover { color: var(--text); }
+.nb-more > summary .i { width: 14px; height: 14px; flex-shrink: 0; transition: transform var(--fast); }
+.nb-more[open] > summary .i { transform: rotate(90deg); }
+.nb-more-val { margin-left: auto; color: var(--text-3); font-weight: 400; font-size: .8125rem; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-more-body { display: flex; flex-direction: column; gap: 16px; padding: 6px 0 4px; }
+#nb-ai-l { display: block; font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+.nb-tp-field > span { display: block; font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.nb-more-body .nb-tempers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nb-more-body .ln-nb { margin: 0; }
+@media (max-width: 760px) {
+  .nb-modal { width: 100vw; }
+  .nb-modal .modal-body { padding: 16px; gap: 12px; }
+  .nb-look { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 10px 16px; padding: 12px; }
+  .nb-modal .nb-preview { height: 48px; width: 48px; }
+  .nb-modal .nb-shapes { grid-template-columns: repeat(5, 2.5rem); }
+  .nb-more > summary { min-height: 48px; }
+  .nb-modal .nb-colors { display: grid; grid-template-columns: repeat(6, 1.75rem); justify-content: center; gap: 14px 18px; }
+}

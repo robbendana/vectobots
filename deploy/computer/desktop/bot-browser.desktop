@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Web browser
+Comment=This Bot's browser, with its sign-ins
+Icon=web-browser
+Exec=bot-desktop-open browser %u
+MimeType=text/html;application/pdf;image/svg+xml;x-scheme-handler/http;x-scheme-handler/https;
+Categories=Network;WebBrowser;

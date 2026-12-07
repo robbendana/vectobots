@@ -1,0 +1,799 @@
+<title>MegaBots Blocks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400..600&display=swap">
+<style>
+/* One look on purpose: the app is dark. Colour means something:
+   amber = needs you, a Bot's own colour = that Bot, blue = you, green = done. */
+:root {
+  color-scheme: dark;
+  --frame: #08090a; --bg1: #0e0f11; --bg2: #141518; --bg3: #1b1d21; --bg4: #25282d;
+  --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.13);
+  --text: #f1f2f4; --text2: #a8acb5; --text3: #7d818a;
+  --signal: #f2a93b; --you: #5b9dff; --ok: #4bc47f; --danger: #f0625a;
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r: 16px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--frame); color: var(--text); font: 400 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+.mono { font-family: var(--mono); letter-spacing: .02em; }
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Frame ---------- */
+.app { height: 100dvh; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 8px; padding: 8px max(8px, env(safe-area-inset-right, 0px)) 8px max(8px, env(safe-area-inset-left, 0px)); }
+.side { display: flex; flex-direction: column; min-height: 0; }
+.main { min-width: 0; min-height: 0; background: var(--bg1); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--bg4) transparent; }
+.top, .tabs { display: none; }
+
+/* ---------- Left column: a wall of Bots, not a list ---------- */
+.brand { display: flex; align-items: center; gap: 10px; padding: 8px 8px 12px; }
+.brand b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; flex: 1; }
+.quilt { width: 26px; height: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.quilt i { border-radius: 4px; }
+.iconbtn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--text2); }
+.iconbtn:hover { background: var(--bg3); color: var(--text); }
+.nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 4px 12px; }
+.nav button { height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 550; color: var(--text2); background: var(--bg2); border: 1px solid var(--line); position: relative; }
+.nav button:hover { color: var(--text); }
+.nav button.on { background: var(--bg4); color: var(--text); border-color: var(--line2); }
+.count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 6px; background: var(--signal); color: #1a1204; font: 600 11.5px/18px var(--mono); text-align: center; }
+.lbl { display: flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--text3); padding: 6px 8px 8px; }
+.lbl .sp { flex: 1; }
+.lbl b { color: var(--signal); font-weight: 600; }
+.wall { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 4px 10px; }
+.cell { position: relative; border-radius: var(--r); padding: 14px 12px 11px 14px; display: flex; flex-direction: column; gap: 13px; min-height: 122px; border: 1px solid var(--line);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--c) 17%, var(--bg2)), var(--bg2) 72%); transition: transform .15s ease, border-color .15s ease; }
+.cell:hover { transform: translateY(-1px); border-color: var(--line2); }
+.cell.on { border-color: color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 70%, transparent); }
+.cell.s-needs { border-color: color-mix(in srgb, var(--signal) 65%, transparent); }
+.cell.wide { grid-column: span 2; flex-direction: row; align-items: center; min-height: 0; gap: 18px; padding: 15px 14px 15px 17px; }
+.cell.rest { flex-direction: row; align-items: center; min-height: 0; gap: 9px; padding: 8px; background: var(--bg2); }
+.cell.rest .ln { display: none; }
+.side .scroll { mask-image: linear-gradient(#000 calc(100% - 28px), transparent); padding-bottom: 18px; }
+.cell .nm { font-size: 14.5px; font-weight: 620; letter-spacing: -.005em; display: flex; align-items: center; gap: 6px; }
+.cell .ln { font-size: 12.5px; line-height: 1.3; color: var(--text3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.s-needs .ln { color: var(--signal); } .s-working .ln { color: color-mix(in srgb, var(--c) 72%, #fff); } .s-done .ln { color: var(--ok); }
+.star { width: 12px; height: 12px; fill: var(--text3); stroke: none; }
+.room .quiltface { display: grid; grid-template-columns: 25px 25px; gap: 3px; flex: none; }
+.dots { display: flex; gap: 3px; margin-top: 5px; } .dots i { width: 7px; height: 7px; border-radius: 2px; background: var(--bg4); } .dots i.on { background: var(--c, var(--text2)); }
+.foot { margin-top: auto; display: flex; align-items: center; gap: 6px; padding: 8px 6px 2px; border-top: 1px solid var(--line); }
+.owner { width: 34px; height: 34px; border-radius: 10px; background: var(--you); color: #06162e; font-weight: 700; display: grid; place-items: center; flex: none; }
+.foot .who { flex: 1; font-weight: 600; padding-left: 4px; }
+
+/* ---------- Faces: layout glue only. The faces and their motion are the Blocks set, inlined unchanged below. ---------- */
+.fw { vertical-align: middle; align-self: flex-start; }
+.cell.wide > .fw, .cell.rest > .fw, .row .fw, .hd .fw, .ch .fw, .from .fw, .meta .fw, .pick .fw { align-self: center; }
+.from > .still { margin-top: 4px; }
+.still { display: inline-flex; flex: none; }
+.poster .f-eyes, .poster .f-fx { display: none; }
+.cell, .ch { --ring: var(--bg2); }
+
+/* ---------- Today ---------- */
+.pad { padding: 18px 28px 28px; max-width: 980px; margin: 0 auto; width: 100%; }
+.th { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+.th h1 { font-size: 24px; font-weight: 680; letter-spacing: -.025em; }
+.th span { color: var(--text3); font-size: 11.5px; }
+.box { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 8px 0 18px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line2); margin-bottom: 20px; }
+.box input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 15.5px; }
+.box input::placeholder { color: var(--text3); }
+.box .pick { display: flex; align-items: center; gap: 7px; color: var(--text2); font-size: 13px; white-space: nowrap; }
+.go { width: 38px; height: 38px; border-radius: 12px; background: var(--bg4); display: grid; place-items: center; color: var(--text2); flex: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.card { position: relative; overflow: hidden; border-radius: 18px; padding: 16px; background: var(--bg2); border: 1px solid color-mix(in srgb, var(--signal) 38%, transparent); display: flex; flex-direction: column; gap: 12px; }
+.card .poster { position: absolute; right: -34px; top: -34px; opacity: .2; pointer-events: none; transform: rotate(8deg); }
+.poster .f-eyes { display: none; }
+.card .hd { display: flex; align-items: center; gap: 10px; position: relative; }
+.card .hd b { font-weight: 620; } .card .hd span { color: var(--text3); font-size: 13px; }
+.card .hd .cost { margin-left: auto; font: 500 12px var(--mono); color: var(--text2); }
+.card h3 { font-size: 17px; font-weight: 620; letter-spacing: -.012em; line-height: 1.3; position: relative; }
+.chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--bg3); color: var(--text2); font-size: 13px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.btn { height: 40px; padding: 0 16px; border-radius: 11px; background: var(--bg3); border: 1px solid var(--line2); font-weight: 580; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { background: var(--bg4); }
+.btn.yes { background: var(--signal); border-color: transparent; color: #1a1204; }
+.btn.yes:hover { filter: brightness(1.07); }
+.clear { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; background: var(--bg2); border: 1px solid var(--line); margin-bottom: 22px; }
+.clear .ok { width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); display: grid; place-items: center; }
+.clear b { font-size: 16px; } .clear span { color: var(--text3); }
+.rows { border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 48px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row time { font: 400 11.5px var(--mono); color: var(--text3); width: 62px; flex: none; }
+.row .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .row .t b { font-weight: 600; }
+.row .usd { font: 500 12.5px var(--mono); color: var(--text2); }
+.enter { animation: enter .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- A Bot's chat ---------- */
+.ch { position: relative; overflow: hidden; display: flex; align-items: center; gap: 20px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 13%, var(--bg1)), var(--bg1) 60%); flex: none; }
+.ch .poster { position: absolute; right: 40px; top: -70px; opacity: .22; transform: rotate(10deg); pointer-events: none; }
+.ch h2 { font-size: 19px; font-weight: 680; letter-spacing: -.02em; }
+.ch p { font-size: 13.5px; color: color-mix(in srgb, var(--c) 70%, #fff); }
+.back { display: none; }
+.msgs { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; max-width: 868px; margin: 0 auto; width: 100%; }
+.bub { max-width: min(640px, 88%); padding: 11px 15px; border-radius: 16px; font-size: 15px; line-height: 1.5; background: var(--bg2); border: 1px solid var(--line); }
+.bub.me { align-self: flex-end; background: var(--bg3); border-color: transparent; border-bottom-right-radius: 5px; }
+.from { display: flex; gap: 10px; align-items: flex-start; }
+.from .bub { border-top-left-radius: 5px; }
+.steps { align-self: flex-start; margin-left: 42px; }
+.steps button { height: 30px; padding: 0 11px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--line); color: var(--text3); font: 500 12px var(--mono); display: inline-flex; gap: 7px; align-items: center; }
+.steps ul { margin: 8px 0 0; padding: 0; list-style: none; font: 400 12px/1.7 var(--mono); color: var(--text3); }
+.donel { align-self: flex-start; margin-left: 42px; font: 500 12px var(--mono); color: var(--ok); }
+.comp { flex: none; padding: 10px 24px 16px; } .comp .box { margin: 0 auto; max-width: 820px; }
+
+/* ---------- Costs ---------- */
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+.fig { padding: 16px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); }
+.fig small { font: 500 11px var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--text3); }
+.fig strong { display: block; font: 600 26px/1.25 var(--mono); letter-spacing: -.02em; margin-top: 6px; }
+.meter { display: flex; gap: 3px; margin-top: 10px; } .meter i { flex: 1; height: 10px; border-radius: 3px; background: var(--bg4); } .meter i.on { background: var(--you); }
+.bar { flex: 1; height: 12px; border-radius: 4px; background: var(--bg3); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; background: var(--c); }
+.row .nmw { width: 96px; font-weight: 600; flex: none; }
+
+/* ---------- Library: what the Bots made, as pictures ---------- */
+.lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.item { border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; }
+.item:hover { border-color: var(--line2); }
+.pv { height: 104px; position: relative; overflow: hidden; background: linear-gradient(150deg, color-mix(in srgb, var(--c) 30%, var(--bg3)), var(--bg3)); padding: 16px 18px; display: flex; flex-direction: column; gap: 7px; }
+.pv i { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); } .pv i:first-child { width: 55%; height: 9px; background: rgba(255,255,255,.42); }
+.pv.sheet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; align-content: start; } .pv.sheet i { height: 13px; width: auto; } .pv.sheet i:first-child { width: auto; height: 13px; }
+.pv.pic { padding: 0; background: radial-gradient(circle at 28% 70%, color-mix(in srgb, var(--c) 85%, #fff) 0 22%, transparent 23%), linear-gradient(160deg, color-mix(in srgb, var(--c) 55%, #000), color-mix(in srgb, var(--c) 20%, var(--bg3))); }
+.pv .kind { position: absolute; right: 10px; bottom: 9px; font: 600 10.5px var(--mono); letter-spacing: .08em; color: rgba(255,255,255,.75); background: rgba(0,0,0,.35); padding: 3px 6px; border-radius: 5px; }
+.item .meta { display: flex; align-items: center; gap: 9px; padding: 10px 12px; } .item .meta b { font-weight: 600; font-size: 13.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .item .meta span { font: 400 11px var(--mono); color: var(--text3); }
+
+/* ---------- Apps: a wall of accounts, with the Bots that may use each ---------- */
+.scrim { position: fixed; inset: 0; z-index: 30; background: rgba(4,5,7,.66); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; animation: fade .2s both; }
+@keyframes fade { from { opacity: 0; } }
+.win { width: min(900px, 100%); max-height: min(580px, 100%); display: flex; flex-direction: column; background: var(--bg1); border: 1px solid var(--line2); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: enter .3s both; }
+.winh { display: flex; align-items: center; gap: 14px; padding: 14px 16px 12px 22px; flex: none; }
+.winh h2 { font-size: 19px; font-weight: 680; letter-spacing: -.02em; flex: 1; }
+.legend { display: flex; gap: 12px; color: var(--text3); font-size: 12px; } .legend span { display: inline-flex; align-items: center; gap: 5px; }
+.lv { display: inline-flex; gap: 2px; flex: none; } .lv i { width: 6px; height: 6px; border-radius: 2px; background: var(--bg4); }
+.lv.l1 i:nth-child(-n+1), .lv.l2 i:nth-child(-n+2), .lv.l3 i { background: var(--c, var(--text2)); }
+.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; padding: 4px 22px 22px; }
+.app-t { position: relative; border-radius: 18px; padding: 14px; min-height: 148px; display: flex; flex-direction: column; gap: 4px; background: linear-gradient(155deg, color-mix(in srgb, var(--m) 16%, var(--bg2)), var(--bg2) 70%); border: 1px solid var(--line); }
+.app-t:hover { border-color: var(--line2); }
+.app-t.off { background: var(--bg2); border-style: dashed; border-color: var(--line2); }
+.mk { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--m) 22%, var(--bg3)); margin-bottom: 8px; }
+.mk svg { width: 21px; height: 21px; fill: color-mix(in srgb, var(--m) 80%, #fff); }
+.mk.plain svg { fill: #fff; } .mk.plain { background: var(--bg4); }
+.app-t .st { position: absolute; top: 14px; right: 14px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--ok); }
+.app-t .st::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: currentColor; }
+.app-t .st.warn { color: var(--signal); }
+.app-t b { font-size: 15px; font-weight: 640; } .app-t small { color: var(--text3); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svc { display: flex; gap: 4px; margin-top: 2px; } .svc span { width: 20px; height: 20px; border-radius: 6px; background: var(--bg3); display: grid; place-items: center; } .svc svg { width: 11px; height: 11px; fill: var(--text2); } .svc span.dim { opacity: .35; }
+.users { margin-top: auto; display: flex; align-items: flex-end; gap: 7px; padding-top: 10px; }
+.users .u { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.app-t .btn { margin-top: auto; height: 36px; align-self: flex-start; flex: none; }
+
+
+/* ---------- Life: the app moves when something happens, and each Bot reacts in its own way.
+   Rule: motion always means something (arrived, working, needs you, done). Nothing loops for decoration
+   except a Bot that is working or needs you. Faces themselves are animated by the face set, never here. ---------- */
+.btn:active, .nav button:active, .go:active, .iconbtn:active, .tabs button:active { transform: scale(.94); }
+.btn, .nav button, .go, .iconbtn, .tabs button, .item, .app-t { transition: transform .14s ease, border-color .15s ease, background .15s ease; }
+.cell:active { transform: scale(.975); }
+.item:hover, .app-t:hover { transform: translateY(-2px); }
+
+/* Arriving: things pop in one after another, once */
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.93); } 62% { opacity: 1; transform: translateY(-2px) scale(1.012); } }
+@keyframes view { from { opacity: 0; transform: translateY(7px); } }
+.boot .cell, .boot .nav button, .boot .card, .boot .rows, .boot .box, .swap .item, .swap .fig, .swap .card, .swap .main .cell, .apps .app-t { animation: pop .52s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(var(--i, 0) * 45ms + var(--d0, 0ms)); }
+.boot .main { --d0: 160ms; }
+.swap .main > * { animation: view .26s ease backwards; }
+.boot .quilt i, .cheer .quilt i { animation: chase .7s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay: calc(var(--i) * 80ms); }
+@keyframes chase { 0% { transform: scale(.2) rotate(-40deg); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } }
+.cheer .quilt i { animation-name: chase2; } @keyframes chase2 { 50% { transform: scale(1.35) rotate(12deg); } }
+.swap .tabs button.on .ic, .swap .nav button.on { animation: tabpop .34s cubic-bezier(.3,1.7,.5,1); }
+@keyframes tabpop { 40% { transform: translateY(-4px) scale(1.12); } }
+
+/* A Bot at work: its cell glows softly in its colour and a line of light runs along the bottom */
+.cell::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; }
+.cell.s-working::before { border: 1px solid var(--c); box-shadow: 0 0 26px -8px var(--c), inset 0 0 22px -14px var(--c); animation: glow calc(3s * var(--tempo, 1)) ease-in-out infinite; }
+.cell.s-needs::before { border: 1px solid var(--signal); box-shadow: 0 0 24px -8px var(--signal); animation: glow 2s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .75; } }
+.cell.s-working::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--c), transparent) 0 0 / 42% 100% no-repeat; animation: run calc(1.5s * var(--tempo, 1)) ease-in-out infinite alternate; }
+@keyframes run { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.cell.just::before { border: 1px solid var(--c); animation: flash .9s ease-out 1; }
+@keyframes flash { 0% { opacity: 1; box-shadow: 0 0 0 0 var(--c); } 100% { opacity: 0; box-shadow: 0 0 0 14px transparent; } }
+
+/* Personality: say hello to a Bot (hover, tap, or open its chat) and it answers in its own way.
+   This moves the wrapper around the face, never the face itself. */
+.cell:hover > .fw, .cell:focus-visible > .fw, .swap .ch > .fw, .wave .cell > .fw { animation: var(--poke, poke-nod) calc(.7s * var(--tempo, 1)) cubic-bezier(.3,.7,.3,1) 1; }
+.wave .cell > .fw { animation-name: poke-hop; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes poke-nod { 35% { transform: translateY(4px) scale(1.03, .96); } 70% { transform: translateY(-1px); } }
+@keyframes poke-hop { 22% { transform: translateY(-10px) scale(.97, 1.04); } 45% { transform: translateY(0) scale(1.05, .94); } 68% { transform: translateY(-4px); } }
+@keyframes poke-tilt { 30% { transform: rotate(-13deg) translateX(-2px); } 65% { transform: rotate(7deg); } }
+@keyframes poke-spin { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(200deg) scale(.9); } 100% { transform: rotate(360deg) scale(1); } }
+@keyframes poke-snap { 25% { transform: scale(1.14); } 40% { transform: scale(.95); } 55% { transform: scale(1.04); } }
+@keyframes poke-squash { 40% { transform: translateY(4px) scale(1.1, .86); } 78% { transform: scale(.98, 1.02); } }
+@keyframes poke-sway { 28% { transform: translateX(-5px) rotate(-5deg); } 64% { transform: translateX(5px) rotate(5deg); } }
+@keyframes poke-tick { 20% { transform: rotate(-11deg); } 45% { transform: rotate(11deg); } 70% { transform: rotate(-6deg); } }
+
+/* Answering a card: your choice is stamped, the card leaves, the Bot takes over */
+.card.answered { pointer-events: none; animation: away .42s cubic-bezier(.5,0,.8,.4) .16s forwards; }
+.card.answered .btn.picked { background: var(--ok); border-color: transparent; color: #04170c; animation: stamp .3s cubic-bezier(.3,1.8,.5,1); }
+.card.answered .btn:not(.picked) { opacity: .35; }
+@keyframes stamp { 40% { transform: scale(1.12); } }
+@keyframes away { to { opacity: 0; transform: translateY(-14px) scale(.95); } }
+.card .poster, .ch .poster { animation: drift 16s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: rotate(17deg) translate(-16px, 10px); } }
+
+/* Finishing: a small burst of blocks in the Bot's colour, the new line slides in, the money counts up */
+.burst { position: absolute; left: 40px; top: 40px; width: 0; height: 0; pointer-events: none; z-index: 2; }
+.burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2.5px; background: var(--c); animation: fly .95s cubic-bezier(.1,.7,.3,1) both; }
+.burst i:nth-child(3n) { background: #fff; width: 5px; height: 5px; } .burst i:nth-child(3n+1) { background: var(--signal); width: 6px; height: 6px; }
+@keyframes fly { from { transform: rotate(var(--a)) translateX(10px) scale(1.1); opacity: 1; } 70% { opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--r)) rotate(140deg) scale(.3); opacity: 0; } }
+.row.new { animation: rowin .7s cubic-bezier(.2,.8,.2,1) backwards; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%); }
+@keyframes rowin { from { opacity: 0; transform: translateX(-18px); max-height: 0; min-height: 0; } }
+.clear .ok .ic path { stroke-dasharray: 26; stroke-dashoffset: 26; animation: draw .5s .2s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.num.tick { animation: tick .5s cubic-bezier(.3,1.6,.5,1); } @keyframes tick { 40% { transform: scale(1.18); color: var(--text); } }
+.num { display: inline-block; }
+
+/* Costs fill in */
+.swap .bar i { animation: grow .75s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
+@keyframes grow { from { width: 0; } }
+.swap .meter i.on { animation: pop .3s backwards; animation-delay: calc(var(--i, 0) * 45ms + 200ms); }
+.swap .pv i { animation: grow .5s ease-out backwards; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+
+/* Talking: your message takes off, the Bot thinks in blocks */
+.go.sent .ic { animation: launch .5s cubic-bezier(.4,0,.2,1); }
+@keyframes launch { 45% { transform: translateY(-16px); opacity: 0; } 46% { transform: translateY(14px); opacity: 0; } }
+.think { display: inline-flex; gap: 5px; padding: 5px 2px; } .think i { width: 8px; height: 8px; border-radius: 2.5px; background: var(--c); animation: think 1s ease-in-out infinite; }
+.think i:nth-child(2) { animation-delay: .14s; } .think i:nth-child(3) { animation-delay: .28s; }
+@keyframes think { 0%, 60%, 100% { transform: translateY(0) rotate(0); opacity: .45; } 30% { transform: translateY(-6px) rotate(90deg); opacity: 1; } }
+.box:focus-within { border-color: color-mix(in srgb, var(--c, var(--you)) 70%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--you)) 14%, transparent); transition: box-shadow .2s ease, border-color .2s ease; }
+
+/* ---------- Phone: one thing at a time ---------- */
+@media (max-width: 760px) {
+  .app { display: flex; flex-direction: column; gap: 0; padding: 0; }
+  .side { display: none; }
+  .main { flex: 1; border: 0; border-radius: 0; }
+  .top { display: flex; align-items: center; gap: 10px; flex: none; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); background: var(--frame); }
+  .top b { font-size: 17px; font-weight: 700; flex: 1; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: var(--frame); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .tabs button { height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--text3); border-radius: 12px; position: relative; }
+  .tabs button.on { color: var(--text); }
+  .tabs .count { position: absolute; top: 3px; left: calc(50% + 6px); }
+  .pad { padding: 14px 16px 24px; }
+  .th { flex-direction: column; align-items: flex-start; gap: 2px; } .th h1 { font-size: 23px; }
+  .box .pick span { display: none; }
+  .wall { padding: 0; gap: 10px; } .cell { min-height: 140px; padding: 16px 14px 13px 16px; } .cell .nm { font-size: 16px; } .cell .ln { font-size: 13.5px; }
+  .btn { height: 46px; flex: 1; justify-content: center; }
+  .ch { padding: 10px 14px; } .ch .poster { right: -20px; }
+  .back { display: grid; }
+  .msgs { padding: 16px; } .bub { font-size: 16px; }
+  .comp { padding: 8px 12px 10px; }
+  .figs { grid-template-columns: 1fr; } .lib { grid-template-columns: 1fr 1fr; gap: 10px; } .pv { height: 92px; } .item .meta span { display: none; }
+  .scrim { padding: 0; } .win { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
+  .winh { padding: 14px 12px 10px 16px; flex-wrap: wrap; } .winh h2 { order: 0; } .winh .iconbtn { order: 1; } .legend { order: 2; width: 100%; }
+  .row time { display: none; } .row { padding: 8px 14px; } .row .t { white-space: normal; }
+  .apps { grid-template-columns: 1fr 1fr; padding: 4px 16px 20px; } .app-t { min-height: 150px; padding: 12px; } .app-t .btn { height: 40px; }
+  body.in-chat .tabs, body.in-chat .top { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+</style>
+<style>
+/* ===== blocks-motion.css, from the Bot faces work, unchanged ===== */
+/* ---------- Face motion (this part ships with the faces) ----------
+   Every state loops with its own movement. The body (.face) moves the whole tile,
+   .f-eyes and .pupil move the gaze, .f-fx animates the small marks. All of it stops under reduced motion. */
+.fw { position: relative; display: inline-flex; flex-shrink: 0; }
+.face { display: block; flex-shrink: 0; overflow: visible; }
+.face, .face .eye, .face .f-eyes, .face .pupil, .face .f-fx > g { transform-box: fill-box; transform-origin: center; }
+.face .f-eyes .eye { animation: f-blink var(--blink, 7s) var(--blink-delay, 0s) infinite; }
+@keyframes f-blink { 0%, 95%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.1); } }
+.face:is([data-state="success"], [data-state="fail"], [data-state="asleep"], [data-state="working"]) .f-eyes .eye { animation: none; }
+
+/* Idle: breathes, sways a little, glances left and right */
+.fw.idle .face { animation: f-idle calc(5s * var(--tempo, 1)) ease-in-out var(--blink-delay, 0s) infinite; transform-origin: 50% 90%; }
+@keyframes f-idle { 0%, 100% { transform: rotate(0) translateY(0) scale(1); } 30% { transform: rotate(calc(-2.5deg * var(--sway, 1))) translateY(calc(-4% * var(--lift, 0))) scale(1.02); } 65% { transform: rotate(calc(2deg * var(--sway, 1))) scale(.99); } }
+.face[data-state="idle"] .pupil { animation: f-glance calc(6s * var(--tempo, 1)) ease-in-out var(--blink-delay, 0s) infinite; }
+@keyframes f-glance { 0%, 20%, 100% { transform: translate(0, 0); } 30%, 45% { transform: translate(calc(-1.6px * var(--look, 1)), 0); } 55%, 70% { transform: translate(calc(1.4px * var(--look, 1)), -.4px); } }
+
+/* Listening: leans in, little nods, sound waves pulse */
+.fw.listening .face { animation: f-listen calc(1.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes f-listen { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(4%); } }
+.f-waves path { animation: f-dot calc(1.1s * var(--tempo, 1)) ease-in-out infinite; opacity: .25; } .f-waves path:nth-child(2) { animation-delay: .2s; }
+
+/* Thinking: the gaze circles, the head tilts back and forth, three dots take turns */
+.fw.thinking .face { animation: f-ponder-head calc(3s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes f-ponder-head { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(4deg); } }
+.face[data-state="thinking"] .pupil { animation: f-ponder calc(3s * var(--tempo, 1)) linear infinite; }
+@keyframes f-ponder { 0% { transform: translate(0, 0); } 25% { transform: translate(-1.8px, .6px); } 50% { transform: translate(-.6px, 1.6px); } 75% { transform: translate(1px, .6px); } 100% { transform: translate(0, 0); } }
+.f-dots circle { animation: f-dot calc(1s * var(--tempo, 1)) ease-in-out infinite; opacity: .2; }
+.f-dots circle:nth-child(2) { animation-delay: .17s; } .f-dots circle:nth-child(3) { animation-delay: .34s; }
+@keyframes f-dot { 40% { opacity: 1; transform: translateY(-1.2px); } }
+
+/* Working: bobs in rhythm, eyes scan side to side, the ring spins */
+.fw.working .face { animation: f-bob calc(1.2s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-bob { 50% { transform: translateY(calc(-7% * var(--bounce, 1))) rotate(calc(-1.5deg * var(--sway, 1))); } }
+.face[data-state="working"] .f-eyes { animation: f-scan calc(1.8s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-scan { 0%, 100% { transform: translateX(-1.6px); } 50% { transform: translateX(1.6px); } }
+.fw.working::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed var(--c); opacity: .7; animation: f-spin calc(4s * var(--tempo, 1)) linear infinite; }
+.fw.working.sm::before { display: none; }
+@keyframes f-spin { to { transform: rotate(360deg); } }
+
+/* Eureka: keeps hopping with joy, rays flash, eyes sparkle */
+.fw.eureka .face { animation: f-hop calc(1.4s * var(--tempo, 1)) cubic-bezier(.3, 0, .3, 1) infinite; transform-origin: 50% 100%; }
+@keyframes f-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.08, .9); } 45% { transform: translateY(calc(-16% * var(--bounce, 1))) scale(.95, 1.06); } 70% { transform: translateY(0) scale(1.05, .95); } 85% { transform: scale(1); } }
+.f-rays { animation: f-rays calc(1.4s * var(--tempo, 1)) ease-out infinite; transform-origin: 0 100%; }
+@keyframes f-rays { 0%, 20% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.3); } }
+.face[data-state="eureka"] .eye { animation: f-sparkle calc(1.4s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-sparkle { 45% { transform: scale(1.18); } }
+
+/* Success: a happy wiggle side to side, the sparkle twinkles */
+.fw.success .face { animation: f-wiggle calc(1.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes f-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg) translateY(-3%); } }
+.f-spark { animation: f-twinkle calc(1.2s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-twinkle { 50% { transform: scale(.45) rotate(45deg); opacity: .5; } }
+
+/* Failed: droops, then shakes its head; the sweat drop keeps falling */
+.fw.fail .face { animation: f-shake calc(2.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes f-shake { 0%, 50%, 100% { transform: translateY(3%) rotate(0); } 58% { transform: translateY(3%) rotate(-7deg); } 66% { transform: translateY(3%) rotate(7deg); } 74% { transform: translateY(3%) rotate(-5deg); } 82% { transform: translateY(3%) rotate(3deg); } }
+.f-drop { animation: f-drop calc(1.6s * var(--tempo, 1)) ease-in infinite; }
+@keyframes f-drop { 0% { transform: translateY(-2px); opacity: 0; } 20% { opacity: 1; } 80% { transform: translateY(7px); opacity: 1; } 100% { transform: translateY(9px); opacity: 0; } }
+
+/* Stuck: pushes against something, sighs, eyes dart, the scribble jitters */
+.fw.stuck .face { animation: f-strain calc(2.4s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes f-strain { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.05, .93) translateX(2%); } 40% { transform: scale(1.05, .93) translateX(-2%); } 50% { transform: scale(1.05, .93) translateX(2%); } 75% { transform: scale(.98, 1.02); } }
+.face[data-state="stuck"] .pupil { animation: f-dart calc(2.4s * var(--tempo, 1)) steps(1) infinite; }
+@keyframes f-dart { 0% { transform: translateX(0); } 30% { transform: translateX(-1.6px); } 50% { transform: translateX(1.6px); } 75% { transform: translateX(0); } }
+.f-scribble { animation: f-jitter calc(.24s * var(--tempo, 1)) steps(2) infinite; }
+@keyframes f-jitter { 50% { transform: translate(.8px, -.6px) rotate(6deg); } }
+
+/* Needs you: bounces to get your attention, the amber dot keeps pinging */
+.fw.needs .face { animation: f-call calc(2s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes f-call { 0%, 40%, 100% { transform: translateY(0) rotate(0); } 10% { transform: translateY(calc(-9% * var(--bounce, 1))) rotate(-4deg); } 20% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-6%) rotate(4deg); } }
+.fw .dot { position: absolute; right: -3px; bottom: -3px; width: 30%; height: 30%; min-width: 9px; min-height: 9px; max-width: 14px; max-height: 14px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 2.5px var(--ring, var(--frame)); }
+.fw .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--signal); animation: f-ping calc(2s * var(--tempo, 1)) cubic-bezier(0, 0, .2, 1) infinite; }
+@keyframes f-ping { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+
+/* Asleep: slow breathing and a slight drift, the z keeps floating up */
+.fw.asleep .face { animation: f-breathe calc(3.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes f-breathe { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.04, .95) rotate(-3deg); } }
+.fw.asleep .f-body { opacity: .7; }
+.f-z { animation: f-z calc(2.6s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-z { 0% { opacity: 0; transform: translate(-2px, 5px) scale(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -6px) scale(1.2); } }
+
+
+/* Personality. The app puts data-temper and --tempo (near 1, bigger = slower) on span.fw.
+   --tempo scales every loop above; these set how big the moves are, plus one quirk each. */
+.fw[data-temper="steady"]   { --sway: 1;   --look: 1;   --bounce: 1;   --lift: 0; }
+.fw[data-temper="calm"]     { --sway: .45; --look: .6;  --bounce: .6;  --lift: 0; }
+.fw[data-temper="eager"]    { --sway: 1.2; --look: 1.2; --bounce: 1.35; --lift: 1; }
+.fw[data-temper="curious"]  { --sway: 1.4; --look: 1.8; --bounce: 1;   --lift: 0; }
+.fw[data-temper="playful"]  { --sway: 2;   --look: 1.3; --bounce: 1.25; --lift: .5; }
+.fw[data-temper="precise"]  { --sway: 0;   --look: 1;   --bounce: .8;  --lift: 0; }
+.fw[data-temper="sleepy"]   { --sway: .7;  --look: .5;  --bounce: .6;  --lift: 0; }
+.fw[data-temper="punctual"] { --sway: .3;  --look: 1.2; --bounce: 1;   --lift: 0; }
+/* Quirks: precise and punctual move in crisp ticks, sleepy keeps heavy lids, curious tilts its head while idle */
+.fw:is([data-temper="precise"], [data-temper="punctual"]) .face[data-state="idle"] .pupil,
+.fw:is([data-temper="precise"], [data-temper="punctual"]) .face[data-state="working"] .f-eyes { animation-timing-function: steps(3, jump-none); }
+.fw[data-temper="sleepy"] .face:is([data-state="idle"], [data-state="working"], [data-state="thinking"]) .eye { scale: 1 .7; }
+.fw[data-temper="curious"].idle .face { transform-origin: 50% 90%; rotate: 5deg; }
+.fw[data-temper="playful"].idle .face { animation-name: f-idle-play; }
+@keyframes f-idle-play { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 30% { transform: rotate(6deg) translateY(-5%); } 40% { transform: rotate(0); } 70% { transform: rotate(3deg); } }
+
+.still .face, .still .face *, .still .fw::before, .still .fw .dot::after { animation: none !important; }
+.still .f-dots circle, .still .f-waves path { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .face, .face *, .fw::before, .fw .dot::after { animation: none !important; } .f-dots circle, .f-waves path { opacity: 1; } }
+
+</style>
+
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="top" id="top"></div>
+  <main class="main" id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="layer"></div>
+
+<script>
+/* ===== blocks.js, from the Bot faces work, unchanged ===== */
+// MegaBots Bot faces: "Blocks". A square tile built from simple shapes, like a small poster.
+// Tile = a deep shade of the Bot's colour; parts = the Bot's colour; eyes = white with dark pupils.
+// Call: Faces.svg(shape, color, size, { state, seed }).
+// The face has three layers: f-body (tile and parts), f-eyes (the expression), f-fx (small marks
+// outside the eyes, such as thinking dots or a spark). CSS animates them per state.
+(function () {
+  const DARK = "#141518", WHITE = "#ffffff";
+  const r = (x, y, w, h, rx, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+  const c = (cx, cy, rr, f) => `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${f}"/>`;
+  const p = (d, f) => `<path d="${d}" fill="${f}"/>`;
+  const ln = (d, w = 2.4, col = WHITE) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const mix = (hex, to, t) => {
+    const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
+    const ch = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
+    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  };
+  let uid = 0;
+
+  // Each shape: parts(k) draws the poster; eyes are anchors {x, y, h: half size, sq: square?}.
+  const C = (x, y, h = 4.2) => ({ x, y, h, sq: false }), S = (x, y, h = 3.75) => ({ x, y, h, sq: true });
+  const SHAPES = {
+    visor: { parts: (k) => r(0, 17, 48, 14, 0, k), eyes: [C(17, 24), C(31, 24)] },
+    sunrise: { parts: (k) => p("M9 43a15 15 0 0 1 30 0z", k), eyes: [S(16, 17), S(32, 17)] },
+    corner: { parts: (k) => p("M5 5H29A24 24 0 0 1 5 29Z", k), eyes: [C(17.5, 32, 3.6), C(31, 26, 5.6)] },
+    split: { parts: (k) => r(0, 0, 24, 48, 0, k) + r(27, 33, 10, 3.2, 1.6, k), eyes: [C(17, 22), C(31, 22)] },
+    arch: { parts: (k) => p("M11 43V25a13 13 0 0 1 26 0v18z", k), eyes: [C(19, 27, 3.8), C(29, 27, 3.8)] },
+    slope: { parts: (k) => p("M43 9V43H9Z", k), eyes: [S(15, 17, 3.5), S(27, 17, 3.5)] },
+    ring: { parts: (k) => `<circle cx="24" cy="24" r="12" fill="none" stroke="${k}" stroke-width="6"/>`, eyes: [C(19.8, 24, 3.3), C(28.2, 24, 3.3)] },
+    bars: { parts: (k) => r(0, 8, 48, 5, 0, k) + r(0, 35, 48, 5, 0, k), eyes: [S(17, 24, 4), S(31, 24, 4)] },
+  };
+
+  // ---------- Eye pieces ----------
+  const white = (e, sx = 1, sy = 1, dy = 0) => e.sq
+    ? r(e.x - e.h * sx, e.y - e.h * sy + dy, e.h * 2 * sx, e.h * 2 * sy, Math.min(1.2, e.h * sy), WHITE)
+    : `<ellipse cx="${e.x}" cy="${e.y + dy}" rx="${e.h * sx}" ry="${e.h * sy}" fill="${WHITE}"/>`;
+  const pupil = (e, dx = 0.3, dy = 0.3, k = 0.5) => {
+    const x = e.x + dx * e.h * 0.45, y = e.y + dy * e.h * 0.45, s = e.h * k;
+    return e.sq ? r(x - s, y - s, s * 2, s * 2, 0.6, DARK) : c(x, y, s, DARK);
+  };
+  const open = (e, o = {}) => `<g class="eye">${white(e, o.s || 1, o.s || 1)}<g class="pupil">${pupil(e, o.dx ?? 0.3, o.dy ?? 0.3, o.k || 0.5)}</g>${o.glint ? c(e.x - e.h * 0.25, e.y - e.h * 0.3, e.h * 0.22, WHITE) : ""}</g>`;
+  // Focused: the top lid comes down, so only the lower part of the eye shows.
+  const focused = (e) => `<g class="eye">${white(e, 1, 0.55, e.h * 0.45)}${pupil(e, 0, 1.15, 0.42)}</g>`;
+  const happy = (e) => ln(`M${e.x - e.h} ${e.y + e.h * 0.35}Q${e.x} ${e.y - e.h * 1.3} ${e.x + e.h} ${e.y + e.h * 0.35}`, Math.max(2.2, e.h * 0.6));
+  const shut = (e) => ln(`M${e.x - e.h} ${e.y + 0.5}Q${e.x} ${e.y + e.h * 0.8} ${e.x + e.h} ${e.y + 0.5}`, Math.max(2, e.h * 0.5));
+  const cross = (e) => { const h = e.h * 0.85; return ln(`M${e.x - h} ${e.y - h}L${e.x + h} ${e.y + h}M${e.x + h} ${e.y - h}L${e.x - h} ${e.y + h}`, Math.max(2.2, e.h * 0.55)); };
+  // Brows sit just above an eye. tilt > 0 lifts the inner end (worried), tilt < 0 drops it (cross), lift raises both.
+  const brow = (e, inner, tilt = 0, lift = 0) => {
+    const y = e.y - e.h - 2.6 - lift, w = e.h * 0.95, inX = e.x + inner * w, outX = e.x - inner * w;
+    return ln(`M${outX} ${y}L${inX} ${y - tilt}`, 2);
+  };
+
+  // ---------- States ----------
+  // eyes(a, b): a is the left eye, b the right. fx: small marks drawn outside the eyes, top-right of the tile.
+  const STATES = {
+    idle: { label: "Idle", eyes: (a, b) => open(a) + open(b) },
+    listening: {
+      label: "Listening", eyes: (a, b) => open(a, { s: 1.15, dx: 0, dy: 0, glint: true }) + open(b, { s: 1.15, dx: 0, dy: 0, glint: true }),
+      fx: () => `<g class="f-waves">${ln("M40 9a4 4 0 0 0 0-6", 2)}${ln("M44 11a7 7 0 0 0 0-10", 2)}</g>`,
+    },
+    thinking: {
+      label: "Thinking", eyes: (a, b) => open(a, { dx: 0.7, dy: -0.75 }) + open(b, { dx: 0.7, dy: -0.75 }) + brow(b, -1, -1.6, 2),
+      fx: () => `<g class="f-dots">${c(36, 4.5, 1.9, WHITE)}${c(41, 4.5, 1.9, WHITE)}${c(46, 4.5, 1.9, WHITE)}</g>`,
+    },
+    working: { label: "Working", eyes: (a, b) => focused(a) + focused(b) },
+    eureka: {
+      label: "Eureka", eyes: (a, b) => open(a, { s: 1.25, dx: 0, dy: 0, k: 0.36, glint: true }) + open(b, { s: 1.25, dx: 0, dy: 0, k: 0.36, glint: true }) + brow(a, 1, 0, 2.4) + brow(b, -1, 0, 2.4),
+      fx: (k) => `<g class="f-rays">${ln("M41 7L45.5 2.5M43 12H48M36 2V-2.5", 2.4, mix(k, "#ffffff", 0.35))}</g>`,
+    },
+    success: {
+      label: "Success", eyes: (a, b) => happy(a) + happy(b),
+      fx: () => `<g class="f-spark">${p("M42 0.5L43.4 4.6L47.5 6L43.4 7.4L42 11.5L40.6 7.4L36.5 6L40.6 4.6Z", WHITE)}</g>`,
+    },
+    fail: {
+      label: "Failed", eyes: (a, b) => cross(a) + cross(b),
+      fx: () => `<g class="f-drop">${p("M42 1.5c2.2 3 3.6 5 3.6 6.6a3.6 3.6 0 0 1-7.2 0c0-1.6 1.4-3.6 3.6-6.6z", "#9ec5ff")}</g>`,
+    },
+    stuck: {
+      label: "Stuck", eyes: (a, b) => open(a, { dx: -0.1, dy: 0.5 }) + open(b, { dx: -0.1, dy: 0.5 }) + brow(a, 1, 2.4) + brow(b, -1, 2.4),
+      fx: () => `<g class="f-scribble">${ln("M36 7c2-5 4 3 6-1s3 2 5-2", 2)}</g>`,
+    },
+    needs: { label: "Needs you", eyes: (a, b) => open(a, { s: 1.08, dx: 0, dy: 0 }) + open(b, { s: 1.08, dx: 0, dy: 0 }) + brow(a, 1, 0, 1.4) + brow(b, -1, 0, 1.4) },
+    asleep: {
+      label: "Asleep", eyes: (a, b) => shut(a) + shut(b),
+      fx: () => `<g class="f-z"><text x="38" y="8" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="9" fill="${WHITE}">z</text></g>`,
+    },
+  };
+
+  const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  function svg(shape, color, size = 48, o = {}) {
+    const s = SHAPES[shapeFor(shape)], st = STATES[o.state] ? o.state : "idle", def = STATES[st];
+    const id = `fb${++uid}`, h = hash(o.seed || shape + color), tile = mix(color, "#000000", 0.62);
+    const [a, b] = s.eyes;
+    const style = `width:${size}px;height:${size}px;--blink:${6 + (h % 5)}s;--blink-delay:-${h % 7}s`;
+    return `<svg class="face" data-state="${st}" viewBox="0 0 48 48" width="${size}" height="${size}" style="${style}" aria-label="${def.label}">` +
+      `<defs><clipPath id="${id}"><rect x="5" y="5" width="38" height="38" rx="9"/></clipPath></defs>` +
+      `<g class="f-body">${r(5, 5, 38, 38, 9, tile)}<g clip-path="url(#${id})">${s.parts(color)}</g></g>` +
+      `<g class="f-eyes">${def.eyes(a, b)}</g>${def.fx ? `<g class="f-fx">${def.fx(color)}</g>` : ""}</svg>`;
+  }
+
+  // Bots saved before Blocks keep their stored shape id; this maps every old id to a Blocks shape.
+  // Order of lookup: a Blocks name as is, then the old robot names, then the even older names.
+  const LEGACY = {
+    waddle: "visor", square: "bars", gear: "ring", heart: "split", drop: "arch", cloud: "sunrise",
+    onigiri: "slope", pebble: "corner", bean: "split", jelly: "arch", gem: "slope", peanut: "visor",
+    round: "visor", star: "ring", flower: "ring", scallop: "ring", splat: "corner", blob: "corner",
+    egg: "arch", wide: "bars", triangle: "slope", pentagon: "slope", hexagon: "sunrise",
+  };
+  const shapeFor = (stored) => (SHAPES[stored] ? stored : LEGACY[stored] || "visor");
+
+  window.Faces = { SHAPES, STATES, LEGACY, shapeFor, svg };
+})();
+</script>
+<script>
+// ---------- Faces: thin helpers around Faces.svg (the Blocks set above). T is the visible tile size. ----------
+const FSTATE = { needs: "needs", working: "working", done: "idle", idle: "idle", asleep: "asleep" };
+function tile(b, T, o = {}) {
+  const st = o.state || fx[b.id] || FSTATE[b.state] || "idle", size = Math.round((T * 48) / 38), m = (size - T) / 2;
+  const h = `<span class="fw ${st}${T < 32 ? " sm" : ""}" data-bot="${b.id}" data-t="${T}" data-temper="${b.temper}" style="--c:${b.color};--tempo:${b.tempo};margin:-${m}px">${Faces.svg(b.shape, b.color, size, { state: st, seed: b.id })}${st === "needs" && o.dot !== false ? '<i class="dot"></i>' : ""}</span>`;
+  return o.still ? `<span class="still">${h}</span>` : h;
+}
+const poster = (b, size) => Faces.svg(b.shape, b.color, size, { seed: b.id });
+// Swap one Bot's live faces in place (used while you type to it), without redrawing the page.
+function setFace(id, state) {
+  for (const el of document.querySelectorAll(`.fw[data-bot="${id}"]`)) if (!el.closest(".still")) el.outerHTML = tile(bot(id), +el.dataset.t, state ? { state } : {});
+}
+
+// ---------- Icons and app marks ----------
+const I = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  today: I('<path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>'),
+  lib: I('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
+  cost: I('<path d="M12 3v18M16.5 7.5c-.8-1.3-2.4-2-4.500-2C9.500 5.500 8 6.800 8 8.500c0 4 9 2 9 6.500 0 1.900-1.800 3.200-4.500 3.200-2.300 0-4-.9-4.800-2.400"/>'),
+  bots: I('<rect x="4" y="6" width="16" height="13" rx="4"/><path d="M12 3v3M9.500 12.500v1M14.500 12.500v1"/>'),
+  search: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),
+  plus: I('<path d="M12 5v14M5 12h14"/>'),
+  apps: I('<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.750 13.500v6.500M13.500 16.750H20"/>'),
+  gear: I('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'),
+  up: I('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+  x: I('<path d="M6 6l12 12M18 6L6 18"/>'),
+  back: I('<path d="M15 5l-7 7 7 7"/>'),
+  check: I('<path d="M5 12.500l4.500 4.500L19 7.500"/>'),
+  file: I('<path d="M7 3.500h7l4 4V20a.5.5 0 0 1-.5.500h-10.500a.5.5 0 0 1-.500-.500V4a.5.5 0 0 1 .500-.500zM14 3.500V8h4"/>'),
+  chev: I('<path d="M9 6l6 6-6 6"/>'),
+};
+const STAR = '<svg class="star" viewBox="0 0 24 24" aria-label="Main Bot"><path d="M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z"/></svg>';
+const MARKS = {
+  google: ["#4285F4", "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.560 12 12.173 12c3.573 0 6.267-1.173 8.373-3.360 2.160-2.160 2.840-5.213 2.840-7.667 0-.760-.053-1.467-.173-2.053H12.480z"],
+  gmail: ["#EA4335", "M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.730L12 16.640l-6.545-4.910v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.640 12 9.548l6.545-4.910 1.528-1.145C21.690 2.280 24 3.434 24 5.457z"],
+  drive: ["#4285F4", "M12.010 1.485c-2.082 0-3.754.020-3.743.047.010.020 1.708 3.001 3.774 6.620l3.760 6.574h3.760c2.081 0 3.753-.020 3.742-.047-.005-.020-1.708-3.001-3.775-6.620l-3.760-6.574zm-4.760 1.730a789.828 789.861 0 0 0-3.630 6.319L0 15.868l1.890 3.298 1.885 3.297 3.620-6.335 3.618-6.330-1.880-3.287C8.100 4.704 7.255 3.220 7.250 3.214zm2.259 12.653-.203.348c-.114.198-.960 1.672-1.880 3.287a423.930 423.948 0 0 1-1.698 2.970c-.010.026 3.240.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.850-3.230 1.906-3.323l.104-.167h-7.249z"],
+  docs: ["#4285F4", "M14.727 6.727H14V0H4.910c-.905 0-1.637.732-1.637 1.636v20.728c0 .904.732 1.636 1.636 1.636h14.182c.904 0 1.636-.732 1.636-1.636V6.727h-6zm-.545 10.455H7.090v-1.364h7.090v1.364zm2.727-3.273H7.091v-1.364h9.818v1.364zm0-3.273H7.091V9.273h9.818v1.363zM14.727 6h6l-6-6v6z"],
+  notion: ["#000000", "M4.459 4.208c.746.606 1.026.560 2.428.466l13.215-.793c.280 0 .047-.280-.046-.326L17.860 1.968c-.420-.326-.981-.700-2.055-.607L3.010 2.295c-.466.046-.560.280-.374.466zm.793 3.080v13.904c0 .747.373 1.027 1.214.980l14.523-.840c.841-.046.935-.560.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.560.047-.747.327-.747.933zm14.337.745c.093.420 0 .840-.420.888l-.700.140v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.210 19s0 .840-1.168.840l-3.222.186c-.093-.186 0-.653.327-.746l.840-.233V9.854L7.822 9.760c-.094-.420.140-1.026.793-1.073l3.456-.233 4.764 7.279v-6.440l-1.215-.139c-.093-.514.280-.887.747-.933zM1.936 1.035l13.310-.980c1.634-.140 2.055-.047 3.082.700l4.249 2.986c.700.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.680 1.726l-15.458.934c-.980.047-1.448-.093-1.962-.747l-3.129-4.060c-.560-.747-.793-1.306-.793-1.960V2.667c0-.839.374-1.540 1.447-1.632z"],
+  github: ["#181717", "M12 .297c-6.630 0-12 5.373-12 12 0 5.303 3.438 9.800 8.205 11.385.600.113.820-.258.820-.577 0-.285-.010-1.040-.015-2.040-3.338.724-4.042-1.610-4.042-1.610C4.422 18.070 3.633 17.700 3.633 17.700c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.070 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.760-1.605-2.665-.300-5.466-1.332-5.466-5.930 0-1.310.465-2.380 1.235-3.220-.135-.303-.540-1.523.105-3.176 0 0 1.005-.322 3.300 1.230.960-.267 1.980-.399 3-.405 1.020.006 2.040.138 3 .405 2.280-1.552 3.285-1.230 3.285-1.230.645 1.653.240 2.873.120 3.176.765.840 1.230 1.910 1.230 3.220 0 4.610-2.805 5.625-5.475 5.920.420.360.810 1.096.810 2.220 0 1.606-.015 2.896-.015 3.286 0 .315.210.690.825.570C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"],
+  linear: ["#5E6AD2", "M2.886 4.180A11.982 11.982 0 0 1 11.990 0C18.624 0 24 5.376 24 12.009c0 3.640-1.620 6.903-4.180 9.105L2.887 4.180ZM1.817 5.626l16.556 16.556c-.524.330-1.075.620-1.650.866L.951 7.277c.247-.575.537-1.126.866-1.650ZM.322 9.163l14.515 14.515c-.710.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.170 4.862 9.823 9.824a12.020 12.020 0 0 1-9.824-9.824Z"],
+  stripe: ["#635BFF", "M13.976 9.150c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.090 1.631l.890-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.560 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.760 6.476 7.219 2.585.920 3.445 1.574 3.445 2.583 0 .980-.840 1.545-2.354 1.545-1.875 0-4.965-.921-6.990-2.109l-.900 5.555C5.175 22.990 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z"],
+  vercel: ["#000000", "m12 1.608 12 20.784H0Z"],
+};
+const mark = (id, sz = "") => { const [m, d] = MARKS[id]; const plain = m === "#000000" || m === "#181717"; return `<span class="mk ${plain ? "plain" : ""} ${sz}" style="--m:${plain ? "#8a8f98" : m}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span>`; };
+
+// ---------- A small pretend team ----------
+const BOTS = [
+  { id: "anchor", temper: "steady", poke: "nod", tempo: 1.25, name: "Anchor", shape: "visor", color: "#4f8cff", role: "Chief of staff", state: "working", line: "Sorting your inbox", lead: true, usd: 1.12 },
+  { id: "doit", temper: "eager", poke: "hop", tempo: 0.8, name: "Do-it-all", shape: "sunrise", color: "#3fbf6f", role: "Hands-on helper", state: "needs", line: "Approve a form", usd: 0.31 },
+  { id: "scout", temper: "curious", poke: "tilt", tempo: 1, name: "Scout", shape: "corner", color: "#8b5cf6", role: "Job search", state: "needs", line: "Pick a salary", usd: 0.42 },
+  { id: "quill", temper: "playful", poke: "spin", tempo: 1.1, name: "Quill", shape: "split", color: "#ec4899", role: "Writer", state: "working", line: "Drafting the newsletter", usd: 0.27 },
+  { id: "ledger", temper: "precise", poke: "snap", tempo: 0.85, name: "Ledger", shape: "arch", color: "#45c4b0", role: "Money", state: "done", line: "Done · October costs", usd: 0.18 },
+  { id: "courier", temper: "sleepy", poke: "squash", tempo: 1.7, name: "Courier", shape: "slope", color: "#d7dae0", role: "Inbox helper", state: "asleep", line: "Paused", usd: 0 },
+  { id: "archive", temper: "calm", poke: "sway", tempo: 1.45, name: "Archive", shape: "ring", color: "#b98447", role: "Files and Drive", state: "idle", line: "Files and Drive", usd: 0 },
+  { id: "relay", temper: "punctual", poke: "tick", tempo: 0.9, name: "Relay", shape: "bars", color: "#f2784b", role: "Calendar", state: "idle", line: "Calendar", usd: 0 },
+];
+const bot = (id) => BOTS.find((b) => b.id === id);
+let CARDS = [
+  { id: "form", bot: "doit", verb: "wants to send a form", title: "Send the Workday form to Acme?", chip: "workday-form.pdf · 2 pages", acts: [["Approve", "yes"], ["Deny"], ["Look first"]], go: "Sending the form", done: "Sent the Workday form", usd: 0.18 },
+  { id: "pay", bot: "scout", verb: "needs a choice", title: "Which salary goes on the application?", chip: "", acts: [["MXN 45k", "yes"], ["MXN 55k"], ["I'll type it"]], go: "Filling the application", done: "Filled the application", usd: 0.22 },
+];
+let EARLIER = [
+  ["9:38 PM", "ledger", "Summed up October costs", 0.18],
+  ["8:10 PM", "anchor", "Morning briefing for tomorrow", 0.48],
+  ["6:02 PM", "scout", "Found 12 job posts, 4 strong", 0.42],
+  ["4:45 PM", "quill", "Rewrote the newsletter intro", 0.27],
+];
+const APPS = [
+  { id: "google", name: "Google · Work", acct: "you@work", on: true, svc: ["gmail", "drive", "docs"], users: [["anchor", 3], ["doit", 2], ["scout", 1], ["quill", 2]] },
+  { id: "notion", name: "Notion", acct: "Shared memory", on: true, users: [["anchor", 3], ["quill", 2], ["archive", 1]] },
+  { id: "github", name: "GitHub", acct: "2 repos", on: true, users: [["doit", 2]] },
+  { id: "google", name: "Google · Personal", acct: "", on: false, svc: ["gmail", "drive"] },
+  { id: "linear", name: "Linear", acct: "", on: false },
+  { id: "stripe", name: "Stripe", acct: "", warn: "Needs setup" },
+  { id: "vercel", name: "Vercel", acct: "", on: false },
+];
+
+let view = "today", fx = {}, just = {}, burst = {}, shownTotal = null;
+const vars = (b, i = 0) => `--c:${b.color};--poke:poke-${b.poke};--tempo:${b.tempo};--i:${i}`;
+const phone = () => matchMedia("(max-width: 760px)").matches;
+const money = (n) => "$" + n.toFixed(2);
+const needs = () => CARDS.length;
+const cls = (b) => `s-${b.state}`;
+const ordered = () => [...BOTS].sort((a, b) => (b.lead ? 2 : b.state === "needs" ? 1 : 0) - (a.lead ? 2 : a.state === "needs" ? 1 : 0));
+
+const rest = (b) => b.state === "idle" || b.state === "asleep";
+const BURST = `<span class="burst">${Array.from({ length: 12 }, (_, k) => `<i style="--a:${k * 30 + (k % 2) * 11}deg;--r:${46 + (k % 3) * 16}px;animation-delay:${(k % 4) * 25}ms"></i>`).join("")}</span>`;
+function cell(b, big, i) {
+  const on = view === "bot:" + b.id ? "on" : "";
+  const extra = `${just[b.id] ? "just" : ""}`, bst = burst[b.id] ? BURST : "";
+  if (b.lead) return `<button class="cell wide ${cls(b)} ${on} ${extra}" style="${vars(b, i)}" data-go="bot:${b.id}">${bst}${tile(b, big ? 60 : 52)}
+    <span><span class="nm">${b.name}${STAR}</span><span class="ln">${b.line}</span></span></button>`;
+  return `<button class="cell ${cls(b)} ${rest(b) ? "rest" : ""} ${on} ${extra}" style="${vars(b, i)}" data-go="bot:${b.id}">${bst}${tile(b, rest(b) ? (big ? 44 : 36) : big ? 64 : 52)}
+    <span><span class="nm">${b.name}</span><span class="ln">${b.state === "needs" ? "Needs you: " + b.line.toLowerCase() : b.line}</span></span></button>`;
+}
+function wallHtml(big) {
+  const room = ["anchor", "scout", "doit", "quill"].map(bot);
+  const working = room.filter((b) => b.state === "working").length, need = room.filter((b) => b.state === "needs").length;
+  return `<div class="lbl">Bots<span class="sp"></span></div><div class="wall">${ordered().map((b, i) => cell(b, big, i)).join("")}</div>
+    <div class="lbl">Rooms</div><div class="wall"><button class="cell wide room" style="--c:#8b5cf6;--i:${BOTS.length}">
+      <span class="quiltface">${room.map((b) => tile(b, 25, { dot: false })).join("")}</span>
+      <span><span class="nm">Job search</span><span class="ln">${working} working${need ? ` · ${need} needs you` : ""}</span>
+      <span class="dots" title="$3.40 of $10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 3 ? "on" : ""}"></i>`).join("")}</span></span></button></div>`;
+}
+function renderSide() {
+  document.getElementById("side").innerHTML = `
+    <div class="brand"><span class="quilt"><i style="background:#4f8cff;--i:0"></i><i style="background:#f2a93b;--i:1"></i><i style="background:#ec4899;--i:3"></i><i style="background:#3fbf6f;--i:2"></i></span><b>MegaBots</b>
+      <button class="iconbtn" aria-label="Search">${IC.search}</button><button class="iconbtn" aria-label="New Bot">${IC.plus}</button></div>
+    <div class="nav">
+      <button style="--i:0" class="${view === "today" ? "on" : ""}" data-go="today">Today${needs() ? `<span class="count">${needs()}</span>` : ""}</button>
+      <button class="${view === "library" ? "on" : ""}" data-go="library">Library</button>
+      <button class="${view === "costs" ? "on" : ""}" data-go="costs">Costs</button></div>
+    <div class="scroll">${wallHtml(false)}</div>
+    <div class="foot"><span class="owner">S</span><span class="who">Sam</span>
+      <button class="iconbtn" aria-label="Apps" data-apps>${IC.apps}</button><button class="iconbtn" aria-label="Settings">${IC.gear}</button></div>`;
+}
+function card(c, i) {
+  const b = bot(c.bot);
+  return `<article class="card" data-cardid="${c.id}" style="--c:${b.color};--i:${i}"><span class="poster">${poster(b, 190)}</span>
+    <div class="hd">${tile(b, 38, { still: true, dot: false })}<span><b>${b.name}</b> <span>${c.verb}</span></span><span class="cost">${money(b.usd)}</span></div>
+    <h3>${c.title}</h3>${c.chip ? `<span class="chip">${IC.file}${c.chip}</span>` : ""}
+    <div class="acts">${c.acts.map(([t, k], i) => `<button class="btn ${k || ""}" data-card="${c.id}" data-i="${i}">${t}</button>`).join("")}</div></article>`;
+}
+function todayHtml() {
+  const total = BOTS.reduce((s, b) => s + b.usd, 0);
+  return `<div class="scroll"><div class="pad">
+    <div class="th"><h1>Good evening, Sam.</h1><span class="mono">MON 16 NOV · 11:34 PM</span></div>
+    <div class="box"><input placeholder="Ask for anything, or search" aria-label="Ask for anything, or search"><span class="pick">${tile(bot("anchor"), 22)}<span>Anchor picks who</span></span><button class="go" aria-label="Send">${IC.up}</button></div>
+    ${CARDS.length ? `<div class="lbl">Needs you <b>${CARDS.length}</b></div><div class="cards">${CARDS.map(card).join("")}</div>`
+      : `<div class="clear enter"><span class="ok">${IC.check}</span><span><b>All clear.</b> <span>Nothing needs you.</span></span></div>`}
+    <div class="lbl">Earlier today<span class="sp"></span><span><span class="num" data-count="${total}" data-from="${shownTotal ?? total}">${money(shownTotal ?? total)}</span> today</span></div>
+    <div class="rows" style="--i:3">${EARLIER.map(([t, id, what, usd, fresh]) => `<div class="row ${fresh ? "new" : ""}" style="--c:${bot(id).color}"><time>${t}</time>${tile(bot(id), 24, { still: true, state: "idle" })}<span class="t"><b>${bot(id).name}</b> ${what}</span><span class="usd">${money(usd)}</span></div>`).join("")}</div>
+  </div></div>`;
+}
+const SAID = {}, esc = (t) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const REPLY = { steady: "On it.", eager: "Yes! Starting now.", curious: "Ooh, good one. Looking into it.", playful: "Say no more.", precise: "Noted. Starting.", sleepy: "Mm. On it.", calm: "Sure. I have it.", punctual: "On it, right away." };
+function chatHtml(b) {
+  return `<header class="ch ${cls(b)}" style="${vars(b)}"><span class="poster">${poster(b, 290)}</span>
+      <button class="iconbtn back" data-go="${phone() ? "bots" : "today"}" aria-label="Back">${IC.back}</button>${tile(b, 48)}
+      <div><h2>${b.name}</h2><p${b.state === "needs" ? ' style="color:var(--signal)"' : ""}>${b.state === "idle" ? b.role : b.state === "needs" ? "Needs you: " + b.line.toLowerCase() : b.line}${b.usd ? " · " + money(b.usd) + " today" : ""}</p></div></header>
+    <div class="scroll"><div class="msgs">
+      <div class="bub me">Find coaching and people-ops roles in CDMX or remote, posted this week.</div>
+      <div class="from">${tile(b, 30, { still: true, state: "eureka" })}<div class="bub">Found 12 so far. 4 look strong. The short list is in your Library.</div></div>
+      <div class="steps"><button data-steps aria-expanded="false">${IC.chev} 4 steps · $0.30</button><ul hidden><li>Searched LinkedIn and Indeed</li><li>Read 12 posts</li><li>Scored each against your profile</li><li>Saved shortlist.md</li></ul></div>
+      <div class="donel">Done in 2 min · $0.42</div>
+      <div class="bub me">Good. Draft the first two applications, don't send.</div>
+      <div class="from">${tile(b, 30, { still: true, state: "working" })}<div class="bub">On it. I'll ask before anything goes out.</div></div>
+      ${(SAID[b.id] || []).map((m) => { const e = m.fresh ? "enter" : ""; m.fresh = false; return m.me ? `<div class="bub me ${e}">${esc(m.text)}</div>`
+        : `<div class="from ${e}" style="--c:${b.color}">${tile(b, 30, { still: true, state: m.typing ? "thinking" : "working" })}<div class="bub">${m.typing ? '<span class="think"><i></i><i></i><i></i></span>' : esc(m.text)}</div></div>`; }).join("")}
+    </div></div>
+    <div class="comp"><div class="box" style="--c:${b.color}"><input placeholder="Message ${b.name}" aria-label="Message ${b.name}"><button class="go" aria-label="Send">${IC.up}</button></div></div>`;
+}
+function costsHtml() {
+  const total = BOTS.reduce((s, b) => s + b.usd, 0), top = Math.max(...BOTS.map((b) => b.usd));
+  return `<div class="scroll"><div class="pad"><div class="th"><h1>Costs</h1></div>
+    <div class="figs"><div class="fig" style="--i:0"><small>Today</small><strong class="num" data-count="${total}" data-from="0">$0.00</strong></div><div class="fig" style="--i:1"><small>This week</small><strong class="num" data-count="14.8" data-from="0">$0.00</strong></div>
+      <div class="fig" style="--i:2"><small>This month · of $150</small><strong class="num" data-count="41.2" data-from="0">$0.00</strong><div class="meter">${Array.from({ length: 20 }, (_, i) => `<i style="--i:${i}" class="${i < 5 ? "on" : ""}"></i>`).join("")}</div></div></div>
+    <div class="lbl">By Bot, today</div>
+    <div class="rows">${BOTS.filter((b) => b.usd).sort((a, b) => b.usd - a.usd).map((b, i) => `<div class="row" style="--c:${b.color};--i:${i}">${tile(b, 26, { still: true, state: "idle" })}<span class="nmw">${b.name}</span><span class="bar"><i style="width:${(b.usd / top) * 100}%"></i></span><span class="usd">${money(b.usd)}</span></div>`).join("")}</div>
+  </div></div>`;
+}
+const FILES = [
+  ["shortlist.md", "scout", "doc", "DOC", "6:02 PM"], ["October costs", "ledger", "sheet", "SHEET", "9:38 PM"], ["Newsletter intro", "quill", "doc", "DOC", "4:45 PM"],
+  ["Briefing · Tue", "anchor", "doc", "DOC", "8:10 PM"], ["workday-form.pdf", "doit", "doc", "PDF", "11:20 PM"], ["Header image", "quill", "pic", "IMAGE", "Sun"],
+  ["Interview prep", "scout", "doc", "DOC", "Sun"], ["Invoices 2026", "ledger", "sheet", "SHEET", "Sat"],
+];
+function libraryHtml() {
+  const pv = (k) => k === "pic" ? "" : Array.from({ length: k === "sheet" ? 16 : 5 }, (_, i) => `<i style="--i:${i};${k === "doc" && i ? `width:${[92, 78, 88, 60][i - 1]}%` : ""}"></i>`).join("");
+  return `<div class="scroll"><div class="pad"><div class="th"><h1>Library</h1><span class="mono">${FILES.length} THINGS YOUR BOTS MADE</span></div>
+    <div class="lib">${FILES.map(([n, id, k, kind, t], i) => `<button class="item" style="--c:${bot(id).color};--i:${i}"><span class="pv ${k}">${pv(k)}<span class="kind">${kind}</span></span>
+      <span class="meta">${tile(bot(id), 24, { still: true, state: "idle" })}<b>${n}</b><span>${t}</span></span></button>`).join("")}</div></div></div>`;
+}
+function renderMain() {
+  const m = document.getElementById("main");
+  document.body.classList.toggle("in-chat", view.startsWith("bot:"));
+  if (view === "today") m.innerHTML = todayHtml();
+  else if (view === "costs") m.innerHTML = costsHtml();
+  else if (view === "library") m.innerHTML = libraryHtml();
+  else if (view === "bots") m.innerHTML = `<div class="scroll"><div class="pad">${wallHtml(true)}</div></div>`;
+  else m.innerHTML = chatHtml(bot(view.slice(4)));
+}
+function renderPhoneBars() {
+  document.getElementById("top").innerHTML = `<span class="quilt"><i style="background:#4f8cff;--i:0"></i><i style="background:#f2a93b;--i:1"></i><i style="background:#ec4899;--i:3"></i><i style="background:#3fbf6f;--i:2"></i></span><b>MegaBots</b>
+    <button class="iconbtn" aria-label="Apps" data-apps>${IC.apps}</button><span class="owner">S</span>`;
+  const t = (id, label, ic) => `<button class="${view === id ? "on" : ""}" data-go="${id}">${ic}${label}${id === "today" && needs() ? `<span class="count">${needs()}</span>` : ""}</button>`;
+  document.getElementById("tabs").innerHTML = t("today", "Today", IC.today) + t("bots", "Bots", IC.bots) + t("library", "Library", IC.lib) + t("costs", "Costs", IC.cost);
+}
+function render() {
+  // Keep what you are typing when the page redraws under you.
+  const a = document.activeElement, typing = a && a.matches && a.matches(".box input") ? { v: a.value, comp: !!a.closest(".comp") } : null;
+  const drafts = [...document.querySelectorAll(".main .box input")].map((el) => el.value);
+  renderSide(); renderMain(); renderPhoneBars(); countUp();
+  const now = document.querySelectorAll(".main .box input");
+  if (now.length === drafts.length) now.forEach((el, k) => (el.value = drafts[k]));
+  if (typing) { const el = document.querySelector(typing.comp ? ".comp input" : ".pad .box input"); if (el) { el.value = typing.v; el.focus(); } }
+}
+// Money counts up to its new value instead of jumping.
+function countUp() {
+  for (const el of document.querySelectorAll(".num[data-count]")) {
+    const to = +el.dataset.count, from = +el.dataset.from;
+    if (el.closest(".lbl")) shownTotal = to;
+    if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = money(to); continue; }
+    const t0 = performance.now(), ms = 800; el.classList.add("tick");
+    const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = money(from + (to - from) * e); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+}
+// A class on the page for a moment (boot, swap, cheer, wave) lets CSS play one-time motion.
+function pulse(name, ms) { document.body.classList.remove(name); void document.body.offsetWidth; document.body.classList.add(name); clearTimeout(pulse[name]); pulse[name] = setTimeout(() => document.body.classList.remove(name), ms); }
+
+// ---------- Apps window ----------
+function openApps() {
+  const lv = (n, c) => `<span class="lv l${n}"${c ? ` style="--c:${c}"` : ""}><i></i><i></i><i></i></span>`;
+  const t = (a, i) => {
+    const m = MARKS[a.id][0], plain = m === "#000000" || m === "#181717";
+    const svc = a.svc ? `<span class="svc">${a.svc.map((s) => `<span class="${a.on ? "" : "dim"}"><svg viewBox="0 0 24 24"><path d="${MARKS[s][1]}"/></svg></span>`).join("")}</span>` : "";
+    if (!a.on) return `<div class="app-t off" style="--m:${plain ? "#8a8f98" : m};--i:${i}">${a.warn ? `<span class="st warn">${a.warn}</span>` : ""}${mark(a.id)}<b>${a.name}</b>${svc}<button class="btn">${a.warn ? "Set up" : "Connect"}</button></div>`;
+    return `<button class="app-t" style="--m:${plain ? "#8a8f98" : m};--i:${i}"><span class="st">On</span>${mark(a.id)}<b>${a.name}</b><small>${a.acct}</small>${svc}
+      <span class="users">${a.users.map(([id, n]) => `<span class="u">${tile(bot(id), 28, { still: true, state: "idle" })}${lv(n, bot(id).color)}</span>`).join("")}</span></button>`;
+  };
+  document.getElementById("layer").innerHTML = `<div class="scrim" data-close><div class="win" role="dialog" aria-label="Apps">
+    <div class="winh"><h2>Apps</h2><span class="legend"><span>${lv(1)}Read</span><span>${lv(2)}Draft</span><span>${lv(3)}Change</span></span><button class="iconbtn" data-close aria-label="Close">${IC.x}</button></div>
+    <div class="scroll"><div class="apps">${APPS.map(t).join("")}</div></div></div></div>`;
+}
+
+// ---------- The small story: answer a card, the Bot cheers, works, and finishes ----------
+// A face state that lasts a moment (eureka, success), then the Bot goes back to what it is doing.
+function moment(id, state, ms) { fx[id] = state; render(); setTimeout(() => { if (fx[id] === state) { delete fx[id]; render(); } }, ms); }
+function answer(cardId, btn) {
+  const c = CARDS.find((x) => x.id === cardId); if (!c || c.busy) return;
+  c.busy = true;
+  const b = bot(c.bot), el = btn && btn.closest(".card");
+  if (el) { btn.classList.add("picked"); btn.insertAdjacentHTML("afterbegin", IC.check); el.classList.add("answered"); }
+  setTimeout(() => {
+    CARDS = CARDS.filter((x) => x !== c);
+    b.state = "working"; b.line = c.go; just[b.id] = true;
+    moment(b.id, "eureka", 1500);
+    setTimeout(() => { delete just[b.id]; }, 900);
+    if (!CARDS.length) setTimeout(() => pulse("wave", 1700), 500);
+  }, el ? 560 : 0);
+  setTimeout(() => {
+    b.state = "done"; b.line = "Done · " + money(c.usd); b.usd += c.usd;
+    EARLIER.forEach((r) => (r[4] = false)); EARLIER.unshift(["Just now", b.id, c.done, c.usd, true]);
+    burst[b.id] = true; setTimeout(() => { delete burst[b.id]; EARLIER[0][4] = false; }, 1100);
+    pulse("cheer", 1000);
+    moment(b.id, "success", 5000);
+  }, 6400);
+}
+// Type to a Bot and it listens. Send, and it thinks, then answers.
+const boxBot = (el) => (view.startsWith("bot:") && el.closest(".comp") ? view.slice(4) : "anchor");
+document.addEventListener("focusin", (e) => { if (e.target.matches(".box input")) setFace(boxBot(e.target), "listening"); });
+document.addEventListener("focusout", (e) => { if (e.target.matches(".box input")) setFace(boxBot(e.target), null); });
+function send(input) {
+  const text = input.value.trim(); if (!text) return;
+  const id = boxBot(input), b = bot(id), inChat = view === "bot:" + id, list = (SAID[id] ||= []);
+  input.value = ""; input.blur();
+  const goBtn = input.closest(".box").querySelector(".go"); goBtn.classList.add("sent");
+  const typing = { typing: true, fresh: true };
+  setTimeout(() => {
+    if (inChat) list.push({ me: true, text, fresh: true }, typing);
+    fx[id] = "thinking"; render(); toEnd();
+  }, inChat ? 0 : 420);
+  setTimeout(() => {
+    if (fx[id] === "thinking") delete fx[id];
+    const k = list.indexOf(typing); if (k >= 0) list[k] = { text: REPLY[b.temper] || "On it.", fresh: true };
+    render(); toEnd();
+  }, 2100);
+}
+const toEnd = () => { const sc = document.querySelector(".main .scroll"); if (sc && view.startsWith("bot:")) sc.scrollTop = sc.scrollHeight; };
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches(".box input")) send(e.target); });
+document.addEventListener("click", (e) => {
+  const go = e.target.closest("[data-go]"), cardBtn = e.target.closest("[data-card]"), steps = e.target.closest("[data-steps]");
+  if (e.target.closest("[data-apps]")) return openApps();
+  if (e.target.matches("[data-close]") || e.target.closest("button[data-close]")) { document.getElementById("layer").innerHTML = ""; return; }
+  if (cardBtn) return answer(cardBtn.dataset.card, cardBtn);
+  if (e.target.closest(".go")) return send(e.target.closest(".box").querySelector("input"));
+  if (steps) { const ul = steps.nextElementSibling; ul.hidden = !ul.hidden; steps.setAttribute("aria-expanded", String(!ul.hidden)); return; }
+  if (go) { if (view !== go.dataset.go) pulse("swap", 800); document.querySelectorAll(".main .box input").forEach((el) => (el.value = "")); view = go.dataset.go; render(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("layer").innerHTML = ""; });
+
+matchMedia("(max-width: 760px)").addEventListener("change", () => { if (!phone() && view === "bots") view = "today"; render(); });
+pulse("boot", 1500);
+render();
+</script>

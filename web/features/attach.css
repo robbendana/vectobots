@@ -1,0 +1,17 @@
+/* Attach in a group chat, a Huddle or a Sprint: the chips above the box. The paperclip is an .icon-btn, so it takes the shared size. */
+.att-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 2px 8px; max-width: 100%; }
+.att-chips[hidden] { display: none; }
+.att-chip { display: inline-flex; align-items: center; gap: 2px; max-width: min(100%, 18rem); min-height: var(--c-h-s); padding: 0 4px 0 .625rem; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-c); background: transparent; color: var(--text); font: 600 .8125rem/1.2 var(--font); }
+.att-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.att-busy { color: var(--text-3); padding-right: 10px; }
+.att-x { display: inline-grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--r-c); color: var(--text-3); position: relative; }
+.att-x::after { content: ""; position: absolute; inset: -8px; } /* a bigger tap area than the picture */
+.att-x:hover { background: var(--hover); color: var(--text); }
+.att-x .i { width: 14px; height: 14px; }
+.att-add .i { width: 20px; height: 20px; }
+.composer-wrap .att-chips { max-width: 720px; margin-left: auto; margin-right: auto; }
+.composer .send:disabled, .composer .att-add:disabled { opacity: .45; cursor: default; }
+.att-cards { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.att-card { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 18rem; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-md, 12px); background: var(--bg-2); font-size: .8125rem; }
+.att-size { color: var(--text-3); white-space: nowrap; }
+.composer-wrap.mbf-drop .composer { border-color: var(--you); box-shadow: 0 0 0 3px var(--you-soft); }

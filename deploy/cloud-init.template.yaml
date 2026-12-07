@@ -1,0 +1,21 @@
+#cloud-config
+# VectoBots setup text. The setup page fills in the values in your browser.
+# It is safe to read: it holds NO AI key and NO password. The claim code appears only as a
+# fingerprint (hash), never as the code. Paste it once into the server company's
+# "cloud-init" / "user data" box when you create the server.
+write_files:
+  - path: /etc/vectobots/install.env
+    owner: root:root
+    permissions: '0600'
+    content: |
+      RELEASE_URL='{{RELEASE_URL}}'
+      CHECKPOINT_URL='{{CHECKPOINT_URL}}'
+      INSTALL_ID='{{INSTALL_ID}}'
+      MIN_VERSION='{{MIN_VERSION}}'  # MIN-VERSION-LINE (optional): the oldest release this text accepts, so an old signed release cannot be installed by mistake.
+      CLAIM_HASH='sha256:{{CLAIM_HASH}}'
+runcmd:
+  - |
+    set -eu
+    curl -fsSL --retry 5 -o /root/vectobots-install.sh '{{RELEASE_URL}}/install.sh'
+    echo '{{INSTALL_SHA256}}  /root/vectobots-install.sh' | sha256sum -c - || { echo 'VectoBots: the installer does not match its fingerprint, so it was NOT run.'; exit 1; }
+    bash /root/vectobots-install.sh

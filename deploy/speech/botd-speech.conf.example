@@ -1,0 +1,13 @@
+# Optional settings for the read-aloud voice. Apply as a drop-in:
+#   sudo systemctl edit botd      (paste the lines below), then: sudo systemctl restart botd
+#
+# Keep the voice loaded for an hour of reading instead of 10 minutes. Saves the 2 to 4 second start.
+[Service]
+Environment=SPEECH_IDLE_MINUTES=60
+#
+# Give the voice CPU priority over the Bots' runs, so a busy server doesn't starve it into silence.
+# Lowering a number below 0 needs the CAP_SYS_NICE permission. Trade-off: that permission is passed to
+# everything botd starts, so a Bot's own commands could also raise their priority. The server has
+# only 2 cores, so this is optional: sentence-sized pieces with lookahead already hide most slow spells.
+#AmbientCapabilities=CAP_SYS_NICE
+#Environment=SPEECH_NICE=-5

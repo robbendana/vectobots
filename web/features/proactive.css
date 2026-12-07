@@ -1,0 +1,24 @@
+/* Bots that act on their own: the dial, the skills list and the "Changed ... Undo" card. One button style (BUTTON-STYLE.md): no pills, no growing. */
+.pa-help { margin: 4px 0 8px; }
+.pa-card { overflow: hidden; }
+.pa-choice { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; padding: 10px 14px; min-height: 48px; color: var(--text); }
+.pa-choice + .pa-choice { border-top: 1px solid var(--line); }
+.pa-choice:hover { background: var(--hover); }
+.pa-choice.on { background: var(--active); }
+.pa-choice[aria-disabled="true"] { color: var(--text-4); }
+.pa-dot { flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-3); }
+.pa-choice.on .pa-dot { box-shadow: inset 0 0 0 4px var(--text); }
+.pa-about { display: block; margin-top: 2px; }
+.pa-pro { margin-left: 6px; vertical-align: 1px; }
+.pa-count { margin: 8px 2px 0; }
+.pa-suggest { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin-top: 10px; padding: 10px 12px; background: var(--bg-2); border-radius: var(--r-f, 8px); box-shadow: inset 0 0 0 1px var(--line-2); font-size: .875rem; }
+.pa-skill { align-items: flex-start; gap: 10px; }
+.pa-changed { display: flex; align-items: center; gap: 10px; justify-content: space-between; font-size: .875rem; }
+@media (max-width: 760px) { .pa-choice { padding: 12px 14px; } .pa-suggest { flex-direction: column; align-items: stretch; } }
+.pa-nudge { display: flex; flex-direction: column; gap: 6px; }
+.pa-head { font-size: .8125rem; font-weight: 600; color: var(--text-3); }
+.pa-line { font-size: .9375rem; color: var(--text); }
+.pa-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pa-said { margin-top: 2px; }
+/* The round dot is a radio mark, not a button (Fable, Nov 22): kept on purpose. */
+.wt-nudge-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }

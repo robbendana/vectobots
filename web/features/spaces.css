@@ -1,0 +1,59 @@
+/* VectoBots feature: Spaces. Buttons are the app's own k-btn (BUTTON-STYLE: 6px corner, no pills). Only spc- classes here. */
+.spc { max-width: 760px; }
+.spc-intro { margin: 0 0 14px; }
+.spc-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+.spc-grow { flex: 1 1 auto; }
+.spc-seg button { min-width: 4.5rem; }
+.spc-list { padding: 0; overflow: hidden; }
+.spc-row { gap: 8px; }
+.spc-open { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 0; background: none; border: 0; border-radius: var(--r-c); color: var(--text); text-align: left; text-decoration: none; cursor: pointer; font: inherit; }
+.spc-open:hover .spc-name { text-decoration: underline; text-underline-offset: 3px; }
+.spc-open:focus-visible { outline: 0; box-shadow: var(--focus); }
+.spc-name { font-size: .9375rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spc-counts, .spc-open .mb-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.spc-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spc-tabs button { display: inline-flex; align-items: center; gap: 6px; }
+.spc-n { color: var(--text-3); font-weight: 600; }
+.spc-lead { margin: 0 0 10px; }
+.spc-add { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+.spc-add .k-btn { flex: none; }
+.spc-addbox { flex: 1 1 auto; min-width: 0; display: block; position: relative; }
+.spc-add .mb-input { width: 100%; min-width: 0; height: var(--c-h); }
+.spc-search { flex: 1 1 12rem; min-width: 0; height: var(--c-h); }
+.spc-mrow { align-items: flex-start; flex-direction: column; gap: 6px; }
+.spc-mtext { width: 100%; font-size: .9375rem; line-height: 1.45; overflow-wrap: anywhere; }
+.spc-pin { margin-right: 8px; font-size: .8125rem; font-weight: 600; color: var(--text-3); }
+.spc-macts { display: flex; gap: 4px; flex-wrap: wrap; }
+.spc-edit { width: 100%; resize: vertical; }
+.spc-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.spc-field input, .spc-field select { width: 100%; }
+.spc-pick { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow-y: auto; }
+.spc-pick-b { justify-content: flex-start; width: 100%; text-align: left; }
+@media (max-width: 760px) {
+  .spc-row { flex-wrap: wrap; }
+}
+
+/* Phone: the buttons you see keep their size; an unseen strip widens the tap area to 44 px (BUTTON-STYLE, as .att-x does). */
+@media (max-width: 760px) {
+  .spc :is(.k-btn, .k-ibtn, .spc-open) { position: relative; }
+  .spc :is(.k-btn, .k-ibtn)::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+  .spc .k-seg > button { position: relative; }
+  .spc .k-seg > button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+  .spc .spc-tabs button { position: relative; }
+  .spc .spc-tabs button::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+  .spc .spc-open::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+  /* The field keeps button height; an unseen strip on its label widens the tap area to 44 px (a tap on it focuses the field). */
+  .spc-addbox .mb-input { position: relative; z-index: 1; } /* the field stays on top of the strip: a tap in it lands on the field */
+  .spc-addbox::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+  html .spc .spc-add input.mb-input.mb-input.mb-input { height: var(--c-h); min-height: 0; } /* the field and its button are one pair at button height */
+  .spc .spc-search { height: 44px; }
+  .spc .spc-search input { height: 100%; }
+}
+
+/* Library tabs (Files | Spaces): the same strip on the Library and on Spaces. Phone: an unseen strip widens the tap area to 44 px. */
+.mbf-tabs { margin: 0 0 12px; }
+@media (max-width: 760px) {
+  .mbf-tabs button { position: relative; }
+  .mbf-tabs button::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+}

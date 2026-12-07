@@ -1,0 +1,25 @@
+#!/bin/sh
+# Screenshots a web page or local HTML file at desktop (1280 px) and phone (390 px) widths, full
+# page, so a Bot can check its own pages. Uses Playwright's headless Chromium.
+#   page-shot <file.html or URL> [output prefix]   ->  <prefix>-1280.png and <prefix>-390.png
+[ $# -ge 1 ] || { echo "usage: page-shot <file.html or URL> [output prefix]" >&2; exit 2; }
+NODE_PATH=/opt/node/lib/node_modules exec node - "$@" <<'JS'
+const { chromium } = require("playwright");
+const path = require("path");
+const [src, prefixArg] = process.argv.slice(2);
+const url = /^[a-z]+:\/\//i.test(src) ? src : "file://" + path.resolve(src);
+const prefix = prefixArg || (/^[a-z]+:\/\//i.test(src) ? "page" : src.replace(/\.[^./]+$/, ""));
+(async () => {
+  const browser = await chromium.launch();
+  for (const [width, height] of [[1280, 800], [390, 844]]) {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    await page.goto(url, { waitUntil: "networkidle", timeout: 30000 }).catch(() => page.goto(url, { waitUntil: "load" }));
+    const out = `${prefix}-${width}.png`;
+    await page.screenshot({ path: out, fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    console.log(out + (overflow ? "  (warning: page is wider than the screen, sideways scroll)" : ""));
+    await page.close();
+  }
+  await browser.close();
+})().catch((e) => { console.error(e.message); process.exit(1); });
+JS

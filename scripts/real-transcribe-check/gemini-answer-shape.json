@@ -1,0 +1,113 @@
+{
+ "id": "v1_shape_example",
+ "status": "completed",
+ "usage": {
+  "total_input_tokens": 251,
+  "total_output_tokens": 28
+ },
+ "created": "2026-11-27T21:50:49Z",
+ "updated": "2026-11-27T21:50:49Z",
+ "service_tier": "standard",
+ "object": "interaction",
+ "model": "gemini-3.5-transcribe",
+ "steps": [
+  {
+   "content": [
+    {
+     "text": "Welcome to the demo. First, the menu opens on the left.",
+     "annotations": [
+      {
+       "start_index": 0,
+       "end_index": 7,
+       "text": "Welcome",
+       "start_offset": "0.300s",
+       "end_offset": "0.550s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 8,
+       "end_index": 10,
+       "text": "to",
+       "start_offset": "0.650s",
+       "end_offset": "0.900s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 11,
+       "end_index": 14,
+       "text": "the",
+       "start_offset": "1.000s",
+       "end_offset": "1.250s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 15,
+       "end_index": 20,
+       "text": "demo.",
+       "start_offset": "1.350s",
+       "end_offset": "1.600s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 21,
+       "end_index": 27,
+       "text": "First,",
+       "start_offset": "1.700s",
+       "end_offset": "1.950s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 28,
+       "end_index": 31,
+       "text": "the",
+       "start_offset": "2.050s",
+       "end_offset": "2.300s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 32,
+       "end_index": 36,
+       "text": "menu",
+       "start_offset": "2.400s",
+       "end_offset": "2.650s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 37,
+       "end_index": 42,
+       "text": "opens",
+       "start_offset": "2.750s",
+       "end_offset": "3.000s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 43,
+       "end_index": 45,
+       "text": "on",
+       "start_offset": "3.100s",
+       "end_offset": "3.350s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 46,
+       "end_index": 49,
+       "text": "the",
+       "start_offset": "3.450s",
+       "end_offset": "3.700s",
+       "type": "word_info"
+      },
+      {
+       "start_index": 50,
+       "end_index": 55,
+       "text": "left.",
+       "start_offset": "3.800s",
+       "end_offset": "4.050s",
+       "type": "word_info"
+      }
+     ],
+     "type": "text"
+    }
+   ]
+  }
+ ]
+}

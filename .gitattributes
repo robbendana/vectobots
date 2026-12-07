@@ -1,0 +1,6 @@
+# Unix line endings everywhere, also on Windows checkouts: shell scripts and
+# config files with CRLF break on the server ("set: Illegal option -").
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

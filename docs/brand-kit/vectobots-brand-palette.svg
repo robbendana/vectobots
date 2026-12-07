@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <rect width="1600" height="900" fill="#0b0b0a"/>
+  <rect x="28" y="28" width="1544" height="844" rx="20" fill="#141413" stroke="#edebe6" stroke-opacity="0.12" stroke-width="2"/>
+
+  <!-- Header -->
+  <g transform="translate(76 68) scale(0.16)">
+    <defs><clipPath id="vb-pal-clip"><rect width="512" height="512" rx="116"/></clipPath></defs>
+    <g clip-path="url(#vb-pal-clip)">
+      <rect width="512" height="512" fill="#141518"/>
+      <g transform="translate(66 100)"><rect width="174" height="174" rx="45.24" fill="#4f8cff"/></g>
+      <g transform="translate(284 52) rotate(10 87 87)">
+        <rect width="174" height="174" rx="45.24" fill="#ec4899"/>
+        <circle cx="52" cy="82" r="32" fill="#ffffff"/><circle cx="61.216" cy="73.36" r="16" fill="#141518"/>
+        <circle cx="122" cy="82" r="32" fill="#ffffff"/><circle cx="131.216" cy="73.36" r="16" fill="#141518"/>
+      </g>
+      <g transform="translate(66 286)"><rect width="174" height="174" rx="45.24" fill="#3fbf6f"/></g>
+      <g transform="translate(266 286)"><rect width="174" height="174" rx="45.24" fill="#8b5cf6"/></g>
+    </g>
+  </g>
+  <text x="180" y="106" fill="#edebe6" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="800" letter-spacing="-1">VectoBots Brand Palette &amp; Visual Tokens</text>
+  <text x="180" y="140" fill="#99968e" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="500">Extracted directly from web/tokens.css, web/icons/favicon.svg, and Blocks Bot tiles</text>
+
+  <!-- Section 1: Core Surfaces & Ink -->
+  <text x="76" y="210" fill="#b3b0a8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">SURFACES &amp; PRIMARY INK</text>
+
+  <g transform="translate(76 232)">
+    <rect width="270" height="168" rx="14" fill="#0b0b0a" stroke="#edebe6" stroke-opacity="0.2" stroke-width="2"/>
+    <text x="20" y="118" fill="#edebe6" font-family="Inter, sans-serif" font-size="22" font-weight="700">Obsidian Canvas</text>
+    <text x="20" y="148" fill="#99968e" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#0b0b0a</text>
+  </g>
+  <g transform="translate(370 232)">
+    <rect width="270" height="168" rx="14" fill="#141413" stroke="#edebe6" stroke-opacity="0.2" stroke-width="2"/>
+    <text x="20" y="118" fill="#edebe6" font-family="Inter, sans-serif" font-size="22" font-weight="700">Surface Dark</text>
+    <text x="20" y="148" fill="#99968e" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#141413</text>
+  </g>
+  <g transform="translate(664 232)">
+    <rect width="270" height="168" rx="14" fill="#1a1a18" stroke="#edebe6" stroke-opacity="0.2" stroke-width="2"/>
+    <text x="20" y="118" fill="#edebe6" font-family="Inter, sans-serif" font-size="22" font-weight="700">Elevated Card</text>
+    <text x="20" y="148" fill="#99968e" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#1a1a18</text>
+  </g>
+  <g transform="translate(958 232)">
+    <rect width="270" height="168" rx="14" fill="#edebe6"/>
+    <text x="20" y="118" fill="#161614" font-family="Inter, sans-serif" font-size="22" font-weight="700">Bone Ink</text>
+    <text x="20" y="148" fill="#55524c" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#edebe6</text>
+  </g>
+  <g transform="translate(1252 232)">
+    <rect width="270" height="168" rx="14" fill="#efede8"/>
+    <text x="20" y="118" fill="#1c1b19" font-family="Inter, sans-serif" font-size="22" font-weight="700">Warm Paper Light</text>
+    <text x="20" y="148" fill="#55524c" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#efede8</text>
+  </g>
+
+  <!-- Section 2: Brand & Status Accents -->
+  <text x="76" y="468" fill="#b3b0a8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">LOGO TILES &amp; STATUS ACCENTS</text>
+
+  <g transform="translate(76 490)">
+    <rect width="270" height="168" rx="14" fill="#4f8cff"/>
+    <text x="20" y="118" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="700">Anchor Cobalt</text>
+    <text x="20" y="148" fill="#eaf2ff" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#4f8cff</text>
+  </g>
+  <g transform="translate(370 490)">
+    <rect width="270" height="168" rx="14" fill="#ec4899"/>
+    <text x="20" y="118" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="700">Spark Pink</text>
+    <text x="20" y="148" fill="#ffeaf4" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#ec4899</text>
+  </g>
+  <g transform="translate(664 490)">
+    <rect width="270" height="168" rx="14" fill="#3fbf6f"/>
+    <text x="20" y="118" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="700">Builder Green</text>
+    <text x="20" y="148" fill="#e9fff1" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#3fbf6f</text>
+  </g>
+  <g transform="translate(958 490)">
+    <rect width="270" height="168" rx="14" fill="#8b5cf6"/>
+    <text x="20" y="118" fill="#ffffff" font-family="Inter, sans-serif" font-size="22" font-weight="700">Studio Violet</text>
+    <text x="20" y="148" fill="#f3edff" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#8b5cf6</text>
+  </g>
+  <g transform="translate(1252 490)">
+    <rect width="270" height="168" rx="14" fill="#e2a33c"/>
+    <text x="20" y="118" fill="#161614" font-family="Inter, sans-serif" font-size="22" font-weight="700">Approval Signal</text>
+    <text x="20" y="148" fill="#2c2b28" font-family="'JetBrains Mono', Consolas, monospace" font-size="18">#e2a33c</text>
+  </g>
+
+  <!-- Section 3: Rules Footer -->
+  <rect x="76" y="704" width="1446" height="122" rx="14" fill="#1a1a18" stroke="#edebe6" stroke-opacity="0.12" stroke-width="1.5"/>
+  <text x="108" y="750" fill="#edebe6" font-family="Inter, sans-serif" font-size="22" font-weight="700">Brand Geometry &amp; Usage Notes</text>
+  <text x="108" y="790" fill="#b3b0a8" font-family="Inter, sans-serif" font-size="18">Logo: 4 rounded squares (only tilted top-right pink tile has eyes) &#x2022; Max corner radius: 14px &#x2022; Font: Inter / System Sans &#x2022; MIT License</text>
+</svg>

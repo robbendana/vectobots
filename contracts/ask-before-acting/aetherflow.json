@@ -1,0 +1,1 @@
+{"name":"vectobots-ask-before-acting","description":"Which connected-app tool names go ahead and which ask, by kind.","entrypoints":["classify","is_read","classify_many","is_read_many"],"capabilities":{}}

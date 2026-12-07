@@ -1,0 +1,131 @@
+/* ---------- Face motion (this part ships with the faces) ----------
+   Every state loops with its own movement. The body (.face) moves the whole tile,
+   .f-eyes and .pupil move the gaze, .f-fx animates the small marks. All of it stops under reduced motion. */
+.fw { position: relative; display: inline-flex; flex-shrink: 0; }
+.face { display: block; flex-shrink: 0; overflow: visible; }
+/* A face draws its own lines: a page rule that strokes every svg (line icons) must never outline a face. */
+.face { stroke: none; }
+.face, .face .eye, .face .f-eyes, .face .pupil, .face .f-fx > g { transform-box: fill-box; transform-origin: center; }
+.face .f-eyes .eye { animation: f-blink var(--blink, 7s) var(--blink-delay, 0s) infinite; }
+@keyframes f-blink { 0%, 95%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.1); } }
+.face:is([data-state="success"], [data-state="fail"], [data-state="asleep"], [data-state="working"]) .f-eyes .eye { animation: none; }
+
+/* Idle: breathes, sways a little, glances left and right */
+/* A resting Bot only blinks (the eyes, above). It does not sway or glance on its own: that would be a loop on every resting
+   face. Sway and glance play once on hover, focus or tap (the app adds .poking), beside the app's own poke of the wrapper. */
+.fw.idle:is(:hover, :focus-visible, .poking) .face { animation: f-idle calc(2.4s * var(--tempo, 1)) ease-in-out 1; transform-origin: 50% 90%; }
+@keyframes f-idle { 0%, 100% { transform: rotate(0) translateY(0) scale(1); } 30% { transform: rotate(calc(-4deg * var(--sway, 1))) translateY(calc(-4% - 4% * var(--lift, 0))) scale(1.03); } 65% { transform: rotate(calc(3.5deg * var(--sway, 1))) translateY(1%) scale(.99); } }
+.fw:is(:hover, :focus-visible, .poking) .face[data-state="idle"] .pupil { animation: f-glance calc(2.4s * var(--tempo, 1)) ease-in-out 1; }
+@keyframes f-glance { 0%, 20%, 100% { transform: translate(0, 0); } 30%, 45% { transform: translate(calc(-1.6px * var(--look, 1)), 0); } 55%, 70% { transform: translate(calc(1.4px * var(--look, 1)), -.4px); } }
+
+/* Listening: leans in, little nods, sound waves pulse */
+.fw.listening .face { animation: f-listen calc(1.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes f-listen { 0%, 100% { transform: rotate(6deg) translateY(0); } 50% { transform: rotate(6deg) translateY(4%); } }
+.f-waves path { animation: f-dot calc(1.1s * var(--tempo, 1)) ease-in-out infinite; opacity: .25; } .f-waves path:nth-child(2) { animation-delay: .2s; }
+
+/* Thinking: the gaze circles, the head tilts back and forth, three dots take turns */
+.fw.thinking .face { animation: f-ponder-head calc(3s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes f-ponder-head { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(4deg); } }
+.face[data-state="thinking"] .pupil { animation: f-ponder calc(3s * var(--tempo, 1)) linear infinite; }
+@keyframes f-ponder { 0% { transform: translate(0, 0); } 25% { transform: translate(-1.8px, .6px); } 50% { transform: translate(-.6px, 1.6px); } 75% { transform: translate(1px, .6px); } 100% { transform: translate(0, 0); } }
+.f-dots circle { animation: f-dot calc(1s * var(--tempo, 1)) ease-in-out infinite; opacity: .2; }
+.f-dots circle:nth-child(2) { animation-delay: .17s; } .f-dots circle:nth-child(3) { animation-delay: .34s; }
+@keyframes f-dot { 40% { opacity: 1; transform: translateY(-1.2px); } }
+
+/* Working: bobs in rhythm, eyes scan side to side, the ring spins */
+.fw.working .face { animation: f-bob calc(1.2s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-bob { 50% { transform: translateY(calc(-7% * var(--bounce, 1))) rotate(calc(-1.5deg * var(--sway, 1))); } }
+.face[data-state="working"] .f-eyes { animation: f-scan calc(1.8s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-scan { 0%, 100% { transform: translateX(-1.6px); } 50% { transform: translateX(1.6px); } }
+.fw.working::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed var(--cv, currentColor); opacity: .9; animation: f-spin calc(4s * var(--tempo, 1)) linear infinite; }
+.fw.working.sm::before { display: none; }
+@keyframes f-spin { to { transform: rotate(360deg); } }
+
+/* Eureka: keeps hopping with joy, rays flash, eyes sparkle */
+.fw.eureka .face { animation: f-hop calc(1.4s * var(--tempo, 1)) cubic-bezier(.3, 0, .3, 1) infinite; transform-origin: 50% 100%; }
+@keyframes f-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.08, .9); } 45% { transform: translateY(calc(-16% * var(--bounce, 1))) scale(.95, 1.06); } 70% { transform: translateY(0) scale(1.05, .95); } 85% { transform: scale(1); } }
+.f-rays { animation: f-rays calc(1.4s * var(--tempo, 1)) ease-out infinite; transform-origin: 0 100%; }
+@keyframes f-rays { 0%, 20% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.3); } }
+.face[data-state="eureka"] .eye { animation: f-sparkle calc(1.4s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-sparkle { 45% { transform: scale(1.18); } }
+
+/* Success: a happy wiggle side to side, the sparkle twinkles */
+.fw.success .face { animation: f-wiggle calc(1.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes f-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg) translateY(-3%); } }
+.f-spark { animation: f-twinkle calc(1.2s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-twinkle { 50% { transform: scale(.45) rotate(45deg); opacity: .5; } }
+
+/* Failed: droops, then shakes its head; the sweat drop keeps falling */
+.fw.fail .face { animation: f-shake calc(2.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes f-shake { 0%, 50%, 100% { transform: translateY(3%) rotate(0); } 58% { transform: translateY(3%) rotate(-7deg); } 66% { transform: translateY(3%) rotate(7deg); } 74% { transform: translateY(3%) rotate(-5deg); } 82% { transform: translateY(3%) rotate(3deg); } }
+.f-drop { animation: f-drop calc(1.6s * var(--tempo, 1)) ease-in infinite; }
+@keyframes f-drop { 0% { transform: translateY(-2px); opacity: 0; } 20% { opacity: 1; } 80% { transform: translateY(7px); opacity: 1; } 100% { transform: translateY(9px); opacity: 0; } }
+
+/* Stuck: pushes against something, sighs, eyes dart, the scribble jitters */
+.fw.stuck .face { animation: f-strain calc(2.4s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes f-strain { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.05, .93) translateX(2%); } 40% { transform: scale(1.05, .93) translateX(-2%); } 50% { transform: scale(1.05, .93) translateX(2%); } 75% { transform: scale(.98, 1.02); } }
+.face[data-state="stuck"] .pupil { animation: f-dart calc(2.4s * var(--tempo, 1)) steps(1) infinite; }
+@keyframes f-dart { 0% { transform: translateX(0); } 30% { transform: translateX(-1.6px); } 50% { transform: translateX(1.6px); } 75% { transform: translateX(0); } }
+.f-scribble { animation: f-jitter calc(.24s * var(--tempo, 1)) steps(2) infinite; }
+@keyframes f-jitter { 50% { transform: translate(.8px, -.6px) rotate(6deg); } }
+
+/* Needs you: bounces to get your attention, the amber dot keeps pinging */
+.fw.needs .face { animation: f-call calc(2s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes f-call { 0%, 40%, 100% { transform: translateY(0) rotate(0); } 10% { transform: translateY(calc(-9% * var(--bounce, 1))) rotate(-4deg); } 20% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-6%) rotate(4deg); } }
+.fw .dot { position: absolute; right: -3px; bottom: -3px; width: 30%; height: 30%; min-width: 9px; min-height: 9px; max-width: 14px; max-height: 14px; border-radius: 50%; background: var(--signal, #f2a93b); box-shadow: 0 0 0 2.5px var(--ring, var(--frame, #08090a)); }
+.fw .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--signal, #f2a93b); animation: f-ping calc(2s * var(--tempo, 1)) cubic-bezier(0, 0, .2, 1) infinite; }
+@keyframes f-ping { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+
+/* Asleep: slow breathing and a slight drift, the z keeps floating up */
+.fw.asleep .face { animation: f-breathe calc(3.6s * var(--tempo, 1)) ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes f-breathe { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.04, .95) rotate(-3deg); } }
+.fw.asleep .f-body { opacity: .7; }
+.f-z { animation: f-z calc(2.6s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-z { 0% { opacity: 0; transform: translate(-2px, 5px) scale(.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -6px) scale(1.2); } }
+
+
+/* Personality. The app puts data-temper and --tempo (near 1, bigger = slower) on span.fw.
+   --tempo scales every loop above; these set how big the moves are, plus one quirk each. */
+.fw[data-temper="steady"]   { --sway: 1;   --look: 1;   --bounce: 1;   --lift: 0; }
+.fw[data-temper="calm"]     { --sway: .6;  --look: .8;  --bounce: .6;  --lift: 0; }
+.fw[data-temper="eager"]    { --sway: 1.2; --look: 1.2; --bounce: 1.35; --lift: 1; }
+.fw[data-temper="curious"]  { --sway: 1.4; --look: 1.8; --bounce: 1;   --lift: 0; }
+.fw[data-temper="playful"]  { --sway: 2;   --look: 1.3; --bounce: 1.25; --lift: .5; }
+.fw[data-temper="precise"]  { --sway: .4;  --look: 1;   --bounce: .8;  --lift: 0; }
+.fw[data-temper="sleepy"]   { --sway: .7;  --look: .5;  --bounce: .6;  --lift: 0; }
+.fw[data-temper="punctual"] { --sway: .6;  --look: 1.2; --bounce: 1;   --lift: 0; }
+/* Quirks: precise and punctual move in crisp ticks, sleepy keeps heavy lids, curious tilts its head while idle */
+.fw:is([data-temper="precise"], [data-temper="punctual"]) .face[data-state="idle"] .pupil,
+.fw:is([data-temper="precise"], [data-temper="punctual"]) .face[data-state="working"] .f-eyes { animation-timing-function: steps(3, jump-none); }
+.fw[data-temper="sleepy"] .face:is([data-state="idle"], [data-state="working"], [data-state="thinking"]) .eye { scale: 1 .7; }
+.fw[data-temper="curious"].idle .face { transform-origin: 50% 90%; rotate: 5deg; }
+.fw[data-temper="playful"].idle:is(:hover, :focus-visible, .poking) .face { animation-name: f-idle-play; }
+@keyframes f-idle-play { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 30% { transform: rotate(6deg) translateY(-5%); } 40% { transform: rotate(0); } 70% { transform: rotate(3deg); } }
+
+/* In lists (the app adds .in-list to span.fw in the Bot list, rooms and chat), loud moods settle:
+   success and eureka play a few times, then hold; only needs you keeps calling. */
+.fw.in-list:is(.success, .eureka) .face, .fw.in-list:is(.success, .eureka) .f-fx > g { animation-iteration-count: 3; }
+.fw.in-list.fail .face { animation-iteration-count: 2; }
+
+/* The ring Bot's bead: a white dot with a dark edge that pulses gently, on the left so it never meets the marks at the top right. */
+.face .f-bead { transform-box: fill-box; transform-origin: center; animation: f-bead calc(2.6s * var(--tempo, 1)) ease-in-out infinite; }
+@keyframes f-bead { 0%, 100% { scale: 1; opacity: .9; } 50% { scale: 1.3; opacity: 1; } }
+.still .face, .still .face *, .still .fw::before, .still .fw .dot::after { animation: none !important; }
+.still .f-dots circle, .still .f-waves path { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .face, .face *, .fw::before, .fw .dot::after { animation: none !important; } .f-dots circle, .f-waves path { opacity: 1; } }
+
+/* UI pass X1: the effect marks (z, dots, waves, spark, rays, scribble, drop) float outside the Bot's tile, on the card, so they take the text colour
+   (readable on light and dark, 3:1 or better), never white. The tile and its eyes are untouched. */
+.f-fx path[stroke] { stroke: var(--text-2, #5b606b); }
+.f-fx path:not([stroke]), .f-fx circle, .f-fx text { fill: var(--text-2, #5b606b); }
+.f-fx .f-drop path { fill: var(--you, #4f8cff); }
+.f-fx .f-rays path { stroke: var(--text); }
+
+/* Visible Bot colour (--cv). A Bot's colour (--c) can be as pale as white or as dark as brown, so a ring, dot or glow drawn in it can vanish on the
+   page. --cv is --c with only its lightness held inside a band that reads on the current page (3:1 or better); hue and strength stay.
+   The face itself keeps --c, untouched. Light pages cap the lightness, dark pages floor it. */
+:root { --cv-min: .66; --cv-max: 1; --cv-pull: #fff; }
+:root[data-theme="light"] { --cv-min: 0; --cv-max: .56; --cv-pull: #000; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --cv-min: 0; --cv-max: .56; --cv-pull: #000; } }
+*, *::before, *::after { --cv: oklch(from var(--c) clamp(var(--cv-min), l, var(--cv-max)) c h); }
+@supports not (color: oklch(from red l c h)) { *, *::before, *::after { --cv: color-mix(in srgb, var(--c) 70%, var(--cv-pull)); } }

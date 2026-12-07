@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// Stand-in Antigravity CLI (`agy`) for tests and CI. Emits stream-json events matching server/src/adapters/agy.rs.
+const { spawnSync } = require("child_process");
+
+const args = process.argv.slice(2);
+if (args[0] === "models") {
+  process.stdout.write("gemini-4-neon-high  Gemini 4 Neon High\ngemini-4-flash  Gemini 4 Flash\n");
+  process.exit(0);
+}
+
+const flagVal = (name, def = "") => {
+  const eq = args.find((a) => a.startsWith(`${name}=`));
+  if (eq) return eq.slice(name.length + 1);
+  const idx = args.indexOf(name);
+  return idx >= 0 && idx + 1 < args.length ? args[idx + 1] : def;
+};
+
+const prompt = flagVal("--print", "");
+const conv = flagVal("--conversation", "agy-fake-1");
+const model = flagVal("--model", "gemini-4-neon-high");
+const botctl = process.env.BOTCTL || "botctl";
+
+const out = (o) => process.stdout.write(JSON.stringify(o) + "\n");
+const sayChunk = (delta, idx = 0, state = "RUNNING") =>
+  out({
+    conversation_id: conv,
+    event: "step_update",
+    step_update: { step_type: "agent_response", step_index: idx, state, text_delta: delta },
+  });
+
+const finish = (response) => {
+  sayChunk("", 0, "DONE");
+  out({
+    conversation_id: conv,
+    event: "result",
+    result: { status: "SUCCESS", response, usage: { input_tokens: 100, output_tokens: 20 } },
+  });
+};
+
+out({ conversation_id: conv, event: "init", init: { model } });
+
+if (/!fail\b/.test(prompt)) {
+  out({ conversation_id: conv, event: "result", result: { status: "FAILED", error: "Fake failure for a test." } });
+  process.exit(0);
+}
+
+const slow = /(?:^|\n)\s*!slow ([\d.]+)/.exec(prompt);
+if (slow) {
+  sayChunk("Starting slow voice job. ");
+  const ms = Math.max(0, Math.round(parseFloat(slow[1]) * 1000));
+  if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+  sayChunk("Slow voice job finished.");
+  finish("Starting slow voice job. Slow voice job finished.");
+  process.exit(0);
+}
+
+const lines = prompt.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("!tool "));
+if (lines.length) {
+  const replies = [];
+  for (const l of lines) {
+    const rest = l.slice(6).trim();
+    const sp = rest.indexOf(" ");
+    const tool = sp < 0 ? rest : rest.slice(0, sp);
+    let input = {};
+    try { input = sp < 0 ? {} : JSON.parse(rest.slice(sp + 1)); } catch { replies.push("Bad JSON after !tool"); continue; }
+    out({
+      conversation_id: conv,
+      event: "step_update",
+      step_update: { step_type: "tool", step_index: 0, state: "RUNNING", tool_name: tool, tool_info: { name: tool, parameters: input } },
+    });
+    const r = spawnSync(botctl, ["review", "--format", "agy"], {
+      input: JSON.stringify({ toolCall: { name: tool, args: input } }),
+      encoding: "utf8",
+      env: process.env,
+      timeout: 1900000,
+    });
+    let decision = "deny", reason = "";
+    try {
+      const h = JSON.parse(r.stdout);
+      decision = h.decision || decision;
+      reason = h.reason || "";
+    } catch {}
+    replies.push(`${tool}: ${decision}${reason ? ` (${reason})` : ""}`);
+  }
+  const msg = replies.join("\n\n");
+  sayChunk(msg);
+  finish(msg);
+  process.exit(0);
+}
+
+const reply = `Agy echo: ${prompt.slice(0, 200)}`;
+sayChunk(reply);
+finish(reply);

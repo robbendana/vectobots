@@ -1,0 +1,43 @@
+/* Edit and try again (see features/revisions.js): a pencil beside your last typed message, "Try again" under the last answer, one panel. */
+.rev-edit { align-self: center; opacity: 0; transition: opacity var(--fast); }
+.msg-row.user:hover .rev-edit, .rev-edit:focus-visible { opacity: 1; }
+@media (hover: none) { .rev-edit { display: none; } }
+.rev-badge { align-self: center; color: var(--text-3); }
+.actions button.rev-again { display: inline-flex; width: auto; height: var(--c-h-s); padding: 0 .625rem; border-radius: var(--r-c); }
+.actions button.rev-again span { font-size: .8125rem; }
+.actions button.rev-versions { width: var(--c-h); height: var(--c-h); border-radius: var(--r-c); }
+#react-picker .rev-pick-edit { flex: 1 0 100%; width: 100%; height: 3rem; border-radius: var(--r-c); box-shadow: none; border: 0; background: none; display: flex; justify-content: flex-start; gap: .625rem; padding: 0 .75rem; font: 600 .9375rem/1 var(--font); transform: none; }
+#react-picker .rev-pick-edit:hover { background: var(--hover); }
+#react-picker:has(.rev-pick-edit) { flex-wrap: wrap; border-radius: var(--r-p); }
+
+/* The panel is a column beside the chat. Under 1100 px it floats over the chat instead of squeezing it. */
+#rev-panel { --rev-w: 360px; position: relative; flex: 0 0 var(--rev-w); width: var(--rev-w); min-width: 0; display: flex; flex-direction: column; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-p); overflow: hidden; }
+#rev-panel[hidden] { display: none; }
+.rev-grip { position: absolute; left: 0; top: 0; bottom: 0; width: .5rem; cursor: col-resize; z-index: 2; touch-action: none; }
+.rev-grip:hover, .rev-grip:focus-visible { background: var(--line-3); outline: 0; }
+.rev-body { flex: 1; overflow: auto; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
+.rev-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.rev-head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.rev-who { margin: .125rem 0 0; font-size: .8125rem; color: var(--text-3); }
+.rev-x svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.rev-none, .rev-note { margin: 0; color: var(--text-3); font-size: .8125rem; }
+.rev-edit-box { display: flex; flex-direction: column; gap: .5rem; }
+.rev-edit-box textarea { resize: vertical; }
+.rev-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.rev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .625rem; }
+.rev-row { padding: .625rem .75rem; border-radius: var(--r-p); box-shadow: inset 0 0 0 1px var(--line-2); background: var(--bg-2); display: flex; flex-direction: column; gap: .25rem; align-items: flex-start; }
+.rev-row.current { background: var(--you-soft); box-shadow: inset 0 0 0 1px var(--you-bubble-line); }
+.rev-meta { align-self: stretch; display: flex; justify-content: space-between; gap: .5rem; font-size: .75rem; color: var(--text-3); }
+.rev-meta b { color: var(--text); font-weight: 600; }
+.rev-text { font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+
+@media (max-width: 1099px) {
+  #rev-panel { position: fixed; z-index: 60; top: .5rem; right: .5rem; bottom: .5rem; width: min(var(--rev-w), calc(100vw - 1rem)); flex: none; box-shadow: var(--shadow-pop), inset 0 0 0 1px var(--line-2); }
+}
+@media (max-width: 760px) {
+  #rev-panel { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; }
+  .rev-grip { display: none; }
+}
+.rev-sub { margin: .25rem 0 0; font-size: .8125rem; font-weight: 600; color: var(--text-3); }
+@media (max-width: 760px) { .rev-edit-box textarea { resize: none; } }
+#react-picker .rev-pick-edit:hover, #react-picker .rev-pick-edit:focus-visible { transform: none; }

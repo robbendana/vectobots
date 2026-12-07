@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 data-i>Client tracker</h1>
+    <p class="muted" data-i>Who you work with, where it stands and who is waiting on whom. Your data stays in this browser.</p>
+  </header>
+  <div id="keeps" class="notice warn" hidden></div>
+  <div id="gate" hidden></div>
+  <div id="sample" class="sample" hidden></div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div id="main" hidden>
+    <div id="view"></div>
+    <div id="csv"></div>
+  </div>
+  <footer class="fine" data-i>This is a simple starter, not a finished product. It keeps your data in this browser only. A shared version with sign-in and a database is a later step you can ask your Builder Bot to propose.</footer>
+</div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

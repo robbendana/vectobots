@@ -1,0 +1,31 @@
+/* Design: the Boards tile, a board's small picture, and the Edit / Export part of the review bar.
+   Sober: 1 px line, 6 px corners, no shadow, no gradient. Tokens only. */
+
+/* The Boards tile: two artboards in the same ink as the rest */
+.mk-dc svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--text-3); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.mk-dc rect { fill: var(--bg-3); }
+
+/* A board's card: the canvas drawn small by the kit, on the card's own surface */
+.mk-shot .dc-thumb { position: absolute; inset: 0; display: block; padding: 8px 12px; }
+.mk-shot .dc-thumb .mk-lines { margin-top: 30px; }
+.mk-shot .dc-thumb .dc-mini { display: block; width: 100%; height: 100%; overflow: hidden; padding-top: 22px; box-sizing: border-box; } /* the "Ready to review" tag sits over the top */
+.mk-shot:has(.dc-thumb) { background: var(--bg-3); }
+
+/* The review bar: Edit is work, not a verdict, so it sits apart (a gap). Save is the only main button while editing. */
+.bv-bar .dc-gap { flex: none; width: 1rem; align-self: stretch; }
+.bv-bar [data-dc] { flex: none; }
+.bv-bar .dc-more { flex: none; align-self: center; color: var(--text-3); font-size: .8125rem; font-weight: 600; text-decoration: none; padding: 0 .25rem; white-space: nowrap; }
+.bv-bar .dc-more:hover { color: var(--text); text-decoration: underline; }
+.bv-bar .dc-more:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 760px) { .bv-bar .dc-gap { width: .25rem; } }
+
+/* While editing, the pins are away and the frame takes the room it has */
+.bv[data-dc-edit] .rv-pins { display: none; }
+.bv[data-dc-edit] .bv-decide { display: none; } /* no Approve while editing: Save is the one main button */
+.bv[data-dc-edit] .rv-stage.wb { box-shadow: inset 0 0 0 1px var(--line-3); }
+
+/* Phone tap area: the buttons you see keep their size; an unseen strip, centred, reaches 44 px. */
+@media (max-width: 760px) {
+  .bv:has([data-dc]) :is(.bv-bar, .bv-decide) .k-btn { position: relative; }
+  .bv:has([data-dc]) :is(.bv-bar, .bv-decide) .k-btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+}

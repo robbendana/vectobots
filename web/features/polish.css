@@ -1,0 +1,97 @@
+/* MegaBots feature: polish. Voice typing, the command bar, notifications, "Type your own". */
+
+/* Voice typing: the mic turns into a recording state with a red dot. */
+.composer-mic, .mb-mic { position: relative; }
+.composer-mic.recording, .mb-mic.recording { color: var(--text); background: var(--danger-soft); }
+.composer-mic.recording::after, .mb-mic.recording::after {
+  content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--danger); box-shadow: 0 0 0 2px var(--bg-2); animation: pol-pulse 1s ease-in-out infinite;
+}
+@keyframes pol-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .composer-mic.recording::after, .mb-mic.recording::after { animation: none; } }
+.mb-mic[hidden] { display: none; }
+
+/* Voice typing inside a box marked data-mic: bottom right of a multi-line box, right end of a one-line box. */
+.mb-mic-wrap { position: relative; display: block; width: 100%; }
+.mb-mic-wrap > textarea, .mb-mic-wrap > input { display: block; width: 100%; box-sizing: border-box; }
+.mb-mic-wrap > .mb-mic { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; border-radius: 8px; z-index: 1; }
+.mb-mic-wrap > .mb-mic .i { width: 15px; height: 15px; }
+.mb-mic-wrap.one > .mb-mic { bottom: auto; top: 50%; transform: translateY(-50%); }
+.mb-mic-pad { padding-right: 32px !important; }
+.mb-mic.recording::after { top: 3px; right: 3px; width: 7px; height: 7px; }
+@media (max-width: 760px), (pointer: coarse) {
+  .mb-mic-wrap > .mb-mic { width: 36px; height: 36px; right: 4px; bottom: 4px; }
+  .mb-mic-wrap > .mb-mic .i { width: 20px; height: 20px; }
+  .mb-mic-pad { padding-right: 44px !important; }
+  .mb-mic.recording::after { top: 5px; right: 5px; width: 8px; height: 8px; }
+}
+.composer textarea.pol-interim, .mb-mic-pad.pol-interim { color: var(--text-2); }
+
+/* Command bar (Ctrl or Cmd K) */
+.pol-pal { position: fixed; inset: 0; z-index: 70; background: rgba(4, 5, 7, .6); backdrop-filter: blur(3px); animation: fade var(--move) both; display: flex; justify-content: center; align-items: flex-start; padding: 14vh 12px 12px; }
+.palette { width: 620px; max-width: calc(100vw - 24px); max-height: 72vh; display: flex; flex-direction: column; background: var(--bg-2); border-radius: 14px; box-shadow: var(--shadow-pop); overflow: hidden; animation: pop var(--move) both; }
+.pal-in { display: flex; align-items: center; gap: 12px; height: 52px; flex-shrink: 0; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--text-3); }
+.pal-in input { align-self: stretch; flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 1rem; color: var(--text); }
+.pal-in input::placeholder { color: var(--text-3); }
+.pal-in .mb-mic-wrap { align-self: stretch; min-width: 0; }
+.pal-in .mb-mic-wrap > input { height: 100%; }
+.pal-list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; }
+.pal-list .eyebrow { padding: 10px 10px 6px; }
+.pal-row { width: 100%; display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: var(--r-md); font-size: .875rem; color: var(--text-2); }
+.pal-row:hover, .pal-row.on { background: var(--bg-4); color: var(--text); }
+.pal-row .grow { flex: 1; min-width: 0; }
+.pal-row small { font-size: .8125rem; color: var(--text-3); margin-left: 8px; }
+.pal-ico { display: inline-flex; }
+.pal-ico svg { width: 16px; height: 16px; }
+.pol-pal-empty { padding: 20px 12px; text-align: center; font-size: .875rem; color: var(--text-3); }
+.pal-foot { display: flex; align-items: center; gap: 16px; flex-shrink: 0; padding: 9px 16px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--text-3); }
+.pal-foot span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Settings > Notifications and the Bot info pane */
+.pol-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 4px 0; margin-bottom: 8px; }
+.pol-card .mb-row { align-items: center; }
+.pol-card .mb-row > .grow { line-height: 1.4; }
+.pol-card select {
+  min-height: 32px; padding: 0 26px 0 10px; font-size: .8125rem; background-color: var(--bg-1);
+  border: 1px solid var(--line-2); border-radius: var(--r-md); outline: none;
+}
+.pol-card .switch { cursor: pointer; flex-shrink: 0; }
+.pol-notify-row .d-text { flex: 1; min-width: 0; }
+.pol-notify-row .d-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+.pol-notify-row .switch { cursor: pointer; }
+
+/* "Type your own" under option cards */
+.pol-own-row { margin-top: 0; }
+.pol-own {
+  min-height: 36px; padding: 6px 14px; border-radius: var(--r-md); border: 1px dashed var(--line-3);
+  color: var(--text-2); font-size: .8125rem; background: none;
+}
+.pol-own:hover { color: var(--text); background: var(--bg-3); }
+
+@media (max-width: 760px) {
+  .pol-pal { padding: 8px; }
+  .pal-row { height: 44px; }
+  .pal-foot { display: none; }
+  .pol-own { min-height: 40px; }
+  .pol-card .mb-row { flex-wrap: wrap; }
+}
+.pol-pal-row.tell-last { margin-top: 8px; }
+
+/* ==== search: short start, three buttons ==== */
+.pol-pal-tabs { display: flex; gap: 6px; flex-shrink: 0; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.pol-pal-tab { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-1); color: var(--text-2); font-size: .875rem; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.pol-pal-tab:hover { border-color: var(--line-2); color: var(--text); }
+.pol-pal-tab.on { background: var(--bg-4); border-color: var(--line-3); color: var(--text); }
+.pol-pal-tab:focus-visible { outline: 2px solid var(--you); outline-offset: -2px; }
+.pol-pal-row { height: auto; min-height: 40px; }
+@media (max-width: 760px), (pointer: coarse) {
+  .pol-pal-tab { min-height: 48px; }
+  .pol-pal-row { min-height: 48px; }
+  .pol-pal .pal-in { min-height: 52px; }
+}
+
+/* Voice typing, Nov 26 (Rob, phone): the shared hit-area rule (".icon-btn::after", tidy.css) is also the mic's ::after, so while recording it painted a wide red oval above the button, and the button sat on a pale tile.
+   The recording state is now only a small pulsing dot in the corner and a red mic; the dot's size beats the hit-area rule. */
+html .composer-mic.recording, html .mb-mic.recording { background: none; color: var(--danger); }
+html .composer-mic.recording.recording::after, html .mb-mic.recording.recording::after { inset: 6px 6px auto auto; width: 8px; height: 8px; min-width: 0; }
+html .mb-mic.recording.recording::after { inset: 4px 4px auto auto; width: 7px; height: 7px; }

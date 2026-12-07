@@ -1,0 +1,244 @@
+/* Tidy pass, chat area: a chat with one Bot, a group chat, a Huddle. Rules: see the top of tidy.css. */
+
+/* ---- One column on a laptop: the messages, the notes between them and the text box are the same width and share both edges. ---- */
+@media (min-width: 761px) {
+  .msg-row, .finish-card, .timestamp, .composer, .composer-wrap > * { max-width: 720px; }
+  .messages > .timestamp.task-line, .messages > .msg-row, .messages > .finish-card { max-width: 720px; }
+  .msg-row.bot .bubble.question { flex: 1 1 auto; min-width: 0; max-width: none; }
+  .messages > .finish-card { width: 100%; margin-left: auto; margin-right: auto; }
+  /* A routine's line is left on the column edge, one line, as on a phone. */
+  .timestamp.routine { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* ---- Group chat and Huddle on a phone ---- */
+@media (max-width: 760px) {
+  /* The pinned box and the summary card have the same side room (14) and the same words edge (28). */
+  .gc-pinwrap { padding: 8px 14px 0; }
+  .gc-pinbox { padding: 8px 14px; }
+  /* A long hint in the text box ends in three dots instead of being cut. */
+  .composer textarea::placeholder { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+}
+
+/* A task's line ("after 5 min", "Stopped after 2 min") sits on the same edge as the message words above it (16), not indented. */
+html .messages > .timestamp.task-line { padding-left: 16px; margin-top: -4px; }
+@media (max-width: 760px) { html .messages > .timestamp.task-line { padding-left: 4px; } }
+/* The faint Bot shape in a chat header stays (Rob, Nov 19), but it ends left of the buttons: its right inset is the width of that header's button cluster (one-Bot chat, Sprint, Group chat and Huddle each differ). */
+html .chat-header .poster { right: 150px; }
+html .chat-header.rm-bar .poster { right: 190px; }
+html .chat-header:has(#chat-more) .poster { right: 230px; }
+@media (max-width: 760px) {
+  html .chat-header .poster { right: 64px; }
+  html .chat-header.rm-bar .poster { right: 72px; }
+  html .chat-header:has(#chat-more) .poster { right: 152px; }
+}
+
+/* A Bot's words start where the placeholder of the text box starts (16 in from the column edge). */
+@media (min-width: 761px) { .messages > .msg-row.bot:not(.gc-msg) { padding-left: 16px; } }
+
+/* A table in a reply: short cells stay on one line, only long notes wrap (at 20 rem), and a soft shade at the side says there is more to scroll. */
+.bubble .md-table table { width: max-content; min-width: 100%; }
+.bubble .md-table td, .bubble .md-table th { min-width: 0; }
+.bubble .md-table {
+  background:
+    linear-gradient(to right, var(--bg) 30%, transparent) 0 0 / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--bg) 30%, transparent) 100% 0 / 28px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.16), transparent) 0 0 / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.16), transparent) 100% 0 / 12px 100% no-repeat scroll;
+}
+
+/* Group chat on a phone: a Bot's face starts on edge 1 (28), its words on edge 2 (76); your face ends on the mirror of edge 1. The "who to ask" strip starts on edge 1. */
+@media (max-width: 760px) {
+  .msg-row.bot.gc-msg { padding-left: 62px; }
+  .msg-row.bot.gc-msg > .mface { left: 14px; }
+  .msg-row.user.gc-msg { padding-right: 14px; }
+  .gc-strip { padding-left: 16px; padding-right: 16px; }
+}
+@media (min-width: 761px) { .gc-summary { width: 100%; max-width: 720px; box-sizing: border-box; } }
+
+/* A reply that has a face (a question, an error): in a chat with one Bot the face sits on its own line at the reply edge, and the words or the card start under it on the same edge as every other reply. Nothing overlaps at any text size. */
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) { padding-left: 4px; padding-right: 4px; }
+@media (min-width: 761px) { .messages > .msg-row.bot:not(.gc-msg):has(> .mface) { padding-left: 16px; } }
+.messages > .msg-row.bot:not(.gc-msg) > .mface { position: static; display: block; margin: 0 0 6px; }
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) > .actions { margin-left: -16px; }
+
+/* Group chat: a long pinned line wraps to two lines instead of being cut; "Read" and the other small links sit under the words, never over them. */
+.gc-pinlist li { align-items: flex-start; padding: 8px 0; }
+.gc-pintext.ell { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gc-acts .gc-link, .gc-msg .gc-link { margin-top: 0; margin-bottom: 0; }
+.gc-msg .gc-acts { margin-top: 6px; }
+
+/* One chip shape for "who to ask": the Huddle chips look like the group chat chips (8 px corners, thin line, 40 high). */
+.hd-pk { border-radius: 8px; border: 0; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); min-height: 40px; padding: 0 12px 0 8px; font-size: .875rem; }
+.hd-pk.on { background: var(--active); box-shadow: inset 0 0 0 1px var(--line-3); font-weight: 600; }
+
+/* Group chat, laptop: "Read" is on its own line under the words, the icon row follows it. */
+.gc-msg .gc-acts { flex-wrap: wrap; }
+.gc-msg .gc-acts .gc-link[data-gc="more"] { order: 0; flex: 0 0 auto; text-align: center; margin: 0; align-self: center; }
+
+/* Group chat on a laptop: chips, text box and messages share one column (430 to 1150 on a 1280 screen). */
+@media (min-width: 761px) {
+  html .gc-compose { max-width: 720px; box-sizing: border-box; padding-left: 0; padding-right: 0; }
+  html .gc-compose .gc-strip { padding-left: 0; margin-left: 0; max-width: none; }
+  html .gc-compose .composer { width: 100%; box-sizing: border-box; }
+}
+
+/* One-Bot chat: a reply that has a face (error, question, approval) stacks: face on its own line, the card or words under it on the reply edge. */
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) { flex-direction: column; align-items: flex-start; }
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) > .bubble.question { align-self: stretch; width: auto; max-width: none; }
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) > .mface + .bubble.question { margin-top: 0; }
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) { gap: 0; }
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) > .mface { margin-bottom: 8px; }
+
+/* One-Bot chat: the words under a face start 8 px below it, not further (the reply's own top room is taken out). */
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) > .bubble:not(.question) { padding-top: 0; margin-top: 0; }
+
+/* Review 5: from the bottom of the face to the top of the letters is 8 to 12 px. */
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) > .mface { margin-bottom: 0; }
+.messages > .msg-row.bot:not(.gc-msg):has(> .mface) > .bubble:not(.question) { margin-top: -6px; }
+/* Group chat on a laptop: the chips start on the column edge, like the cards and the text box. */
+@media (min-width: 761px) { html .gc-compose .gc-strip { padding-left: 0; margin-left: 0; } html .gc-compose .gc-strip > :first-child { margin-left: 0; } }
+
+/* ---- Cross-Bot lines ("Anchor asked Scout") and one-line tool use ("Looked at 3 files"). One quiet line each, on the Bot-words edge (4 in from the column on a phone, 16 on a laptop). ---- */
+.timestamp.xbot-line, .timestamp.tool-line { flex-shrink: 0; align-self: center; width: 100%; text-align: left; margin: 2px auto; padding: 0 4px; font: 400 .8125rem/1.4 var(--font); color: var(--text-3); }
+@media (min-width: 761px) { .timestamp.xbot-line, .timestamp.tool-line { padding-left: 16px; } }
+.xb-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 0; font: inherit; color: inherit; text-align: left; border-radius: var(--r-sm); }
+.xb-link:hover { color: var(--text-2); }
+.xb-link:focus-visible, .tl-fold:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.xb-face { flex: none; display: inline-block; width: 20px; height: 20px; }
+.xb-t { min-width: 0; overflow-wrap: anywhere; }
+.xb-link.in-from { min-height: 0; }
+.tool-line .tl-say { display: block; padding: 6px 0 0; overflow-wrap: anywhere; }
+.tool-line.live .tl-say { padding: 6px 0; }
+.tool-line .tl-fold { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font: 400 1rem/1.3 var(--font); color: var(--text-3); }
+.tool-line .tl-fold { text-align: left; max-width: 100%; }
+.tool-line .tl-fold .tl-say { padding: 0; }
+.tool-line .tl-fold:hover { color: var(--text-2); }
+.tool-line .tl-fold svg { width: 16px; height: 16px; flex: none; transform: rotate(-90deg); transition: transform var(--fast); }
+.tool-line.open .tl-fold svg { transform: rotate(0); }
+.tool-line .tl-body { list-style: none; margin: 0 0 6px; padding: 0 0 0 12px; border-left: 2px solid var(--line-2); display: flex; flex-direction: column; gap: 6px; }
+.tool-line .tl-body[hidden] { display: none; }
+.tool-line .tl-body li { overflow-wrap: anywhere; font: 400 .8125rem/1.4 var(--mono); }
+@media (max-width: 760px) { .xb-link, .tool-line .tl-fold { min-height: 48px; } }
+/* ======================================================================================================
+   Group chat and Huddle, review of Nov 22 (Rob's recording 2033): the bottom block, the reply panel,
+   the pinned strip, the face grid and the one button style (BUTTON-STYLE.md). Last in the file so it wins.
+   ====================================================================================================== */
+
+/* F3: the strip under the top bar starts below the bar's soft shade, so it never covers the first lines of a message. */
+.gc-page .fade-below, .hd-page .fade-below { --fade-h: 10px; }
+.gc-pinwrap, .hd-stripwrap { padding-top: 14px; }
+.gc-pinbox { max-height: 22vh; }
+.gc-banner { width: calc(100% - 40px); max-width: 720px; box-sizing: border-box; }
+@media (max-width: 760px) { .gc-banner { width: calc(100% - 28px); } .gc-pinwrap, .hd-stripwrap { padding-top: 12px; } }
+
+/* F2: chips, the "Asking ..." line and the text box are ONE bottom block: 6 px between each part, nothing wraps, nothing overlaps. */
+.gc-compose { display: flex; flex-direction: column; gap: 6px; }
+.gc-compose > * { flex-shrink: 0; min-width: 0; margin-top: 0; margin-bottom: 0; }
+.gc-compose > #gc-flow:empty, .gc-compose > #gc-at:empty { display: none; }
+#gc-faces { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#gc-faces:empty { display: none; }
+/* The row scrolls sideways inside its own box. It keeps 4 px of room round the chips (so a face and a focus ring are never clipped) and 28 px at the end (so the last chip scrolls clear of the soft fade). */
+html .gc-compose .gc-strip {
+  display: flex; flex-wrap: nowrap; gap: 6px; margin: -8px 0 0 -4px; padding: 8px 28px 0 4px; /* no room below it: a box that reaches over the message box paints its fill and fade over the box's top line */
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; background: var(--bg-1);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.gc-compose .gc-strip::-webkit-scrollbar { display: none; }
+.gc-compose .gc-hint { margin: 0; padding: 0 4px; min-height: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.gc-compose .composer { margin: 0; }
+/* Bot chip: the face as it is, then the name. 2 rem high, 6 px corner, a line inside, 4 px before the face and 8 after the name. */
+.gc-ask, .hd-pk, html .gc-compose .gc-ask, html .hd-pk {
+  flex: 0 0 auto; min-height: var(--c-h-s, 2rem); height: var(--c-h-s, 2rem); box-sizing: border-box; max-width: 12rem; padding: 0 8px 0 4px; gap: 6px;
+  border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); font-size: .875rem; font-weight: 600; color: var(--text);
+}
+.gc-ask.gc-all { padding: 0 10px; }
+.gc-ask, .hd-pk { position: relative; }
+.gc-ask::after, .hd-pk::after { content: ""; position: absolute; inset: -6px -3px; } /* the chip stays 2rem; an unseen strip makes the tap area 44px */
+.gc-ask .still, .hd-pk .still { display: block; line-height: 0; } /* the face wrapper only: centred in the chip, the face is untouched */
+.gc-ask:focus-visible, .hd-pk:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+/* Phone: the chip you see stays 2 rem; an unseen strip makes the tap area 44 px (as .att-x does). */
+@media (max-width: 760px) { .gc-ask, .hd-pk { position: relative; } .gc-ask::after, .hd-pk::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); } }
+.gc-ask:hover, .hd-pk:hover { background: var(--hover); }
+.gc-ask.on, .hd-pk.on { background: var(--active); box-shadow: inset 0 0 0 1px var(--line-3); color: var(--text); }
+.gc-ask .ell, .hd-pk .ell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The @ list: the "@" mark is a small square, not a disc. */
+.gc-at-all { border-radius: 6px; }
+.gc-at, .gc-at-row { border-radius: 8px; }
+
+/* F1: in a Group chat the quote card above the text box is compact: a To line and one line of the quote. It sits in the bottom block; the thread scrolls above it. Other chats keep their own card. */
+.gc-compose .q-cards { margin: -6px 0; gap: 6px; max-height: 22vh; padding: 6px 0; }
+.gc-compose .q-head { min-height: 32px; }
+.gc-compose .q-all { min-height: 32px; position: relative; }
+.gc-compose .q-all::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
+.gc-compose .q-x { width: 44px; position: relative; }
+.gc-compose .q-x::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; bottom: -3px; } /* half the 6 px gap: a tap never reaches the next card */
+body:has(.q-ir) .gc-compose .q-cards { opacity: 1; }
+.gc-compose .q-body { min-height: 38px; padding: 4px 10px; }
+.gc-compose .q-card:not(.q-about) .q-t { -webkit-line-clamp: 1; }
+.gc-compose .q-card { border-radius: 6px; }
+.q-card { border-radius: 6px; }
+.q-ir, .q-dock { border-radius: 12px; }
+.q-ir-b, .q-go, .q-pill { border-radius: 6px; }
+
+/* F4: one grid in a Group chat on a laptop too: the face on edge 1 (16 in from the column edge), words on edge 2 (face + 12). Rob's lines end on the mirror. */
+@media (min-width: 761px) {
+  .msg-row.bot.gc-msg { padding-left: 60px; }
+  .msg-row.bot.gc-msg > .mface { left: 16px; }
+  .msg-row.user.gc-msg { padding-right: 16px; }
+}
+
+/* One button style: no pills, no discs on anything you tap (face, switch and dots stay round). Rob's own lines: 12 px. */
+.msg-row.user.gc-msg .bubble { border-radius: 12px; }
+.gc-turnbtn, html[data-text="larger"] .gc-turnbtn { border-radius: 6px; }
+.hd-go, .hd-alt, .hd-listen, .gc-mm, .gc-link, .hd-strip, .hd-oldbtn, .gc-bstop { border-radius: 6px; }
+.hd-decisions, .hd-door { border-radius: 12px; }
+/* The last line of the thread clears the soft shade above the text box. */
+.gc-page .hd-col, .hd-page .hd-col { padding-bottom: 32px; }
+
+/* Group chat on a phone: the small buttons show under the newest message and under a tapped one (acts-open, as in a one-to-one chat); an older message is its words alone, plus any reaction it already has. */
+@media (max-width: 760px) {
+  #gc-thread .msg-row.gc-msg:has(~ .msg-row.gc-msg):not(.acts-open) .gc-acts > :not(.react-row) { display: none; }
+  #gc-thread .msg-row.gc-msg:has(~ .msg-row.gc-msg):not(.acts-open) .gc-acts:not(:has(.react-chip)) { display: none; }
+}
+
+/* Group chat, icon row under a message: the three dots sit level with the other icons and the same size (the wrapper was 32 high with the button pulled 8 up, so the dots rode high on a phone). */
+html .gc-msg .gc-acts .gc-mwrap { align-self: center; display: inline-grid; place-items: center; }
+html .gc-msg .gc-acts .gc-mm { margin: 0; }
+@media (max-width: 760px) {
+  html .gc-msg .gc-acts .gc-mwrap { width: 48px; height: 48px; }
+  html .gc-msg .gc-acts .gc-mm { width: 48px; height: 48px; }
+}
+@media (min-width: 761px) {
+  html .gc-msg .gc-acts .gc-mwrap { width: 30px; height: 30px; }
+  html .gc-msg .gc-acts .gc-mm { width: 30px; height: 30px; }
+}
+/* A message with a reaction: the icons and the three dots share one centre line with the reaction chip (the row's start alignment left the plain icons at the top and the dots in the middle). */
+html .gc-msg .gc-acts:has(.react-row) { align-items: center; }
+/* Group chat: a short message of yours was squeezed to a letter a line (its width cap pointed at a column that is itself sized by the message). The column carries the cap; the bubble just fills it. */
+.msg-row.user.gc-msg .gc-col1 .bubble, .msg-row.bot.gc-msg .gc-col1 .bubble { max-width: 100%; width: fit-content; overflow-wrap: anywhere; }
+.msg-row.user.gc-msg .gc-col1 { width: max-content; }
+/* Phone: with a reaction chip the icon row needs more room than a short message gives its column; the row may reach the screen edge instead of dropping the dots to a second line. */
+@media (max-width: 760px) {
+  html .gc-msg .gc-acts { width: max-content; max-width: calc(100vw - 76px); }
+}
+
+/* ---- Chats polish: the Watch pane (Anchor's computer), FIX-LOG rows 30 to 33 ---- */
+/* Big view with a width Rob had dragged: the pane's remembered width beat the big layer's "fill the window", so it hugged the left. Big always fills; the drag handle is not shown there. */
+.app.screen-big .screen.pane-host[data-w], .app.screen-big .screen.pane-host { width: auto; flex: none; }
+.app.screen-big .screen > .pane-grip { display: none; }
+/* One Take control: the button in the foot. The picture only takes a click (dims on hover), it no longer prints a second button over itself. */
+.screen-shield span { display: none; }
+/* The two size buttons say what they do. */
+.screen-bar .sc-lbl { font-size: .8125rem; font-weight: 600; margin-left: 6px; white-space: nowrap; }
+.screen-bar #screen-size, .screen-bar #screen-full { width: auto; height: var(--c-h); padding: 0 10px; display: inline-flex; flex-direction: row; align-items: center; gap: 0; }
+@media (max-width: 1100px) { .screen-bar .sc-lbl { display: none; } .screen-bar #screen-size, .screen-bar #screen-full { width: var(--c-h); padding: 0; } }
+/* On a phone the Screen is always big: no Make big or Full screen (the id rule in styles.css lost to the rule above). */
+@media (max-width: 760px) { .screen-bar #screen-size, .screen-bar #screen-full { display: none; } }
+/* Repeated lines in "What Anchor is doing": one line and a count. */
+.steps-live .step .sc-n { flex: none; color: var(--text-3); font-weight: 600; margin-left: 6px; }
+/* Esc closes the big layer back to the side pane (see app.js). */
+
+/* ---- Batch 2 ---- */
+/* Group chat: the pinned strip ends in a solid edge across the whole width, so a half line of the message above never peeks out under the box. */
+.gc-pinwrap { max-width: none; margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); background: var(--bg-1); }
+@media (min-width: 761px) { .gc-pinwrap { padding-left: max(20px, calc((100% - 720px) / 2)); padding-right: max(20px, calc((100% - 720px) / 2)); } }

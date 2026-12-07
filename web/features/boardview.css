@@ -1,0 +1,148 @@
+/* Boards review (and sheets): one screen on every device. Built from the parts in controls.css.
+   Laptop: one bar on top, the board, a 22.5rem comments panel at the side, the composer under the board.
+   Phone: a title bar, a thin row (Desktop/Phone, version, Approve), the board, the composer; comments are a half sheet. */
+.view:has(.bv) > .view-header { display: none; }
+.bv { display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%; position: relative; background: var(--bg-1); }
+.bv-top { flex: none; display: flex; align-items: center; gap: .5rem; min-height: var(--k-bar); padding: .375rem .625rem; box-shadow: inset 0 -1px 0 var(--line); }
+.bv-back { padding: 0 .5rem 0 .375rem; }
+.bv-head { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: .625rem; order: 2; }
+.bv-face { flex: none; display: inline-grid; place-items: center; }
+.bv-tb { display: flex; flex-direction: column; min-width: 0; }
+.bv-title { font-size: 1rem; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bv-sub { font-size: .8125rem; line-height: 1.3; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bv-st.warn { color: var(--signal); } .bv-st.ok { color: var(--ok); } .bv-st.bad { color: var(--danger); }
+.bv-st.warn::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin: 0 .35rem .1rem 0; }
+.bv-ph-only { display: none; }
+.bv-back { order: 0; } .bv-top > .k-sep { order: 1; }
+.bv-row2 { display: contents; }
+.bv-bar { order: 3; display: flex; align-items: center; gap: .5rem; flex: none; }
+.bv-cbtn { order: 4; padding: 0 .5rem; gap: .375rem; }
+.bv-more { order: 5; }
+.bv-decide { order: 6; display: flex; flex: none; }
+.bv-decide:empty { display: none; }
+
+.bv-main { flex: 1; min-height: 0; display: flex; position: relative; }
+.bv-stage { flex: 1; min-width: 0; overflow: auto; background: var(--well); padding: 1rem; display: flex; justify-content: center; align-items: flex-start; }
+.bv-stage.fits { overflow: hidden; } /* a board that fits sits in a box that cannot scroll: see fit() in artifacts.js (the doubled words on Windows) */
+.bv .rv-stage { border-radius: 8px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 8px 24px rgba(0, 0, 0, .35); flex: none; }
+.bv .rv-stage.phone { border-radius: 10px; }
+.bv .rv-pins.on { outline: 1.5px dashed color-mix(in srgb, var(--pin-ink) 70%, transparent); outline-offset: -1.5px; background: rgba(31, 30, 28, .04); }
+.bv .rv-pin.k-pin { position: absolute; margin: -1.5rem 0 0 0; animation: rv-pop .2s ease-out; pointer-events: auto; cursor: pointer; z-index: 2; }
+.bv .rv-pin.k-pin.sel { z-index: 3; transform: scale(1.15); transform-origin: 0 100%; }
+.bv .rv-pin.k-pin.old { opacity: .85; }
+.bv.rv-sheetp .bv-stage { padding: 0; display: flex; align-items: stretch; }
+
+/* The panel: at the side on a laptop, pushing the board over (never covering it). */
+.bv-panel { display: none; flex: none; width: clamp(17rem, 24vw, 20rem); flex-direction: column; min-height: 0; background: var(--bg-1); box-shadow: inset 1px 0 0 var(--line); }
+.bv.panel-open .bv-panel { display: flex; }
+.bv-ph { flex: none; display: flex; align-items: center; gap: .75rem; height: var(--k-bar); padding: 0 .375rem 0 1rem; box-shadow: inset 0 -1px 0 var(--line); }
+.bv-ph b { font-size: 1rem; font-weight: 600; }
+.bv-status { flex: none; } .bv-status[hidden] { display: none; }
+.bv-sbox { display: flex; flex-direction: column; gap: .375rem; padding: .75rem 1rem; box-shadow: inset 0 -1px 0 var(--line); font-size: .875rem; }
+.bv-decided { font-weight: 600; } .bv-said { color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bv-fold { box-shadow: inset 0 -1px 0 var(--line); }
+.bv-fold summary { list-style: none; display: flex; align-items: center; gap: .375rem; padding: .625rem 1rem; font-size: .8125rem; color: var(--text-3); cursor: pointer; }
+.bv-fold summary::-webkit-details-marker { display: none; }
+.bv-fold summary svg { transition: transform .15s; } .bv-fold[open] summary svg { transform: rotate(90deg); }
+.bv-fold p { margin: 0; padding: 0 1rem .75rem 2.25rem; font-size: .875rem; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bv-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.bv-grp { padding: .75rem 1rem .25rem; font-size: .75rem; font-weight: 600; color: var(--text-3); }
+.bv-c { box-shadow: inset 0 -1px 0 var(--line); }
+.bv-c.sel { background: var(--hover); box-shadow: inset 2px 0 0 var(--bone), inset 0 -1px 0 var(--line); }
+.bv-cmain { width: 100%; min-height: 0; display: flex; gap: .625rem; align-items: flex-start; padding: .75rem 1rem .5rem; border: 0; background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+div.bv-cmain { cursor: default; }
+.bv-c:not(.sel) .bv-cmain:hover { background: var(--hover); }
+.bv-cb { display: flex; flex-direction: column; gap: .125rem; min-width: 0; flex: 1; }
+.bv-meta { display: flex; align-items: center; gap: .375rem; font-size: .75rem; color: var(--text-3); flex-wrap: wrap; }
+.bv-meta b { font-weight: 600; color: var(--text-2); }
+.bv-ct { font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+.bv-c.old .bv-ct { color: var(--text-2); }
+.bv-tag { font-size: .75rem; font-weight: 600; color: var(--text-3); padding: 0 .3rem; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line-2); line-height: 1.1rem; }
+.bv-reply { margin: 0 1rem .625rem 2.875rem; padding-left: .625rem; box-shadow: inset 2px 0 0 var(--line-2); display: flex; flex-direction: column; gap: .125rem; }
+.bv-reply .bv-meta svg { flex: none; }
+.bv-rt { font-size: .8125rem; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.bv-reply.clamp .bv-rt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bv-cacts { display: flex; gap: .25rem; padding: 0 1rem .625rem 2.75rem; }
+.bv-c.draft .bv-cacts { padding-top: 0; }
+.bv-none { margin: 0; padding: 1rem; font-size: .875rem; }
+.bv-pfoot { flex: none; display: flex; align-items: center; gap: .5rem; padding: .625rem 1rem; box-shadow: inset 0 1px 0 var(--line); }
+.bv-pfoot[hidden] { display: none; }
+
+/* The composer: under the board, the same on every device. */
+.bv-dock { flex: none; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom)); background: var(--bg-1); box-shadow: inset 0 1px 0 var(--line); }
+.bv-dock:empty { display: none; }
+.bv-comp { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: .375rem; }
+.bv-chead { display: flex; align-items: center; gap: .5rem; min-height: var(--c-h-s); }
+.bv-crow { display: flex; align-items: flex-end; gap: .375rem; }
+.bv-input { flex: 1; min-width: 0; display: block; line-height: 1.4; padding: .4rem .625rem; min-height: var(--c-h); max-height: 10rem; overflow-y: auto; }
+.bv-crow > .k-btn, .bv-crow > .k-send, .bv-crow > .k-ibtn { margin-bottom: 0; }
+/* The app's microphone button sits inside the box; keep it small and square. */
+.bv-crow .mb-mic { border-radius: var(--r-c); }
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  .bv-top { flex-wrap: wrap; padding: 0 .25rem; gap: .25rem; row-gap: 0; }
+  .bv-back { width: var(--c-h); padding: 0; justify-content: center; } .bv-back span, .bv-top > .k-sep, .bv-face, .bv-lap { display: none; }
+  .bv-ph-only { display: inline; }
+  .bv-head { order: 1; min-height: var(--k-bar); }
+  .bv-cbtn { order: 2; box-shadow: none; } .bv-more { order: 3; }
+  .bv-row2 { order: 4; display: flex; align-items: center; gap: .375rem; flex: 1 1 100%; height: 2.75rem; padding: 0 .375rem; box-shadow: inset 0 1px 0 var(--line); }
+  .bv-row2 .bv-bar { gap: .375rem; min-width: 0; }
+  .bv-row2 .bv-decide { margin-left: auto; }
+  .bv-row2 .k-seg button { padding: 0 .5rem; }
+  /* Listen is a speaker mark here: with the word, Approve ran off a phone screen at the largest text size. */
+  .bv-row2 .mb-listen { width: var(--c-h); padding: 0; justify-content: center; flex: none; }
+  .bv-row2 .mb-listen > svg { display: block; }
+  .bv-row2 .mb-listen .hd-listen-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bv-row2 .mb-listen.playing { color: var(--you); }
+  .bv-row2:has(.bv-bar:empty):has(.bv-decide:empty) { display: none; }
+  /* Only the version chooser to show: it sits on the title row, not alone on a row of its own. */
+  .bv-row2:has(.bv-bar > *):not(:has(.bv-decide > *)) { display: contents; box-shadow: none; }
+  .bv-row2:has(.bv-bar > *):not(:has(.bv-decide > *)) .bv-bar { order: 1; flex: none; }
+  .bv-stage { padding: .5rem; }
+  .bv.rv-sheetp .bv-stage { padding: 0; }
+  /* Comments: a half sheet over the lower part of the board. The board stays visible and still scrolls above it. */
+  .bv-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; width: auto; height: min(58%, 30rem); border-radius: var(--r-s) var(--r-s) 0 0; background: var(--bg-2);
+    box-shadow: 0 -1px 0 var(--line-2), 0 -12px 32px rgba(0, 0, 0, .45); animation: k-up .2s cubic-bezier(.2, .8, .2, 1); }
+  .bv-panel::before { content: ""; flex: none; display: block; width: 2.25rem; height: 4px; border-radius: 2px; background: var(--bg-4); margin: .5rem auto 0; }
+  .bv-ph { height: 2.75rem; }
+  .bv-reply { margin-left: 2.875rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bv .rv-pin.k-pin, .bv-panel { animation: none; } }
+.bv-chead .grow { flex: 1; min-width: 0; }
+.bv .k-pin.away { background: transparent; color: var(--text-3); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.bv .bv-tag.rv-wire { border: 0; vertical-align: 1px; margin-right: .125rem; }
+.bv .grow { flex: 1; min-width: 0; }
+.bv-crow .k-btn .k-count { margin-left: .125rem; }
+/* A sheet: the table is white and hugs its rows; the rest is the dark well, never a big white fill. */
+.bv .rv-doc.sheet { background: var(--well); color: var(--text); }
+.bv .rv-sheetwrap { background: var(--well); }
+.bv .rv-sheettable { color: #1b1c1f; box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.bv .rv-sort { min-height: var(--c-h); }
+.bv .rv-sheettable .rv-haspin { background-image: linear-gradient(rgba(31, 30, 28, .08), rgba(31, 30, 28, .08)); }
+.bv .rv-arr { color: inherit; }
+.bv .rv-sort:focus-visible, .bv .rv-sheetwrap:focus-visible { outline-color: var(--text); }
+/* Phone: the box keeps room to type. The send button says "Send"; the full words stay for screen readers. A hint never wraps. */
+.bv-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bv-short { display: none; }
+@media (max-width: 760px) {
+  .bv-crow .bv-long { display: none; }
+  .bv-crow .bv-short { display: inline; }
+}
+
+.bv-head { min-width: 0; flex-basis: 0; }
+
+/* A file (deck, page, document, picture) in this screen: the page fills the room under the bar; a deck is a 16:9 slide. */
+.bv .rv-stage.file.site { height: auto; align-self: stretch; min-height: 20rem; max-width: none; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), 0 8px 24px rgba(0, 0, 0, .35); }
+.bv .rv-stage.file.site.deck { align-self: center; margin: auto 0; min-height: 0; flex: none; }
+.bv .rv-stage.file.pages, .bv .rv-stage.file.card { margin: 0 auto; box-shadow: none; border-radius: 0; }
+/* Slides on a short laptop screen: sized so one slide and its "Slide 1 of 3" line sit above the bottom bar. */
+@media (min-width: 761px) and (min-height: 500px) { .bv .rv-stage.file.pages.slides { max-width: min(860px, max(24rem, calc((100vh - 12rem) * 16 / 9))); } }
+
+/* The comments panel: when it is closed a labelled strip at the edge brings it back (laptop only; the Comments button in the bar does too) */
+.bv-strip { display: none; }
+@media (min-width: 761px) {
+  .bv:not(.panel-open) .bv-strip { display: flex; flex: none; align-items: flex-start; justify-content: center; align-self: stretch; padding: 12px 0; width: 36px; border: 0; border-left: 1px solid var(--line-2); background: var(--bg-1); color: var(--text-2); cursor: pointer; font: inherit; font-size: .75rem; }
+  .bv-strip span { writing-mode: vertical-rl; letter-spacing: .04em; }
+  .bv-strip:hover { background: var(--hover); color: var(--text); }
+}

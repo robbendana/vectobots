@@ -1,0 +1,83 @@
+module vectobots.ask_before_acting version "0.3.0"
+
+// What a Bot may do on a connected app without asking Rob, decided from the tool's NAME alone.
+// Mirrors review.rs for plain MCP servers (not the claude_ai family, not catalog apps, which keep the simple name rule):
+// a name goes ahead only if it STARTS with a plain read verb AND no sending, paying, deleting or
+// posting word appears anywhere in it. (The claude_ai family keeps its own, stricter word rule.)
+// Rob's "tidy-ups go ahead" is applied later by auto mode; this contract only says which kind of
+// card a call would need. Non-ASCII names (lookalike letters) are refused in Rust; this language
+// cannot see characters, so that rule is a Rust test only.
+
+type Decision = Union {
+  Go,
+  Ask(String)
+}
+
+fn is_read(action: String) -> Result[Bool, String]
+  effects []
+  requires len(action) > 0
+{
+  let low = lower(action)
+  let starts = any(["get", "list", "search", "read", "fetch", "find", "query", "view", "describe", "lookup", "count", "suggest"], p => starts_with(low, p))
+  // words() splits camelCase, so getAndPayInvoice is get, and, pay, invoice.
+  // Words from the camelCase split and the plain lowercase split, so get_reMove cannot hide "remove".
+  let wl = concat(words(action), words(lower(action)))
+  let danger_word = any(wl, w => contains(["forward", "remove", "cancel", "drop", "nuke", "discard", "unlink", "kick", "ban", "withdraw", "void", "announce", "exec", "execute", "notify", "tweet", "and", "then", "also"], w))
+  let danger_stem = any(["delete", "send", "destroy", "purge", "erase", "wipe", "payall", "shareall", "postnow", "replyall", "forwardall"], p => contains(low, p))
+  // Two words that together send or post to everyone, in any spelling (get_reply_all, getReplyAll); whole words only.
+  let danger_pair = (contains(wl, "reply") and contains(wl, "all")) or (contains(wl, "post") and contains(wl, "all")) or (contains(wl, "share") and contains(wl, "all")) or (contains(wl, "pay") and contains(wl, "all")) or (contains(wl, "post") and contains(wl, "now"))
+  return Ok(starts and not danger_word and not danger_stem and not danger_pair)
+}
+
+fn classify(action: String) -> Result[Decision, String]
+  effects []
+  requires len(action) > 0
+{
+  let reading = is_read(action) ?
+  if reading {
+    return Ok(Go)
+  }
+  // Kinds are found by stem anywhere in the lowercase name, like the live code, so "xdelete" still counts.
+  let low = lower(action)
+  let pay = any(["pay", "purchase", "buy", "checkout", "charge", "refund", "transfer", "domain", "invoice", "subscribe"], p => contains(low, p))
+  if pay {
+    return Ok(Ask("pay"))
+  }
+  // Slack's own draft saver is the one send-looking name that tells nobody.
+  if action == "slack_send_message_draft" {
+    return Ok(Ask("connector_write"))
+  }
+  let ws = words(action)
+  let hard = any(["send", "reply", "forward", "invit", "respond", "rsvp", "notify", "broadcast"], p => contains(low, p)) or contains(ws, "sent")
+  let soft = any(ws, w => contains(["message", "messages", "email", "emails", "mail", "sms", "dm"], w))
+  let own = contains(low, "draft") or contains(low, "label") or any(ws, w => contains(["spam", "trash", "archive", "unarchive", "restore", "untrash"], w))
+  if hard or (soft and not own) {
+    return Ok(Ask("send_message"))
+  }
+  let gone = any(["delete", "trash", "remove", "destroy", "purge", "cancel", "drop", "wipe", "erase", "truncate", "clear"], p => contains(low, p))
+  if gone {
+    return Ok(Ask("delete"))
+  }
+  let public = any(["post", "publish", "tweet", "share", "comment"], p => contains(low, p))
+  if public {
+    return Ok(Ask("post_public"))
+  }
+  if contains(low, "deploy") {
+    return Ok(Ask("deploy_preview"))
+  }
+  return Ok(Ask("connector_write"))
+}
+
+// Many names at once, each answered exactly as classify answers it alone.
+fn classify_many(actions: List[String]) -> Result[List[Result[Decision, String]], String]
+  effects []
+{
+  return Ok(map(actions, a => classify(a)))
+}
+
+// Which of many names are plain reads: the Go-or-Ask answer alone, whatever card kind a call would show.
+fn is_read_many(actions: List[String]) -> Result[List[Result[Bool, String]], String]
+  effects []
+{
+  return Ok(map(actions, a => is_read(a)))
+}

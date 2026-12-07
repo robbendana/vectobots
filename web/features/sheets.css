@@ -1,0 +1,107 @@
+/* Editable Sheets. Sober: no motion, no pills. Buttons are the app's own k-btn. The changed-cell colours come from docs.css (--dx-add). */
+.rv-doc.sheet.sx-doc { background: var(--bg-1); color: var(--text); }
+.sx-tools { padding: .375rem .5rem; border-bottom: 1px solid var(--line-2); flex: none; }
+.sx-findhost:has(#ed-find:not([hidden])) { padding: 0 .5rem .25rem; border-bottom: 1px solid var(--line-2); }
+.sx-findhost .ed-find { padding-top: .25rem; }
+.sx-grow { flex: 1; }
+.sx-range { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sx-wrap { flex: 1; min-height: 0; overflow: auto; background: var(--bg-1); overscroll-behavior: contain; }
+.sx-wrap:focus-visible { outline: 2px solid var(--line-3); outline-offset: -2px; }
+.sx-grid { border-collapse: separate; border-spacing: 0; min-width: 100%; white-space: nowrap; font-size: .875rem; line-height: 1.4; user-select: none; -webkit-user-select: none; }
+.sx-grid th, .sx-grid td { border: 0; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: .4rem .75rem; text-align: left; background: var(--bg-1); max-width: 22rem; overflow: hidden; text-overflow: ellipsis; height: 2.25rem; box-sizing: border-box; }
+.sx-grid thead th { position: sticky; top: 0; z-index: 3; background: var(--bg-2); color: var(--text-3); font-weight: 600; text-align: center; cursor: pointer; padding: .25rem .75rem; height: 2rem; }
+.sx-grid tbody th.sx-row { position: sticky; left: 0; z-index: 2; background: var(--bg-2); color: var(--text-3); font-weight: 600; text-align: center; min-width: 2.5rem; cursor: pointer; padding-inline: .5rem; }
+.sx-grid thead th.sx-corner { left: 0; z-index: 3; cursor: default; min-width: 2.5rem; }
+.sx-grid td.sx-h { font-weight: 700; background: var(--bg-2); }
+.sx-grid td.sx-n { text-align: right; font-variant-numeric: tabular-nums; }
+.sx-grid td.sx-sel { background: var(--hover); }
+.sx-grid td.sx-cur { box-shadow: inset 0 0 0 2px var(--text); }
+.sx-grid td.sx-chg { background: var(--dx-add); box-shadow: inset 0 -2px 0 var(--dx-add-line); }
+.sx-grid td.sx-chg.sx-sel { background: var(--dx-add); box-shadow: inset 0 -2px 0 var(--dx-add-line), inset 0 0 0 1px var(--text-3); }
+.sx-grid td.sx-editing { overflow: visible; position: relative; z-index: 2; } /* the box being typed in sits above its neighbours but under the pinned headers and lines */
+.sx-hold { visibility: hidden; }
+.sx-in { position: absolute; left: 0; top: 0; width: max(100%, 7rem); height: 100%; min-width: 0; box-sizing: border-box; font: inherit; padding: .4rem .75rem; border: 0; border-radius: 0; background: var(--bg-1); color: var(--text); box-shadow: inset 0 0 0 2px var(--text); outline: none; }
+.sx-empty, .sx-more { padding: .75rem 1rem; margin: 0; }
+.sx-bar { flex: none; margin-top: 0; max-height: 45vh; overflow: auto; }
+/* A Sheet has no Approve, Comment or Reject: you edit it, and Keep or Put back answers a change. */
+.rv-sheetp.sx-on .bv-decide, .rv-sheetp.sx-on .bv-cbtn, .rv-sheetp.sx-on .bv-dock, .rv-sheetp.sx-on .bv-panel { display: none; }
+/* The request box: shown while cells are chosen and asked about, or while a Bot works. Above the bottom bar, no shadow under a button. */
+.sx-ask { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: 4.5rem; width: min(780px, calc(100vw - 1.5rem)); box-sizing: border-box; padding: .6rem; background: var(--bg-1); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--float, 0 8px 30px rgba(0, 0, 0, .25)); display: grid; gap: .5rem; }
+.sx-ask:empty { display: none; }
+.sx-askhead { display: flex; align-items: center; gap: .5rem; font-weight: 600; flex-wrap: wrap; }
+.sx-chip { font-weight: 600; padding: .125rem .5rem; border-radius: 6px; background: var(--hover); font-size: .8125rem; }
+.sx-askhead .k-btn { margin-left: auto; }
+@media (max-width: 760px) {
+  .sx-ask { bottom: .5rem; }
+  .sx-tools { gap: .4rem; }
+}
+
+.sx-tools a.k-ibtn { text-decoration: none; color: var(--text-2); }
+.sx-tools a.k-ibtn:hover { color: var(--text); }
+
+/* Sort arrow in a column letter; the corner and the row numbers stay solid, with their line, while the table scrolls under them. */
+.sx-arr { margin-left: .25rem; font-size: .75rem; }
+.sx-grid thead th.sx-corner, .sx-grid tbody th.sx-row { background: var(--bg-2); background-clip: padding-box; }
+.sx-grid thead th, .sx-grid tbody th.sx-row { box-shadow: inset -1px 0 0 var(--line-2), inset 0 -1px 0 var(--line-2); border-right: 0; border-bottom: 0; }
+.sx-grid thead th.sx-corner { z-index: 4; }
+.sx-big { margin: 0; padding: .6rem .75rem; border-bottom: 1px solid var(--line-2); flex: none; }
+/* No empty band above the sheet when there is no version picker. */
+.rv-sheetp.sx-on .bv-row2:not(:has(#rv-bar > *)) { display: none; }
+@media (max-width: 760px) {
+  .sx-tools a[data-sx="xlsx"] { display: none; } /* Download Excel is in the dots menu on a phone */
+}
+
+.sx-tools [data-sx="ask"] { margin-left: auto; }
+.sx-grow { display: none; }
+#sx-statusbar .sx-range { font-weight: 600; color: var(--text-2); }
+
+
+/* Richer Sheet: resize handles, frozen lines, formula bar, colours, status sums. */
+.sx-grid th { position: relative; }
+.sx-rz { position: absolute; z-index: 5; background: transparent; touch-action: none; }
+.sx-rz[data-rz="c"] { top: 0; right: -5px; width: 11px; height: 100%; cursor: col-resize; }
+.sx-rz[data-rz="r"] { left: 0; bottom: -5px; height: 11px; width: 100%; cursor: row-resize; }
+.sx-rz:hover, .sx-rz:active { background: var(--text-3); opacity: .55; }
+@media (pointer: coarse) { .sx-rz[data-rz="c"] { right: -14px; width: 28px; } .sx-rz[data-rz="r"] { bottom: -14px; height: 28px; } } /* a fingertip, not a mouse pointer */
+.sx-grid td.sx-fz, .sx-grid th.sx-fz { position: sticky; z-index: 2; background: var(--bg-1); }
+.sx-grid td.sx-fzc { z-index: 2; }
+.sx-grid td.sx-fz.sx-h { background: var(--bg-2); }
+.sx-grid td.sx-fz.sx-sel { background: var(--hover); }
+.sx-fbar { display: flex; align-items: center; gap: .5rem; padding: .25rem .5rem; border-bottom: 1px solid var(--line-2); flex: none; }
+.sx-fn { min-width: 3.25rem; text-align: center; font-weight: 600; font-size: .8125rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sx-fxl { color: var(--text-3); font-style: italic; font-family: Georgia, serif; }
+.sx-fx { flex: 1; min-width: 0; font: inherit; font-size: .875rem; padding: .3rem .5rem; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-1); color: var(--text); }
+.sx-fx:disabled { background: transparent; color: var(--text-2); }
+.sx-fx:focus { outline: 2px solid var(--line-3); outline-offset: -1px; }
+.sx-sw { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; border: 1px solid rgba(127,127,127,.5); margin-right: .5rem; vertical-align: -3px; }
+.k-mh { display: flex; align-items: center; }
+#sx-statusbar .sx-stats { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sx-chipf { padding: .125rem .5rem; border-radius: 6px; background: var(--hover); font-size: .8125rem; }
+.sx-rep { display: grid; gap: .35rem; }
+.sx-flist { max-height: 40vh; overflow: auto; display: grid; gap: .25rem; }
+.sx-fi { display: flex; gap: .5rem; align-items: center; min-height: 2rem; }
+
+/* Taste fixes: no light corners in the dark theme, a narrow row-number column, a range that never breaks. */
+.rv-sheetp.sx-on .rv-stage.file.sheetstage, .rv-sheetp.sx-on .rv-sheetwrap, .sx-doc .sx-wrap { background: var(--bg-1); }
+.rv-sheetp.sx-on .rb-stage, .rv-sheetp.sx-on .rv-stage.file.sheetstage { border-radius: 0; }
+.sx-grid thead th.sx-corner, .sx-grid tbody th.sx-row { width: 2.75rem; min-width: 2.75rem; max-width: 2.75rem; padding-inline: .25rem; box-sizing: border-box; } /* the row-number column is exactly this wide: a table cell ignores max-width, which left a strip of the slot uncovered */
+.sx-range { white-space: nowrap; }
+@media (max-width: 760px) {
+  .sx-size { display: none; }
+  .sx-tools.ed-bar { gap: .125rem; }
+  .sx-tools .ed-g { display: contents; }
+  .sx-tools .ed-sep { display: none; }
+  .sx-tools [data-sx="wrap"] { display: none; } /* Wrap text is in the dots menu on a phone */
+  .sx-tools [data-sx="ask"] { margin-left: 0; }
+}
+
+/* Pinned lines, top first: corner, pinned column letters, column letters, the crossing cell and pinned row's number, pinned top row, row numbers, pinned first column, typing cell, the rest. */
+.sx-grid thead th { z-index: 7; }
+.sx-grid thead th.sx-fz { z-index: 8; }
+.sx-grid thead th.sx-corner { z-index: 9; }
+.sx-grid tbody th.sx-row { z-index: 4; }
+.sx-grid tbody th.sx-row.sx-fz { z-index: 6; }
+.sx-grid td.sx-fz { z-index: 5; }
+.sx-grid td.sx-fz.sx-fzc { z-index: 3; }
+.sx-grid td.sx-fz.sx-fzx { z-index: 6; }
+.sx-grid td.sx-editing:not(.sx-fz) { z-index: 2; }

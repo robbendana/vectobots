@@ -1,0 +1,57 @@
+# systemd unit for botd on a PUBLIC plug-and-play server (installed by deploy/install.sh).
+# Machine-specific values (address, size, screens) go in botd.service.d/10-install.conf.
+# Never put secrets in this file.
+[Unit]
+Description=VectoBots server (botd)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=superbot
+Group=superbot
+WorkingDirectory=/home/superbot
+ExecStart=/opt/superbot/bin/botd
+
+# Encrypted with `systemd-creds encrypt` on this server. No plaintext .env.
+# The web password is NOT here: it starts unset and the app shows the claim screen first.
+# The AI key is NOT here either: the owner types it into Settings.
+LoadCredentialEncrypted=plugins_key:/etc/credstore.encrypted/vectobots-plugins.cred
+# NOT here: the address-service secret (name_secret). Bots run as this same user and could read it from
+# the credentials folder. It belongs to a root-only unit, vectobots-checkin.service (see deploy/install.sh).
+
+# What the installer hands to the app (the app owns what happens next):
+#  - the hash of the claim code, root-owned, group superbot, mode 0640
+Environment=CLAIM_HASH_FILE=/etc/vectobots/claim.hash
+#  - the folder the app keeps its own server state in
+Environment=STATE_DIR=/var/lib/vectobots/state
+#  - the "claimed" marker. It sits in a folder the front door (Caddy, another user) can read: the live-screen
+#    route only opens once this file exists.
+Environment=CLAIMED_MARKER=/var/lib/vectobots/pub/claimed
+#  - a small inbox folder (empty at install)
+Environment=INBOX_DIR=/var/lib/vectobots/inbox
+
+# Loopback only. Caddy (deploy/Caddyfile.public) is the public front door.
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=BOT_WORKER_USER=bot-worker
+AmbientCapabilities=CAP_SETUID CAP_SETGID CAP_KILL
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL
+Environment=DATA_DIR=/home/superbot/data
+Environment=WORKSPACE_DIR=/home/superbot/workspace
+Environment=DEFAULT_HARNESS=claude
+Environment=PRIMARY_BOT_NAME=Anchor
+Environment=STARTER_BOTS=/opt/superbot/starter-bots.json
+Environment=RUN_TIMEOUT_MINUTES=60
+Environment=SCREEN_IDLE_MINUTES=10
+Environment=SCREEN_SIZE=1280x800
+Environment=SCREEN_BASE=100
+Environment=PATH=/home/superbot/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

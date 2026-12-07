@@ -1,0 +1,253 @@
+/* The tidy pass, part: Library, Boards, the review screens, the file viewer, Docs, Notes and memory. The rules are at the top of tidy.css. Style only. */
+/* Tidy pass, pages area: Library, Boards, review screens, the file viewer, Docs, Notes, memory. Rules: see the top of tidy.css. */
+
+/* ---- Every page on a phone keeps 14 from the screen side, so a card's words start on 28, as everywhere else. ---- */
+@media (max-width: 760px) {
+  .view-body { padding-left: 14px; padding-right: 14px; }
+  .rt-row { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ---- Library list: the four row buttons always sit in the same four places (a row with no "Open" keeps an empty place), (nothing in a row is cut). ---- */
+.mbf-actions:not(:has(a[title="Open"]))::before { content: ""; width: 32px; flex: none; }
+@media (max-width: 760px) {
+  .mbf-actions { display: flex; }
+  .mbf-actions .icon-btn { width: 40px; height: 48px; }
+  .mbf-actions:not(:has(a[title="Open"]))::before { width: 40px; }
+}
+
+/* ---- Boards: the title, its line, the labels and the empty message start where the words in the cards start. ---- */
+.mk-top, .lv-lbl, .mk-empty { padding-left: 14px; padding-right: 14px; }
+.mk-tile { padding-left: 14px; padding-right: 14px; }
+@media (max-width: 760px) { .mk { padding-left: 14px; padding-right: 14px; } }
+
+/* Boards on a phone: the picture sits at the right, the words wrap and never run under it. The archive button is a quiet link on the first edge. */
+@media (max-width: 760px) {
+  .mk-tile { padding-right: 42%; }
+  .mk-tile small, .mk-tile b { white-space: normal; overflow-wrap: anywhere; }
+  .mk-art { width: 32%; }
+}
+@media (max-width: 760px) {
+  .mk-tile { min-height: 124px; }
+  .mk-arch { border-color: transparent; background: none; padding-left: 14px; color: var(--text-2); }
+}
+
+/* Library: "To review" is the same tile grid and label as "Everything" (no box around it), so the tiles have the same width and the labels the same style and edge. */
+.mbf-review { padding: 0; border: 0; background: none; border-radius: 0; margin: 0 0 8px; }
+.mbf-rhead { margin: 0 0 10px; min-height: 28px; }
+.mbf-rtitle { font-size: .8125rem; font-weight: 600; color: var(--signal); }
+@media (max-width: 760px) { .mbf-review { padding: 0; } }
+
+/* Library tile: the preview words start below the three-dot button, so they never run under it. */
+.mbf-tile .mbf-peek { padding-top: 48px; }
+@media (max-width: 760px) { .mbf-tile .mbf-peek { padding-top: 56px; } }
+/* Boards on a phone: the words in the two cards are centred in the card; "Show archived boards" starts on the same edge as the text above it. */
+@media (max-width: 760px) { .mk-tile { justify-content: center; padding-top: 16px; } .mk-arch { padding-left: 11px; } }
+
+/* Tabs (Memory: Shared, each Bot): one line at .875 rem 600; when there are more than fit, the row scrolls sideways with a soft fade at the end. */
+.k-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 1.25rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.k-tabs::-webkit-scrollbar { display: none; }
+.k-tabs button { flex: none; white-space: nowrap; font-size: .875rem; }
+
+/* Sprint page on a laptop: its cards, the text box under them and the messages share one column (430 to 1150 on a 1280 screen); labels and the goal sit on the words edge. */
+@media (min-width: 761px) {
+  html .rm-home { padding-left: 0; padding-right: 0; }
+  html .rm-home .rm-sec, html .rm-home .rm-goal-t, html .rm-home .rm-prog { margin-left: 14px; margin-right: 14px; }
+  html .rm-compose { padding-left: 0; padding-right: 0; max-width: 720px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+}
+/* Headers of a Sprint, a group chat and a Huddle: the title starts on edge 1 of the page (the same place as Costs and Library). */
+@media (min-width: 761px) { html .app .rm-bar .who-btn.static { margin-left: 12px; } html .app .chat-header:not(.rm-bar) .who-btn.static { margin-left: 8px; } }
+
+/* Memory tabs: one row that scrolls sideways, with a soft fade where more is hidden, never a second row. */
+html .mem-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 20px; }
+html .mem-tabs::-webkit-scrollbar { display: none; }
+html .mem-tabs button { flex: 0 0 auto; max-width: none; }
+@media (max-width: 760px) { html .mem-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); } }
+
+/* Notes and Memory on a laptop: boxes sit on the card edge, loose words and tabs on edge 1. */
+@media (min-width: 761px) { html .brain-intro, html .mem-tabs { padding-left: 14px; padding-right: 14px; } }
+
+/* Library tiles: the name, the type and the preview words all start on edge 1 (14 px inside the tile; 28 from the screen side on a phone). The line under the tiles starts there too. */
+html .mbf-tile .mbf-tile-name, html .mbf-tile .mbf-tile-meta { padding-left: 8px; padding-right: 8px; }
+html .mbf-tile .mbf-peek { padding-left: 8px; padding-right: 52px; }
+html .mbf-foot .mbf-trash-link { padding-left: 14px; }
+@media (min-width: 761px) { html .mbf-foot { padding-left: 0; padding-right: 0; } }
+
+/* ===== Review 4 ===== */
+/* Library: the labels over the tiles ("To review", "Everything") start on the words edge. */
+html .mbf-lib .mb-section-title { padding-left: 14px; }
+/* Memory tabs on a phone start on the words edge (28). */
+@media (max-width: 760px) { html .mem-tabs { padding-left: 14px; margin-left: 0; margin-right: 0; } }
+/* Routines: the switch, the three dots and the last-run line sit level with the routine's name, on the right edge. */
+html .rt-row { align-items: flex-start; }
+html .rt-row .rt-side { align-self: flex-start; }
+@media (min-width: 761px) { html .rt-row .rt-last { align-self: flex-start; } html .rt-row { padding-left: 14px; padding-right: 14px; } }
+@media (max-width: 760px) { html .rt-row { padding-left: 14px; padding-right: 8px; } html .rt-row .rt-side { align-self: start; } }
+/* Group chat on a laptop: "Read more" sits left, on the words edge. */
+html .gc-msg .gc-acts { justify-content: flex-start; text-align: left; }
+html .gc-msg .gc-acts .gc-link[data-gc="more"] { margin-left: 0; text-align: left; }
+html .gc-msg .gc-acts { align-items: flex-start; }
+html .gc-msg .gc-acts .gc-link[data-gc="more"] { align-self: flex-start; justify-content: flex-start; display: flex; flex: 0 0 100%; width: 100%; white-space: nowrap; overflow: visible; margin-left: 6px; padding-left: 0; }
+
+/* Job page: the same grid as every page. Cards 14 from the side (28 into the pane on a laptop); the title, the chips and the section labels start on edge 1, 14 further in. The old width cap stays; the block sits against the left edge. */
+html .jb-body { padding-left: 14px; padding-right: 14px; }
+html .jb-head, html .jb-body > .jb-work, html .jb-sec > .rm-sec { padding-left: 14px; padding-right: 14px; }
+html .jb-body > .jb-work { margin-top: -8px; }
+@media (min-width: 761px) { html .jb-body { padding-left: 28px; padding-right: 28px; margin-left: 0; margin-right: auto; } }
+
+/* Phone: Notes' intro line and a Bot's own settings sheet use the page grid (cards 14, loose words 28). */
+@media (max-width: 760px) {
+  html .brain-intro { padding-left: 14px; padding-right: 14px; }
+  html .d-body { padding-left: 14px; padding-right: 14px; }
+  html .d-body .d-section > .eyebrow, html .d-body .d-section > span:first-child { padding-left: 14px; }
+}
+
+/* ===== Review 5 ===== */
+/* Library: both labels over the tiles on the words edge; a tile's name wraps to two lines before it is cut. */
+html .mbf-lib .mbf-rhead { padding-left: 14px; padding-right: 14px; }
+html .mbf-tile .mbf-tile-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; height: auto; line-height: 1.3; padding-top: 6px; padding-bottom: 6px; min-height: 36px; overflow-wrap: anywhere; }
+/* Huddle: the two choices under a question are equal columns, one line each; one full-width column when a label does not fit (cards.js measures, class "long"). */
+.hd-two { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.hd-two .hd-alt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 52px; padding: 0 10px; }
+.hd-two.long { grid-auto-flow: row; grid-auto-columns: auto; }
+@media (min-width: 761px) { .hd-two .hd-alt { line-height: var(--c-h); } }
+@media (max-width: 760px) { .hd-two .hd-alt { line-height: 48px; } }
+
+/* Library: the line under the tiles has no padding of its own; its buttons carry the 14, so the words start on edge 1 (351 on a laptop, 28 on a phone). */
+html .app .mbf-lib .mbf-foot { padding-left: 0; padding-right: 0; }
+
+/* ---- Phone fixes, round 2 (Rob's recording) ---- */
+/* Library tile on a phone: the three-dot button sits in the caption row at the bottom right, not on the picture, and the name and type leave room for it. */
+@media (max-width: 760px) {
+  html .mbf-tile .mbf-more { top: auto; bottom: 6px; right: 6px; }
+  html .mbf-tile .mbf-tile-name, html .mbf-tile .mbf-tile-meta { padding-right: 52px; }
+  html .mbf-tile .mbf-peek, html .mbf-result .mbf-peek { padding-top: 12px; padding-right: 8px; }
+}
+/* Memory rows: the pin, pencil and bin each have their own fixed slot at the right, so the pencil is at the same x in every row (headings and journal lines have no pin or bin), and the icons are centred on the row. */
+html .mem-row, html .mem-heading { align-items: center; }
+html .mem-row .mb-hover-acts, html .mem-heading .mb-hover-acts { display: grid; grid-template-columns: var(--mem-slot) var(--mem-slot) minmax(var(--mem-slot), max-content); justify-items: center; justify-content: end; align-items: center; column-gap: 2px; }
+html .mem-row .mb-hover-acts [data-act="pin"], html .mem-heading .mb-hover-acts [data-act="pin"] { grid-column: 1; }
+html .mem-row .mb-hover-acts [data-act="edit"], html .mem-heading .mb-hover-acts [data-act="edit"] { grid-column: 2; }
+html .mem-row .mb-hover-acts [data-act="delete"], html .mem-heading .mb-hover-acts [data-act="delete"] { grid-column: 3; }
+html .mem-row .mb-hover-acts, html .mem-heading .mb-hover-acts { --mem-slot: 2rem; }
+html .mem-row .mb-hover-acts .icon-btn.sm, html .mem-heading .mb-hover-acts .icon-btn.sm { width: var(--mem-slot); height: var(--mem-slot); }
+@media (max-width: 760px) { html .mem-row .mb-hover-acts, html .mem-heading .mb-hover-acts { --mem-slot: 2.5rem; } }
+/* Library tile on a phone: the name stops short of the button (a margin, so its own box never runs under it). */
+@media (max-width: 760px) { html .mbf-tile .mbf-tile-name { padding-right: 8px; margin-right: 52px; } }
+/* Notes: the tucked rows, the Import page (with the picture of what came in) and the Archive page. Words start on edge 1 (28 on a phone, 351 on a laptop); cards on the card edge. */
+.brain-tucked, .brain-suggest, .brain-list { margin: 0 0 10px; }
+.brain-suggest { padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.brain-suggest-t { font-size: 1.125rem; font-weight: 600; }
+.brain-tucked .brain-row { padding-left: 14px; padding-right: 14px; }
+.brain-note { display: flex; flex-direction: column; gap: 10px; }
+.brain-title { font-size: 1.25rem; font-weight: 600; padding: 0 14px; }
+.brain-note > .mb-sub, .brain-note > p, .brain-earlier, .brain-note > .mb-card-head, .brain-note > .brain-path, .brain-note > .brain-meta { padding-left: 14px; padding-right: 14px; margin-top: 0; margin-bottom: 0; }
+.brain-note > .brain-acts { padding: 0; }
+.brain-earlier { margin-top: 14px; }
+.brain-err { color: var(--danger); font-size: .875rem; }
+.brain-check { cursor: pointer; padding-left: 14px; padding-right: 14px; border-top: 0; }
+.brain-check input, .brain-pick input { width: 22px; height: 22px; flex: none; margin: 0; }
+.brain-pick { cursor: pointer; align-items: center; }
+.brain-pn { display: block; overflow-wrap: anywhere; }
+.brain-pw { display: block; }
+.brain-open { background: none; border: 0; color: inherit; font: inherit; text-align: left; min-height: 48px; padding: 0; overflow-wrap: anywhere; cursor: pointer; }
+.brain-pad { padding: 0 14px 14px; }
+.brain-pic { display: flex; flex-direction: column; gap: 10px; padding: 0 14px; }
+.brain-pad .brain-pic { padding: 0; }
+.brain-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.brain-fig { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-p); min-width: 0; }
+.brain-fig b { font-size: 1.25rem; font-weight: 700; }
+.brain-fig span { font-size: .8125rem; color: var(--text-2); overflow-wrap: anywhere; }
+.brain-flist .mb-row { padding-left: 14px; padding-right: 14px; }
+.brain-note > .brain-acts { gap: 8px; }
+@media (max-width: 760px) { .brain-acts .mb-btn { flex: 1 1 auto; } }
+html .app .brain .mb-btn, html .app .brain .brain-keep { min-height: var(--c-h) !important; position: relative; } /* a button keeps the standard height; only rows grow to 48 px */
+html .app .brain .mb-btn.sm, html .app .brain .brain-back { min-height: var(--c-h-s) !important; }
+@media (max-width: 760px) {
+  html .app .brain .brain-row, html .app .brain .brain-pick, html .app .brain summary { min-height: 48px !important; } /* rows: 48 px taps */
+  html .app .brain .mb-btn::after, html .app .brain .brain-keep::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); } /* buttons: 44 px tap area, unseen */
+}
+/* On the Import and Archive pages the intro line and the download button are left out: one page, one job. */
+.brain.is-sub > .brain-intro, .brain.is-sub > .brain-acts { display: none; }
+.brain input[type="checkbox"] { accent-color: var(--text); }
+@media (max-width: 760px) { .brain-suggest .mb-btn { align-self: stretch; } }
+/* A note opened in Notes (also a dream's morning note): its words start on edge 1 like the lines above it (path, date), not on the card edge. */
+.brain-note > .brain-text { padding: 0 14px; }
+/* The Archive page's three buttons: on a phone one per row, full width, always in the same order (never two and one by text size). */
+@media (max-width: 760px) { .brain-note > .brain-acts:has([data-act="arch-go"]) .mb-btn { flex: 1 1 100%; } }
+/* Import page: "Back to the notes" starts its words on edge 1; earlier imports are cards 10 apart (the page's own gap), not 20; a name in the picture gets half the row before it wraps. */
+.brain-note > .brain-group { margin: 0; }
+.brain-note > .brain-back { align-self: flex-start; padding-left: 14px; }
+.brain-group summary { padding-top: 6px; padding-bottom: 6px; }
+
+/* ===== Layout fixes: Sprint page, Memory ===== */
+/* Sprint header on a phone: back | name over budget | three dots. The name may take two lines; the budget sits under it, never beside it. */
+@media (max-width: 760px) {
+  html .app .rm-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 8px; row-gap: 0; }
+  html .app .rm-bar > .mobile-back { grid-column: 1; grid-row: 1 / span 2; }
+  html .app .rm-bar > .who-btn.static { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; }
+  html .app .rm-bar > .ck-grow { display: none; }
+  html .app .rm-bar > .rm-budget { grid-column: 2; grid-row: 2; justify-self: start; margin: 0 0 6px 12px; white-space: nowrap; }
+  html .app .rm-bar > .icon-btn:last-child { grid-column: 3; grid-row: 1 / span 2; }
+}
+/* Sprint page: a banner and the card under it keep 8 between them, and the fade over the last card is deeper so no card ends on a hard edge. */
+html .rm-home .rm-banner + .rm-card { margin-top: 8px; }
+html .rm-compose.fade-above::before { height: 44px; }
+html .rm-home { padding-bottom: 52px; }
+
+/* New Group chat window: the Bot tiles share the window's width (no column runs past the right edge); the number of columns follows the text size, and a long name ends in an ellipsis. */
+html .hd-modal .hd-tiles { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+html .hd-modal .hd-tile { min-width: 0; }
+html .hd-modal .hd-tile .hd-tn { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-align: center; line-height: 1.25; }
+html .hd-modal .hd-tiles { padding-bottom: 2px; }
+
+/* Memory: the pin, pencil and trash sit in the same three places in every row, level with the first line of the row's words; a row with fewer buttons keeps the empty place. */
+html .mem { --mem-b: 2.25rem; }
+@media (max-width: 760px) { html .mem { --mem-b: 2.5rem; } }
+html .mem-row .mb-hover-acts, html .mem-heading .mb-hover-acts { display: grid; grid-template-columns: var(--mem-b) var(--mem-b) minmax(var(--mem-b), max-content); gap: 0; width: auto; justify-content: end; flex: none; }
+html .mem-row .mb-hover-acts .icon-btn, html .mem-heading .mb-hover-acts .icon-btn { width: var(--mem-b); height: var(--mem-b); }
+html .mem-row .mb-hover-acts > :nth-last-child(1) { grid-column: 3; grid-row: 1; }
+html .mem-row .mb-hover-acts > :nth-last-child(2) { grid-column: 2; grid-row: 1; }
+html .mem-row .mb-hover-acts > :nth-last-child(3) { grid-column: 1; grid-row: 1; }
+html .mem-heading .mb-hover-acts > :only-child { grid-column: 2; grid-row: 1; }
+html .mem-row .mb-hover-acts { align-self: flex-start; margin-top: calc((1.3125rem - var(--mem-b)) / 2); }
+/* The fold lines under the cards ("How Bots use memory", "Overnight thinking") start on edge 1, like the words in the cards. */
+html .mem-tail > summary { padding-left: 14px; padding-right: 14px; }
+html .mem-tail .mem-tail-body { padding-left: 14px; padding-right: 14px; }
+
+/* ---- Laptop polish (batch 2) ---- */
+/* Docs: the review rail's drag handle sits in the gap between the page and the rail (it was drawn over the rail's left edge); the paper has a light shadow and hugs its words. */
+@media (min-width: 761px) {
+  .rv-rail > .pane-grip { left: -17px; }
+  html .rv-stage.file.doc { box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+  html .rv-stage.file.doc .rv-doc.md { padding-bottom: 28px; }
+}
+
+/* Comments pane header: the title, both tabs and the close button always fit, evenly spaced. The tabs never fade or scroll here. */
+.bv-ph { gap: .5rem; padding-right: .5rem; min-width: 0; }
+.bv-ph b { flex: none; white-space: nowrap; margin-right: .25rem; }
+.bv-ph .k-tabs { flex: 0 1 auto; min-width: 0; overflow: visible; gap: .875rem; -webkit-mask-image: none; mask-image: none; }
+.bv-ph .k-tabs button { flex: none; white-space: nowrap; }
+.bv-ph .grow { flex: 1 1 0; min-width: 0; }
+.bv-ph .k-ibtn { flex: none; }
+/* A comment from an older version keeps a quiet badge, but its number is easy to read. */
+.k-pin.old { background: #6b675f; color: #fff; }
+
+/* Boards on a phone: the three New board cards are one row of small plus-icon buttons, so the boards show above the fold. The name shows on long-press. */
+.mk-tile .mk-ic { display: none; }
+@media (max-width: 760px) {
+  .mk-tiles { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .mk-tile { flex: none; width: auto; min-height: 0; height: 47px; padding: 0 .9rem; border-radius: 8px; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: .4rem; overflow: visible; }
+  .mk-tile .mk-art, .mk-tile b, .mk-tile small { display: none; }
+  .mk-tile::before { content: "+"; font-size: 1.2rem; line-height: 1; position: static; background: none; }
+  .mk-tile .mk-ic { display: inline-flex; width: 22px; height: 22px; }
+  .mk-tile .mk-ic svg { width: 22px; height: 22px; }
+}
+/* Library list on a phone (Rob, Nov 25): the details get the full width and the actions sit on their own row under them; a long title ends in "…"; the Undo toast sits above the bottom bar. */
+@media (max-width: 760px) {
+  html .mbf-lib-row { flex-wrap: wrap; row-gap: 0; }
+  html .mbf-lib-row .grow { flex: 1 1 calc(100% - 44px); min-width: 0; }
+  html .mbf-lib-row .mbf-name { display: block; max-width: 100%; width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html .mbf-lib-row .mbf-actions { flex: 1 1 100%; justify-content: flex-start; margin-left: 44px; }
+  html .mbf-lib-row .mbf-actions::before { display: none; }
+  html .toast.mbf-undo-toast { top: auto; bottom: calc(var(--vb-nav-h, 76px) + 12px + env(safe-area-inset-bottom, 0px)); }
+}

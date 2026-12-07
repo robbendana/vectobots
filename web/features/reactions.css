@@ -1,0 +1,35 @@
+/* Emoji reactions: a small chip row under the bubble (see features/reactions.js). */
+.react-row { display: flex; flex-wrap: wrap; gap: 6px; max-width: 820px; width: 100%; margin: -8px auto 0; flex-shrink: 0; }
+.react-row.user { justify-content: flex-end; padding-right: 40px; }
+.actions > .react-row.bot { display: inline-flex; flex-wrap: wrap; gap: 6px; width: auto; max-width: none; margin: 0 6px 0 0; align-items: center; }
+/* The button is the 44 px touch box (transparent); the visible pill, about 28 px, is its ::after, so the pill stays small and level with Copy / Read aloud / React. */
+.react-chip { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: var(--r-c); background: none; color: var(--text-2); font: 600 .8125rem/1 var(--mono, inherit); cursor: pointer; animation: mb-react-pop .16s ease-out; }
+.actions > .react-row.bot .react-chip { width: auto; height: auto; min-width: 44px; min-height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-c); padding: 0 12px; } /* .actions button (30 / 48 px squares) must not size the chip */
+.react-chip::after { content: ""; position: absolute; inset: 2px 0; border-radius: var(--r-c); background: var(--bg-3); border: 1px solid var(--line-3); transition: background var(--fast), border-color var(--fast); z-index: 0; }
+.actions > .react-row.bot .react-chip::after { inset: 8px 4px; }
+.react-chip > * { position: relative; z-index: 1; }
+.react-chip .re { font-size: 1rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.react-chip:hover::after { background: var(--bg-4); }
+.react-chip.mine { color: var(--text); }
+.react-chip.mine::after { background: var(--you-soft); border-color: var(--you-bubble-line); }
+@keyframes mb-react-pop { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .react-chip { animation: none; } }
+
+/* The add button beside your own message: shows on hover or focus. On a touch screen you tap the message instead. */
+.react-add { align-self: center; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-md); color: var(--text-3); opacity: 0; transition: opacity var(--fast); }
+.react-add svg { width: 18px; height: 18px; }
+.msg-row.user:hover .react-add, .react-add:focus-visible { opacity: 1; }
+.react-add:hover { background: var(--bg-3); color: var(--text); }
+@media (hover: none) { .react-add { display: none; } }
+
+#react-picker { position: fixed; z-index: 70; display: flex; gap: 2px; padding: 6px; background: var(--bg-2); border: 1px solid var(--line-3); border-radius: var(--r-f); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); max-width: calc(100vw - 16px); }
+#react-picker button { width: 40px; height: 40px; border-radius: var(--r-c); display: grid; place-items: center; font-size: 1.5rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; transition: background var(--fast); }
+#react-picker button:hover, #react-picker button:focus-visible { background: var(--bg-3); }
+@media (max-width: 720px) {
+  #react-picker button { width: 44px; height: 44px; }
+  .react-row.user { padding-right: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { #react-picker button { transition: none; } #react-picker button:hover { transform: none; } }
+
+/* Laptop: the buttons are 30 px and the chip's touch box 44 px, so center them in the row and the pill sits level with Copy / Read aloud / React. */
+.actions:has(.react-row) { align-items: center; }

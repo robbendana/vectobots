@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component reference</title>
+<link rel="stylesheet" href="/kit/inter.css">
+<script src="/kit/tailwind-3.4.17.js"></script>
+<script src="/kit/lucide-0.468.0.min.js"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+    colors: { ink: "#18181b", paper: "#fafaf9", line: "#e4e4e7", mute: "#71717a", accent: "#2563eb", accentSoft: "#dbeafe" }
+  } } };
+</script>
+<style>
+  body { background: #fafaf9; }
+  .num { font-variant-numeric: tabular-nums; }
+  summary { cursor: pointer; }
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+<!--
+  Building blocks in plain HTML + Tailwind classes (shadcn-style: neutral surfaces, thin borders, one accent).
+  Copy a block, change the words. Colors come from the tailwind.config above; change `accent` to rebrand.
+  Icons: <i data-lucide="name"></i>, then call lucide.createIcons() once at the end.
+  Every block works at 390 px and at 1280 px.
+-->
+<main class="mx-auto max-w-5xl space-y-12 px-4 py-10 sm:px-6">
+  <header>
+    <h1 class="text-3xl font-semibold tracking-tight">Component reference</h1>
+    <p class="mt-2 max-w-2xl text-mute">Copy a block into your page and change the words. Load order: <code class="rounded bg-zinc-100 px-1.5 py-0.5 text-sm">/kit/inter.css</code>, <code class="rounded bg-zinc-100 px-1.5 py-0.5 text-sm">/kit/tailwind-3.4.17.js</code>, then <code class="rounded bg-zinc-100 px-1.5 py-0.5 text-sm">/kit/chart-4.4.1.umd.min.js</code> and <code class="rounded bg-zinc-100 px-1.5 py-0.5 text-sm">/kit/lucide-0.468.0.min.js</code> if you need them.</p>
+  </header>
+
+  <section data-block="Buttons">
+    <div class="flex flex-wrap items-center gap-3">
+      <button class="inline-flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Primary</button>
+      <button class="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-white px-4 text-sm font-medium hover:bg-zinc-50">Secondary</button>
+      <button class="inline-flex h-10 items-center gap-2 rounded-md px-4 text-sm font-medium text-mute hover:bg-zinc-100 hover:text-ink">Ghost</button>
+      <button class="inline-flex h-10 items-center gap-2 rounded-md border border-red-200 bg-white px-4 text-sm font-medium text-red-700 hover:bg-red-50">Delete</button>
+      <button class="inline-flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-white"><i data-lucide="calendar" class="h-4 w-4"></i>With icon</button>
+      <button class="inline-flex h-10 items-center rounded-md bg-zinc-200 px-4 text-sm font-medium text-zinc-400" disabled>Disabled</button>
+    </div>
+  </section>
+
+  <section data-block="Badges">
+    <div class="flex flex-wrap gap-2 text-xs font-medium">
+      <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-700">Neutral</span>
+      <span class="rounded-full bg-accentSoft px-2.5 py-0.5 text-blue-800">Info</span>
+      <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800">On track</span>
+      <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-800">At risk</span>
+      <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-red-800">Overdue</span>
+      <span class="rounded-full border border-line px-2.5 py-0.5 text-mute">Outline</span>
+    </div>
+  </section>
+
+  <section data-block="Navbar">
+    <nav class="flex items-center justify-between rounded-xl border border-line bg-white px-4 py-3">
+      <a href="#" class="text-base font-semibold tracking-tight">Brand</a>
+      <div class="hidden items-center gap-6 text-sm text-mute sm:flex"><a href="#" class="text-ink">Overview</a><a href="#" class="hover:text-ink">Programs</a><a href="#" class="hover:text-ink">About</a></div>
+      <button class="h-9 rounded-md bg-ink px-3.5 text-sm font-medium text-white">Book a call</button>
+    </nav>
+  </section>
+
+  <section data-block="Card">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <article class="rounded-xl border border-line bg-white p-5">
+        <h3 class="font-semibold">Card title</h3>
+        <p class="mt-1 text-sm text-mute">One sentence that says what this is and why it matters.</p>
+        <div class="mt-4 flex gap-2"><button class="h-9 rounded-md bg-accent px-3.5 text-sm font-medium text-white">Open</button><button class="h-9 rounded-md border border-line px-3.5 text-sm font-medium">Later</button></div>
+      </article>
+      <article class="rounded-xl border border-line bg-white p-5">
+        <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-lg bg-accentSoft text-accent"><i data-lucide="sparkles" class="h-5 w-5"></i></span><h3 class="font-semibold">Card with icon</h3></div>
+        <p class="mt-3 text-sm text-mute">Icons are inline SVG from Lucide. One stroke width everywhere.</p>
+      </article>
+    </div>
+  </section>
+
+  <section data-block="KPI tile">
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-xl border border-line bg-white p-4"><div class="text-xs font-medium text-mute">Revenue, YTD</div><div class="num mt-1 text-2xl font-semibold tracking-tight">$213,900</div><div class="mt-1 flex items-center gap-1 text-xs text-emerald-700"><i data-lucide="trending-up" class="h-3.5 w-3.5"></i><span class="num font-medium">+18%</span><span class="text-mute">vs 2025</span></div></div>
+      <div class="rounded-xl border border-line bg-white p-4"><div class="text-xs font-medium text-mute">Active clients</div><div class="num mt-1 text-2xl font-semibold tracking-tight">18</div><div class="mt-1 flex items-center gap-1 text-xs text-emerald-700"><i data-lucide="trending-up" class="h-3.5 w-3.5"></i><span class="num font-medium">+2</span><span class="text-mute">vs Oct</span></div></div>
+      <div class="rounded-xl border border-line bg-white p-4"><div class="text-xs font-medium text-mute">Utilization</div><div class="num mt-1 text-2xl font-semibold tracking-tight">74%</div><div class="mt-1 flex items-center gap-1 text-xs text-emerald-700"><i data-lucide="trending-up" class="h-3.5 w-3.5"></i><span class="num font-medium">+5 pts</span><span class="text-mute">vs Oct</span></div></div>
+      <div class="rounded-xl border border-line bg-white p-4"><div class="text-xs font-medium text-mute">Retention</div><div class="num mt-1 text-2xl font-semibold tracking-tight">91%</div><div class="mt-1 flex items-center gap-1 text-xs text-red-700"><i data-lucide="trending-down" class="h-3.5 w-3.5"></i><span class="num font-medium">-2 pts</span><span class="text-mute">vs Q3</span></div></div>
+    </div>
+  </section>
+
+  <section data-block="Tabs">
+    <div class="inline-flex rounded-lg bg-zinc-100 p-1 text-sm font-medium" role="tablist">
+      <button role="tab" aria-selected="true" class="rounded-md bg-white px-4 py-1.5 shadow-sm">Overview</button>
+      <button role="tab" aria-selected="false" class="rounded-md px-4 py-1.5 text-mute hover:text-ink">Activity</button>
+      <button role="tab" aria-selected="false" class="rounded-md px-4 py-1.5 text-mute hover:text-ink">Settings</button>
+    </div>
+  </section>
+
+  <section data-block="Table">
+    <div class="overflow-x-auto rounded-xl border border-line bg-white">
+      <table class="w-full min-w-[520px] text-left text-sm">
+        <thead class="border-b border-line bg-paper text-xs uppercase tracking-wide text-mute"><tr><th class="px-4 py-2.5 font-medium">Client</th><th class="px-3 py-2.5 font-medium">Status</th><th class="px-4 py-2.5 text-right font-medium">Monthly fee</th></tr></thead>
+        <tbody class="divide-y divide-line">
+          <tr><td class="px-4 py-3 font-medium">Northvale Logistics</td><td class="px-3 py-3"><span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">On track</span></td><td class="num px-4 py-3 text-right">$2,400</td></tr>
+          <tr><td class="px-4 py-3 font-medium">Tidewater Foods</td><td class="px-3 py-3"><span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">At risk</span></td><td class="num px-4 py-3 text-right">$5,200</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section data-block="Hero">
+    <div class="rounded-2xl border border-line bg-white px-6 py-14 text-center sm:py-20">
+      <p class="text-sm font-medium text-accent">Executive coaching</p>
+      <h2 class="mx-auto mt-3 max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Clear decisions, steadier teams.</h2>
+      <p class="mx-auto mt-4 max-w-xl text-lg text-mute">One sentence on who it is for and what changes for them.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3"><button class="h-11 rounded-md bg-accent px-6 text-sm font-medium text-white">Book a 20-minute call</button><button class="h-11 rounded-md border border-line px-6 text-sm font-medium">See how it works</button></div>
+    </div>
+  </section>
+
+  <section data-block="Pricing">
+    <div class="grid gap-4 md:grid-cols-3">
+      <article class="rounded-xl border border-line bg-white p-6"><h3 class="font-semibold">Focus</h3><p class="mt-3"><span class="num text-3xl font-semibold">$2,700</span></p><p class="text-sm text-mute">6 sessions over 3 months</p><ul class="mt-4 space-y-2 text-sm"><li class="flex gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 text-accent"></i>One clear goal</li><li class="flex gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 text-accent"></i>Written summary</li></ul><button class="mt-6 h-10 w-full rounded-md border border-line text-sm font-medium">Choose</button></article>
+      <article class="relative rounded-xl border-2 border-ink bg-white p-6"><span class="absolute -top-3 left-6 rounded-full bg-ink px-2.5 py-0.5 text-xs font-medium text-white">Most chosen</span><h3 class="font-semibold">Leadership</h3><p class="mt-3"><span class="num text-3xl font-semibold">$5,400</span></p><p class="text-sm text-mute">12 sessions over 6 months</p><ul class="mt-4 space-y-2 text-sm"><li class="flex gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 text-accent"></i>360 conversations</li><li class="flex gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 text-accent"></i>Development plan</li></ul><button class="mt-6 h-10 w-full rounded-md bg-ink text-sm font-medium text-white">Choose</button></article>
+      <article class="rounded-xl border border-line bg-white p-6"><h3 class="font-semibold">Partnership</h3><p class="mt-3"><span class="num text-3xl font-semibold">$1,800</span><span class="text-sm text-mute"> / month</span></p><p class="text-sm text-mute">Ongoing</p><ul class="mt-4 space-y-2 text-sm"><li class="flex gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 text-accent"></i>Two sessions a month</li><li class="flex gap-2"><i data-lucide="check" class="mt-0.5 h-4 w-4 text-accent"></i>Messages between</li></ul><button class="mt-6 h-10 w-full rounded-md border border-line text-sm font-medium">Choose</button></article>
+    </div>
+  </section>
+
+  <section data-block="Kanban column">
+    <div class="w-72 rounded-xl bg-zinc-100 p-2">
+      <div class="flex items-center justify-between px-2 py-2"><h3 class="text-sm font-semibold">In progress</h3><span class="num rounded-full bg-white px-2 py-0.5 text-xs font-medium text-mute">2 / 4</span></div>
+      <div class="space-y-2">
+        <article class="rounded-lg border border-line bg-white p-3"><h4 class="text-sm font-medium leading-snug">Home page design, desktop and phone</h4><div class="mt-2 flex gap-1.5"><span class="rounded bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-800">Design</span></div><div class="mt-3 flex items-center justify-between text-xs text-mute"><span class="num font-medium">Due 4 Dec</span><span class="grid h-6 w-6 place-items-center rounded-full bg-ink text-[10px] font-semibold text-white">MC</span></div></article>
+        <article class="rounded-lg border border-line bg-white p-3"><h4 class="text-sm font-medium leading-snug">Booking flow: pick a tool</h4><div class="mt-3 flex items-center justify-between text-xs text-red-700"><span class="num flex items-center gap-1 font-medium"><i data-lucide="clock" class="h-3.5 w-3.5"></i>Overdue, 13 Nov</span><span class="grid h-6 w-6 place-items-center rounded-full bg-ink text-[10px] font-semibold text-white">RB</span></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section data-block="Timeline row">
+    <div class="overflow-x-auto rounded-xl border border-line bg-white">
+      <div class="grid min-w-[640px] text-sm" style="grid-template-columns: 200px repeat(8, 1fr)">
+        <div class="border-b border-line bg-paper px-4 py-2 text-xs font-medium uppercase tracking-wide text-mute">Task</div>
+        <div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">2 Nov</div><div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">9 Nov</div><div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">16 Nov</div><div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">23 Nov</div><div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">30 Nov</div><div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">7 Dec</div><div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">14 Dec</div><div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">21 Dec</div>
+        <div class="flex items-center px-4 py-3" style="grid-row:2;grid-column:1">Draft home page copy</div>
+        <div class="my-2 flex items-center rounded-md bg-accent px-2 text-[11px] font-medium text-white" style="grid-row:2;grid-column:3 / 6">RB, after 2</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-block="Slide frame (16:9)">
+    <div class="mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-xl border border-line bg-white p-8 sm:p-12">
+      <div class="flex h-full flex-col justify-between">
+        <p class="text-xs font-medium uppercase tracking-widest text-accent">Q4 review</p>
+        <div><h2 class="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Revenue is 18% ahead of last year.</h2><p class="mt-3 max-w-xl text-base text-mute sm:text-xl">Leadership programs drive half of it.</p></div>
+        <div class="flex items-center justify-between text-xs text-mute"><span>Meridian</span><span class="num">3 / 12</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Show the code of each block under it (reference only; delete this script in your own page).
+  document.querySelectorAll("[data-block]").forEach(function (s) {
+    var h = document.createElement("h2");
+    h.className = "mb-3 text-sm font-semibold uppercase tracking-wide text-mute";
+    h.textContent = s.dataset.block;
+    s.prepend(h);
+    var d = document.createElement("details");
+    d.className = "mt-3 text-sm";
+    var pre = document.createElement("pre");
+    pre.className = "mt-2 max-h-72 overflow-auto rounded-lg bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-100";
+    var clone = s.cloneNode(true);
+    clone.querySelector("h2").remove();
+    pre.textContent = clone.innerHTML.replace(/\n\s*\n/g, "\n").trim();
+    d.innerHTML = "<summary class='text-mute'>Show code</summary>";
+    d.appendChild(pre);
+    s.appendChild(d);
+  });
+  lucide.createIcons();
+</script>
+</body>
+</html>

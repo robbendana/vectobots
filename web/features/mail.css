@@ -1,0 +1,44 @@
+/* The "Email and calendar" card on top of the Apps page (features/mail.js). Buttons are the shared .mb-btn / .mb-seg ones: no new sizes. */
+.ml-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-p, 12px); padding: 14px; margin: 0 0 14px; min-width: 0; }
+.ml-title { margin: 0 0 2px; }
+.ml-only { margin: 0 0 10px; font-size: .875rem; color: var(--text-2); line-height: 1.45; }
+.ml-seg { max-width: 100%; margin: 0 0 10px; }
+.ml-seg button { white-space: normal; }
+.ml-soon { font-size: .75rem; font-weight: 600; color: var(--text-3); margin-left: 4px; }
+.ml-sub { margin: 0 0 10px; font-size: .875rem; color: var(--text-2); }
+.ml-small { font-size: .8125rem; color: var(--text-3); line-height: 1.4; min-width: 0; }
+.ml-new { margin: 10px 0 0; }
+.ml-h { margin: 0 0 6px; font-size: 1rem; font-weight: 600; color: var(--text); }
+.ml-h2 { margin: 12px 0 2px; font-size: .875rem; font-weight: 600; color: var(--text-3); }
+.ml-guide, .ml-ready { margin: 0; }
+.ml-guide p, .ml-ready p { margin: 0 0 10px; font-size: .875rem; line-height: 1.5; color: var(--text); }
+.ml-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }
+.ml-acct { padding: 10px 0; border-top: 1px solid var(--line); }
+.ml-acct:first-of-type { border-top: 0; padding-top: 0; }
+.ml-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; margin: 0 0 6px; }
+.ml-name { font-weight: 600; font-size: .9375rem; }
+.ml-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.ml-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 8px; border-radius: 6px; background: var(--hover); font-size: .8125rem; font-weight: 600; color: var(--text-3); }
+.ml-chip.on { color: var(--text); }
+.ml-chip-s { font-weight: 400; color: var(--text-3); }
+.ml-bots { margin: 0 0 8px; font-size: .8125rem; color: var(--text-2); line-height: 1.4; }
+.ml-limit { margin: 0 0 4px; padding: 10px 12px; font-size: .875rem; line-height: 1.45; color: var(--text); background: var(--signal-soft); border: 1px solid var(--signal-line); border-radius: var(--r-f, 8px); }
+.ml-more { margin-top: 4px; }
+.ml-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ml-form .mb-input { flex: 1 1 160px; min-width: 0; }
+.ml-steps { margin: 6px 0 0; }
+.ml-steps summary { position: relative; cursor: pointer; }
+.ml-steps summary::after { content: ""; position: absolute; inset: -12px -8px; } /* unseen tap strip */
+.ml-task { margin: 4px 0 8px; padding: 10px 12px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: .75rem/1.5 var(--mono); background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-f, 8px); color: var(--text-2); user-select: all; }
+.ml-note { margin: 10px 0 0; }
+@media (max-width: 760px) {
+  .ml-card { padding: 12px; }
+  .ml-acts .mb-btn { flex: 1 1 100%; }
+  .ml-seg { display: flex; }
+  .ml-seg button { flex: 1 1 0; }
+}
+.ml-steps a { position: relative; }
+.ml-steps a::after { content: ""; position: absolute; inset: -12px -6px; } /* unseen tap strip */
+.ml-form { align-items: center; }
+html .ml-form input.mb-input.mb-input.mb-input.mb-input { height: var(--c-h); min-height: 0; box-sizing: border-box; }
+html .ml-form .mb-btn.mb-btn, html .ml-form .mb-btn.sm { height: var(--c-h) !important; min-height: var(--c-h) !important; box-sizing: border-box; }

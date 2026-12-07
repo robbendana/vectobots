@@ -1,0 +1,293 @@
+/* MegaBots feature: activity timeline. Built from the shared components in styles.css. */
+
+
+/* Filters: a Bot select and one segmented row for kinds. The row scrolls sideways inside itself, never the page. */
+.act-toolbar { align-items: center; }
+.act-botsel { width: auto; min-width: 150px; max-width: 220px; flex: none; }
+.act-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.act-seg::-webkit-scrollbar { display: none; }
+.act-seg button { flex: none; }
+
+/* Days and rows */
+.act-day { margin: 20px 2px 8px; }
+.act-toolbar + .act-list > .act-day:first-child { margin-top: 4px; }
+.act-feed { padding: 0; margin: 0; overflow: hidden; }
+.act-row { width: 100%; min-height: 40px; padding: 8px 14px; font-size: .875rem; line-height: 1.45; }
+button.act-row { transition: background var(--fast); }
+button.act-row:hover { background: var(--bg-3); }
+.act-row.static { cursor: default; }
+.act-time { flex: none; width: 64px; font: 400 .8125rem/1 var(--mono); color: var(--text-3); white-space: nowrap; }
+.act-av { flex: none; width: 20px; height: 20px; display: grid; place-items: center; }
+.act-text { flex: 1; min-width: 0; color: var(--text-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.act-text.tool { display: block; -webkit-line-clamp: unset; overflow-wrap: normal; }
+.act-text .mono { font-size: .8125rem; color: var(--text-2); }
+.act-text b { font-weight: 600; color: var(--text); }
+.act-chip { flex: none; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.act-more { display: flex; justify-content: center; margin: 18px 0; }
+.act-err { color: var(--danger); text-align: center; margin: 12px 0; font-size: .8125rem; }
+
+/* ---- Work done: three figures, who spent it, then each finished task by day ---- */
+.cs-spend { margin: 0 0 16px; overflow: hidden; }
+.cs-line { display: flex; align-items: center; gap: 16px; padding: 10px 14px; min-height: 52px; }
+.cs-text { font-size: .875rem; color: var(--text-2); white-space: nowrap; }
+.cs-text b { font-size: 1rem; font-weight: 600; color: var(--text); }
+.cs-meter { flex: 1; min-width: 60px; width: auto; height: 6px; }
+@media (max-width: 760px) {
+  .cs-line { flex-wrap: wrap; gap: 8px 12px; }
+  .cs-text { flex: 1 1 100%; }
+  .cs-meter { flex: 1 1 0; }
+  .cs-line .mb-btn { flex-shrink: 0; white-space: nowrap; min-height: 44px; }
+}
+.cs-limit { padding: 14px; }
+.cs-limit .d-card { margin: 0 0 12px; }
+.wd-figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr); gap: 8px; margin: 0 0 8px; }
+.wd-cap { margin: 0 0 20px; font-size: .8125rem; line-height: 1.4; color: var(--text-3); white-space: nowrap; }
+.wd-fig.month { gap: 8px; }
+.wd-fh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 14px; }
+.wd-fh .mb-btn { position: relative; z-index: 1; margin: -7px -8px -7px 0; } /* above the line under it, whose box its negative margin runs into */
+.wd-mrow { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wd-of { font-size: .8125rem; color: var(--text-3); }
+.wd-limit { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .8125rem; color: var(--text-3); min-height: 28px; margin-bottom: -4px; }
+.wd-limit .mb-btn { margin-right: -8px; }
+.cs-spend { margin: -8px 0 20px; overflow: hidden; }
+.wd-fig { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 13px 16px 14px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.wd-amt { font-size: 1.5rem; line-height: 1; font-weight: 600; color: var(--text); letter-spacing: -.01em; white-space: nowrap; }
+/* Plan limits (A2): one card per subscription sign-in, a bar per window */
+.wd-usage { margin: 0 0 20px; }
+.wd-ucards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.wd-ucards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wd-ucard { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wd-uhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wd-uname { font-size: .8125rem; font-weight: 600; color: var(--text); }
+.wd-uread { font-size: .8125rem; color: var(--text-3); }
+.wd-uread.old { color: var(--signal); }
+.wd-urow { display: grid; grid-template-columns: 64px minmax(60px, 1fr) auto; align-items: center; column-gap: 12px; min-height: 24px; font-size: .8125rem; color: var(--text-2); }
+.wd-ulabel { color: var(--text-2); }
+.wd-ubar { display: block; height: 6px; border-radius: var(--r-full); background: var(--bg-4); overflow: hidden; }
+.wd-ubar i { display: block; height: 100%; border-radius: inherit; background: var(--ok); }
+.wd-urow.warn .wd-ubar i { background: var(--signal); }
+.wd-urow.bad .wd-ubar i { background: var(--danger); }
+.wd-uword { text-align: right; white-space: nowrap; }
+.wd-days .usg-spark-labels { margin-top: 2px; }
+.wd-spark { height: 72px; }
+.wd-unone { margin: 0; font-size: .8125rem; color: var(--text-3); padding: 2px 2px; }
+.wd-byjob { margin: 0 0 16px; }
+.wd-jn { color: var(--text-3); font-size: .8125rem; }
+@media (max-width: 760px) {
+  .wd-ucards.two { grid-template-columns: minmax(0, 1fr); }
+  .wd-urow { grid-template-columns: 56px minmax(48px, 1fr) auto; column-gap: 10px; }
+}
+.wd-splits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 32px; margin: 0 0 20px; }
+.wd-splits.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wd-sh { display: flex; align-items: baseline; gap: 8px; margin: 4px 2px 6px; }
+.wd-sh h2 { margin: 0; font-size: .8125rem; font-weight: 600; color: var(--text); }
+.wd-sub { font-size: .8125rem; color: var(--text-3); }
+.wd-srow { display: grid; grid-template-columns: auto minmax(70px, 1fr) minmax(96px, 2fr) auto; align-items: center; column-gap: 10px; width: 100%; min-height: 40px; padding: 0 2px; text-align: left; font-size: .8125rem; color: var(--text-2); border-radius: var(--r-sm); }
+.wd-srow:not(:has(.wd-sav)) { grid-template-columns: minmax(70px, 1fr) minmax(96px, 2fr) auto; }
+button.wd-srow.link:hover { background: var(--bg-2); color: var(--text); }
+.wd-sav { display: grid; place-items: center; width: 24px; height: 24px; }
+.wd-sname { min-width: 0; color: var(--text); }
+.wd-bar { display: block; height: 4px; border-radius: var(--r-full); background: var(--bg-3); overflow: hidden; }
+.wd-bar i { display: block; height: 100%; border-radius: inherit; background: var(--cv, var(--text-3)); }
+.wd-samt { font-size: .8125rem; color: var(--text-2); text-align: right; min-width: 52px; }
+.wd-toggle { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text-2); font-size: .8125rem; font-weight: 600; white-space: nowrap; transition: background var(--fast), color var(--fast), border-color var(--fast); }
+.wd-toggle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.wd-toggle:hover { background: var(--bg-3); color: var(--text); }
+.wd-toggle.on { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+.wd-day { margin: 20px 0 0; }
+.wd-toolbar + .wd-list > .wd-day:first-child, .act-toolbar + .wd-list > .wd-day:first-child { margin-top: 12px; }
+.wd-dayhead { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 8px; }
+.wd-dayhead h3 { margin: 0; font: 400 .8125rem/1 var(--mono); letter-spacing: 0; text-transform: none; color: var(--text-3); }
+.wd-daytot { font-size: .8125rem; color: var(--text-2); }
+.wd-card { padding: 0; margin: 0; overflow: hidden; }
+.wd-item + .wd-item { border-top: 1px solid var(--line); }
+.wd-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; transition: background var(--fast); }
+.wd-row:not(.static):hover, .wd-item.open > .wd-row { background: var(--bg-3); }
+.wd-hit { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+.wd-hit:focus-visible { outline: 2px solid var(--you); outline-offset: -2px; }
+.wd-row > :not(.wd-hit) { position: relative; pointer-events: none; }
+.wd-time { flex: none; width: 62px; font-size: .8125rem; color: var(--text-3); white-space: nowrap; }
+.wd-av { flex: none; width: 24px; height: 24px; display: grid; place-items: center; }
+.wd-av.working { position: relative; }
+.wd-av .live-dot { position: absolute; right: -3px; bottom: -3px; box-shadow: 0 0 0 2px var(--bg-2); }
+.wd-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wd-title { display: block; font-size: .875rem; line-height: 1.35; color: var(--text); }
+.wd-src { display: flex; align-items: center; min-width: 0; font-size: .8125rem; line-height: 1.3; color: var(--text-3); white-space: nowrap; }
+.wd-src > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wd-tin, .wd-tin + .dot { display: none; }
+.wd-src .dot { flex: none; white-space: pre; }
+.wd-src .bad { color: var(--danger); }
+.wd-mark { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border-radius: var(--r-full); background: var(--danger-soft); color: var(--danger); }
+.wd-mark svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.wd-chip { pointer-events: auto; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; height: 22px; padding: 0 8px; margin: 0 0 -6px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--text-2); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.wd-chip .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wd-chip { position: relative; }
+/* The chip hangs below the source line and its tap zone grows to the sides and downwards only, so neither covers the middle of the row:
+   a tap there is the row's own (it opens the steps), as it is anywhere else on the row that is not a control. */
+.wd-chip::after { content: ""; position: absolute; inset: 0 -6px -4px; }
+.wd-row:hover .wd-chip, .wd-item.open .wd-chip { background: var(--bg-4); }
+button.wd-chip:hover { color: var(--text); }
+button.wd-chip:focus-visible { outline: 2px solid var(--you); outline-offset: 1px; }
+.wd-cost { flex: none; min-width: 52px; text-align: right; font-size: .8125rem; color: var(--text); white-space: nowrap; }
+.wd-chev { flex: none; width: 14px; height: 14px; color: var(--text-3); transition: transform var(--fast); }
+.wd-chev svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wd-item.open .wd-chev { transform: rotate(180deg); }
+.wd-chev.ghost { visibility: hidden; }
+.wd-steps { padding: 6px 14px 12px; background: var(--bg-1); border-top: 1px solid var(--line); }
+.wd-step { display: flex; align-items: baseline; gap: 12px; min-height: 28px; font-size: .8125rem; line-height: 1.5; color: var(--text-2); }
+.wd-stime { flex: none; width: 62px; font-size: .8125rem; color: var(--text-3); }
+.wd-stxt { flex: 1; min-width: 0; }
+.wd-stxt .mono { font-size: .8125rem; color: var(--text-2); }
+.wd-note { padding: 8px 0 2px; font-size: .8125rem; color: var(--text-3); }
+.wd-note.bad { color: var(--danger); }
+.wd-foot { display: flex; justify-content: center; margin: 32px 0 12px; }
+.wd-other { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; font-size: .8125rem; color: var(--text-3); text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+.wd-other:hover { color: var(--text-2); }
+.wd-other:focus-visible { outline: 2px solid var(--you); outline-offset: 1px; border-radius: var(--r-sm); }
+.wd-back { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.wd-back .wd-other { text-decoration: none; margin-left: -10px; color: var(--text-2); }
+.wd-back .wd-other svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* One quiet line in a chat after a Bot finishes a task, and a held room reply folded under its note */
+.timestamp.task-line { flex-shrink: 0; text-align: left; text-transform: none; letter-spacing: 0; font: 400 .8125rem/1.4 var(--font); margin: 0 auto 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timestamp.task-line.failed { color: var(--danger); }
+.rn-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+.rn-toggle:hover { color: var(--text-2); }
+.rn-toggle:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; border-radius: var(--r-sm); }
+.rn-toggle svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--fast); }
+.rn-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rn-held { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 720px; margin: 2px auto; padding-left: 12px; border-left: 2px solid var(--line-2); }
+.rn-held[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .wd-figs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .wd-fig { padding: 12px; gap: 8px; }
+  .wd-fig.month { grid-column: span 2; }
+  .wd-amt { font-size: 1.125rem; }
+  .wd-fh { flex-wrap: wrap; row-gap: 4px; }
+  .wd-fh .mb-btn { min-height: 44px; margin-top: -15px; margin-bottom: -15px; margin-left: auto; }
+  .wd-fh:has(.mb-btn) .wd-fl { flex: 0 0 auto; white-space: nowrap; }
+  .wd-fh:has(.mb-btn) .mb-btn { margin-left: -8px; margin-right: auto; }
+  .wd-splits.two { grid-template-columns: minmax(0, 1fr); }
+  .wd-srow { grid-template-columns: auto minmax(60px, 1fr) minmax(64px, 1.5fr) auto; min-height: 40px; }
+  .wd-srow:not(:has(.wd-sav)) { grid-template-columns: minmax(60px, 1fr) minmax(64px, 1.5fr) auto; }
+  .wd-toggle { height: 40px; }
+  .wd-row { gap: 10px; min-height: 56px; padding: 8px 12px; }
+  .wd-time { display: none; }
+  .wd-tin, .wd-tin + .dot { display: inline; }
+  .wd-tin { font: 400 .8125rem/1 var(--mono); }
+  .act-toolbar.wd-tools { flex-direction: row; align-items: center; }
+  .wd-tools .act-botsel { flex: 1; width: auto; min-width: 0; }
+  .wd-cost { min-width: 44px; }
+  .wd-steps { padding: 6px 12px 12px; }
+  .wd-stime { width: 50px; }
+  .rn-toggle { min-height: 32px; }
+  .act-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .act-botsel { max-width: none; width: 100%; }
+  .act-seg button { height: 34px; padding: 0 12px; font-size: .8125rem; }
+  .act-row { display: grid; grid-template-columns: 54px 20px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 10px 12px; min-height: 44px; }
+  .act-time { padding-top: 5px; }
+  .act-chip { grid-column: 3; justify-self: start; margin-top: 2px; }
+}
+/* In Costs only the limit controls show; the figures and the Bot split are already on this page. */
+.cs-limit .usg-box, .cs-limit .mb-section-title, .cs-limit .mb-section-title ~ .d-card { display: none; }
+
+/* Steps folded into one quiet chip in a chat */
+.steps-fold { width: 100%; max-width: 820px; margin: 0 auto; flex-shrink: 0; padding-left: 42px; }
+.steps-chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0; background: none; }
+.steps-chip .mb-chip { height: 30px; padding: 0 11px; gap: 7px; border-radius: 9px; background: var(--bg-2); border: 1px solid var(--line); color: var(--text-3); font: 400 .8125rem/1 var(--mono); transition: background var(--fast), color var(--fast); }
+.steps-chip:hover .mb-chip { background: var(--bg-4); color: var(--text-2); }
+.steps-chip svg.i { width: 12px; height: 12px; transform: rotate(-90deg); transition: transform var(--fast); } /* closed: points right, at the left of the words */
+.steps-fold.open .steps-chip svg.i { transform: rotate(0); }
+@media (max-width: 760px) { .steps-chip { min-height: 48px; } }
+.steps-body { display: flex; flex-direction: column; gap: 12px; padding: 6px 0 8px 12px; border-left: 2px solid var(--line-2); margin: 2px 0 6px; }
+.steps-body[hidden] { display: none; }
+.steps-body .msg-row { max-width: 100%; }
+@media (max-width: 760px) { .steps-chip { min-height: 44px; } }
+
+/* A Bot's own monthly cap beside its spend (set in About this Bot) */
+.wd-btag { margin-left: 8px; font-size: .8125rem; color: var(--text-3); white-space: nowrap; }
+.wd-btag.hit { color: var(--text-2); }
+
+/* Costs, as in the mockup (design strategy decision 1 and Part H): three stacked tiles with big mono figures, the month's
+   blue block meter (blocks pop in one by one), a tile per plan under it, and By Bot with paid bars solid in the Bot's colour
+   and plan bars hollow and striped. Plan use is written "≈$", dimmer, and never added to money. */
+.wd-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 22px; }
+.wd-fig { padding: 18px 18px 18px; gap: 12px; border-radius: var(--r-p); }
+.wd.enter .wd-fig { animation: wd-pop .26s ease-out both; animation-delay: calc(min(var(--i, 0), 7) * 40ms); }
+.wd-fig.month { grid-column: span 1; }
+.wd-plan { grid-column: 1 / -1; }
+.wd-amt { font-size: 1.875rem; font-weight: 600; letter-spacing: -.02em; }
+.wd-mrow { justify-content: space-between; align-items: baseline; row-gap: 6px; }
+.wd-onplan { margin-left: auto; }
+.wd-uread .wd-onplan { margin-left: 8px; }
+.wd-onplan, .wd-dim { font-size: .8125rem; color: var(--text-3); white-space: nowrap; }
+
+.wd-plan.warn { border-color: var(--signal-line); }
+.wd-plan.bad { border-color: var(--danger); }
+.wd-pct { font-size: 1.875rem; font-weight: 600; line-height: 1; color: var(--text); letter-spacing: -.02em; }
+.wd-plan.warn .wd-pct { color: var(--signal); }
+.wd-plan.bad .wd-pct { color: var(--danger); }
+.wd-fl { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.wd-ofe { font: 400 .8125rem/1 var(--mono); letter-spacing: 0; text-transform: none; color: var(--text-3); white-space: nowrap; }
+.wd-pline { font-size: .8125rem; color: var(--text-2); }
+.wd-plan.none { padding: 14px 18px; }
+.wd-pnone { font-size: .8125rem; color: var(--text-3); }
+.wd-sh h2 { font: 400 .8125rem/1 var(--mono); letter-spacing: 0; text-transform: none; color: var(--text-3); }
+.wd-sh { justify-content: space-between; flex-wrap: wrap; margin: 4px 4px 10px; }
+.wd-legend { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; color: var(--text-3); }
+.wd-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--text-3); }
+.wd-legend i.plan { margin-left: 6px; background: repeating-linear-gradient(135deg, var(--text-3) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--text-3); }
+.wd-split { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-p); padding: 4px 0; }
+.wd-split .wd-sh { padding: 12px 14px 0; margin: 0 0 4px; }
+.wd-srow { min-height: 56px; padding: 0 16px; column-gap: 14px; font-size: 1rem; border-radius: 0; }
+.wd.enter .wd-srow { animation: wd-pop .26s ease-out both; animation-delay: calc(min(var(--i, 0), 7) * 40ms); }
+.wd-srow + .wd-srow { border-top: 1px solid var(--line); }
+.wd-sav { width: 28px; height: 28px; }
+.wd-sname { font-weight: 600; }
+.wd-bar { display: flex; gap: 3px; height: 14px; border-radius: 5px; background: var(--bg-3); }
+.wd-bar i { border-radius: 5px; transform-origin: left; }
+.wd.enter .wd-bar i { animation: wd-grow .28s ease-out both; animation-delay: calc(120ms + min(var(--i, 0), 7) * 40ms); }
+.wd-bar i.plan { background: repeating-linear-gradient(135deg, var(--cv) 0 3px, transparent 3px 7px); box-shadow: inset 0 0 0 1.5px var(--cv); }
+.wd-samt { font-size: .875rem; color: var(--text); min-width: 60px; }
+.wd-cline { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+@keyframes wd-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes wd-block { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+@keyframes wd-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .wd.enter .wd-fig, .wd.enter .wd-srow, .wd.enter .wd-meter i.on, .wd.enter .wd-bar i { animation: none; } }
+@media (max-width: 760px) {
+  /* Costs on a phone: the three totals are one compact row, no tall tiles. */
+  .wd-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; align-items: start; }
+  .wd-fig { padding: 10px; gap: 4px; border-radius: 12px; }
+  .wd-fig.month { grid-column: auto; }
+  .wd-fig .wd-mrow { flex-direction: column; align-items: flex-start; gap: 2px; row-gap: 2px; }
+  .wd-fig .wd-onplan { margin-left: 0; font-size: .8125rem; white-space: normal; }
+  .wd-amt { font-size: 1rem; }
+  .wd-pct { font-size: 1.875rem; }
+  .wd-srow { grid-template-columns: auto minmax(5.5rem, 1fr) minmax(28px, 1.3fr) auto; min-height: 56px; padding: 0 14px; }
+  .wd-srow:not(:has(.wd-sav)) { grid-template-columns: minmax(6rem, 2fr) minmax(28px, 1fr) auto; } /* a Sprint is named by its goal: the name gets the room, the bar the rest */
+}
+
+/* Part K: the Calm setting silences these entrances */
+.calm .wd.enter .wd-fig, .calm .wd.enter .wd-srow, .calm .wd.enter .wd-meter i.on, .calm .wd.enter .wd-bar i { animation: none; }
+.wd-h1 { display: none; margin: 4px 2px 14px; font-size: 1.875rem; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
+@media (max-width: 760px) { .wd-h1 { display: block; } }
+.wd-bar i.plan { min-width: 10px; }
+.wd-days .usg-line { stroke: var(--you); }
+.wd-fh .mb-btn { min-height: 44px; padding: 0 14px; margin: -12px -8px -12px 0; font-size: .875rem; }
+
+.wd-vrow { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; padding-top: 10px; padding-bottom: 10px; }
+.wd-vcell { display: inline-flex; flex-direction: column; gap: 2px; font-size: .75rem; }
+.wd-vcell b { font-size: 1rem; font-weight: 600; color: var(--text); }
+@media (max-width: 760px) {
+  .wd-srow:has(.wd-two) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .wd-srow:has(.wd-two) .wd-bar { display: none; }
+}
+/* Phone tap sizes: 47 px for the Costs buttons and the back arrow on this page. */
+@media (max-width: 760px) {
+  .wd-other { min-height: 47px; }
+  .mb-btn.sm[data-act="limit"] { min-height: 47px; }
+  .view-header .mobile-back { min-width: 47px; min-height: 47px; }
+  html .app .switch::before { inset: -15px -9px; } /* the track stays 30 x 18; the tap zone is 48 x 48 */
+}
+@media (max-width: 760px) { .wd-fold > summary.wd-sh { min-height: 47px; } }

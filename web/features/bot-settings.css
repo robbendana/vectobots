@@ -1,0 +1,24 @@
+/* Bot settings (the About sheet): one short list. A row shows its name and what it is now; a row with more to it opens in place. */
+.about .d-list { display: flex; flex-direction: column; margin-top: 12px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.d-fold + .d-fold { border-top: 1px solid var(--line); }
+.d-frow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; text-align: left; color: var(--text); font-size: .875rem; }
+.d-frow:hover { background: var(--bg-3); }
+.d-frow .d-fl { font-weight: 600; flex-shrink: 0; }
+.d-frow .d-fv { flex: 1; min-width: 0; text-align: right; color: var(--text-3); font-size: .8125rem; }
+.d-frow > svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--text-3); transition: transform var(--fast); }
+.d-fold.open > .d-frow > svg { transform: rotate(90deg); }
+.d-fold.open > .d-frow { background: var(--bg-3); }
+.d-fbody { padding: 4px 12px 14px; border-top: 1px solid var(--line); background: var(--bg-1); }
+.d-fbody .d-card { background: var(--bg-2); }
+.d-fbody .d-section { margin: 16px 0 8px; }
+.d-fbody .d-section:first-child { margin-top: 10px; }
+.d-fnew { display: flex; justify-content: flex-end; margin-top: 6px; }
+.d-fbody .mb-details[data-section="notify"] > .d-section { display: none; }
+.d-frow.d-computer { padding: 0 14px; }
+@media (max-width: 760px) { .d-frow { min-height: 52px; font-size: 1rem; } .d-frow .d-fv { font-size: 1rem; } }
+/* A Bot with no job yet: a short line and a button, not a big empty picture. */
+.d-job .ln-empty { padding: 14px 16px; gap: 4px; }
+.d-job .ln-empty .bob { display: none; }
+.d-job .ln-empty .t { margin-top: 0; font-size: 1rem; }
+.d-job .ln-empty .s { margin-bottom: 8px; }
+.d-job .ln-empty .mb-btn { margin-top: 0; }

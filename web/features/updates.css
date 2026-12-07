@@ -1,0 +1,32 @@
+/* MegaBots feature: Updates (Settings > Computer). Uses the shared Settings rows and cards. */
+.up { display: flex; flex-direction: column; gap: 12px; }
+.up-pad { padding: 14px; }
+.up-title { font-weight: 600; font-size: 1.125rem; color: var(--text); overflow-wrap: anywhere; }
+.up-list { margin-top: 14px; }
+.up-list-t { font-size: .8125rem; color: var(--text-3); margin-bottom: 4px; }
+.up-list ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; color: var(--text-2); font-size: .875rem; line-height: 1.5; }
+.up-act { margin-top: 12px; }
+.up-prep { margin-top: 14px; }
+.up-pad .mb-sub { overflow-wrap: anywhere; }
+.up-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.up-note { font-size: .875rem; color: var(--text-2); padding: 0 2px; }
+.up-note.bad { color: var(--danger); }
+.up-result { font-size: 1rem; overflow-wrap: anywhere; color: var(--text); margin-bottom: 4px; }
+.up-result.failed { color: var(--danger); }
+.up-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.up-step { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 1rem; }
+.up-step.doing { color: var(--text); }
+.up-step.done { color: var(--text-2); }
+.up-step.failed { color: var(--danger); }
+.up-mark { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font-size: .75rem; flex: none; }
+.up-step.done .up-mark { background: var(--text); color: var(--bg); border-color: var(--text); }
+.up-step.doing .up-mark { border-color: var(--text); }
+.up-step.failed .up-mark { border-color: var(--danger); }
+.up-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.up-keep { margin: 14px 0 0; }
+.up .st-confirm { margin-top: 14px; }
+.up .st-confirm-text p { margin: 0 0 8px; }
+.up .st-confirm-text p:last-child { margin-bottom: 0; }
+
+.up-details { margin-top: .25rem; }
+.up-details summary { cursor: pointer; font-size: .875rem; color: var(--text-3); }

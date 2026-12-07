@@ -1,0 +1,15 @@
+{"v":1,"artboards":[
+{"id":"home","name":"Home · laptop","x":0,"y":0,"w":1280,"h":800,"fill":"#faf9f6","layers":[
+ {"id":"nav","type":"rect","x":0,"y":0,"w":1280,"h":64,"fill":"#1c1b19"},
+ {"id":"logo","type":"text","x":32,"y":18,"w":200,"h":30,"text":"Roberto Bendana","size":20,"weight":"bold","color":"#faf9f6"},
+ {"id":"h1","type":"text","x":96,"y":170,"w":640,"h":140,"text":"Coaching for people who want to change course","size":48,"weight":"bold"},
+ {"id":"sub","type":"text","x":96,"y":330,"w":560,"h":60,"text":"Psychologist and ICF PCC coach. Sessions in English and Spanish.","size":20,"color":"#55524c"},
+ {"id":"cta","type":"rect","x":96,"y":420,"w":200,"h":52,"fill":"#1c1b19","radius":6},
+ {"id":"ctat","type":"text","x":96,"y":435,"w":200,"h":28,"text":"Book a call","size":18,"weight":"bold","color":"#faf9f6","align":"center"},
+ {"id":"pic","type":"ellipse","x":860,"y":170,"w":280,"h":280,"fill":"#e6e3dc"},
+ {"id":"rule","type":"line","x":96,"y":560,"w":1088,"h":8,"stroke":"#c9c5bb","strokeWidth":2}
+]},
+{"id":"phone","name":"Home · phone","x":1360,"y":0,"w":390,"h":844,"layers":[
+ {"id":"t","type":"text","x":24,"y":80,"w":342,"h":100,"text":"Coaching for people who want to change course","size":32,"weight":"bold"},
+ {"id":"b","type":"rect","x":24,"y":220,"w":342,"h":52,"fill":"#1c1b19","radius":6}
+]}]}

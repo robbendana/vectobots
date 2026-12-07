@@ -1,0 +1,26 @@
+/* Read aloud: the speaker button under each Bot reply (see features/speech.js). */
+
+/* Copy and Read aloud sit quietly under every reply, always visible, like the Claude app. */
+.msg-row.bot:has(> .actions) { flex-direction: column; gap: 2px; }
+.msg-row .actions { opacity: 1; margin-left: -6px; gap: 2px; }
+.actions button { color: var(--text-3); }
+
+.actions [data-act="speak"] { display: none; }
+body.mb-speech .actions [data-act="speak"] { display: grid; }
+.actions [data-act="speak"] .stopsq { display: none; fill: currentColor; stroke: none; }
+
+/* Playing: the waves turn into a stop square. Loading: the speaker pulses. */
+.actions [data-act="speak"].playing { color: var(--you, var(--text)); }
+.actions [data-act="speak"].playing .wave1,
+.actions [data-act="speak"].playing .wave2 { display: none; }
+.actions [data-act="speak"].playing .stopsq { display: inline; }
+.actions [data-act="speak"].loading svg { animation: mb-speak-pulse 1s ease-in-out infinite; }
+@keyframes mb-speak-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .actions [data-act="speak"].loading svg { animation: none; opacity: .5; } }
+
+/* Listen button on documents and boards: shown only when a voice is installed. */
+.mb-listen { display: none; }
+body.mb-speech .mb-listen { display: inline-flex; align-items: center; }
+.mb-listen.loading { opacity: .6; }
+.mb-listen.playing { background: var(--bg-2); }
+.mb-listen > svg { display: none; }

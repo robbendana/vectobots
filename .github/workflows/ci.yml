@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux test dependencies and allow user namespaces
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg zip unzip poppler-utils
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run Rust workspace tests
+        env:
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_TEST_DEBUG: "0"
+        run: cargo test --workspace --no-fail-fast
+      - name: Verify SaaS optional feature build
+        run: cargo check -p botd --features saas --tests
+      - name: Build release botd binary
+        run: cargo build --release -p botd
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-audit
+      - name: Run dependency vulnerability audit
+        run: cargo audit
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install TypeScript parser for i18n extractor
+        run: |
+          npm install -g typescript@5
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: Check JS syntax, i18n unit tests, and Spanish string coverage
+        run: |
+          node scripts/js-check.js
+          node tests/i18n-unit.js
+          node scripts/i18n-extract.js --check
+      - name: Run Cloudflare checkpoint worker tests
+        run: node --test checkpoint/test/*.test.js
+      - name: Check repo privacy hygiene and self-host bootstrap script
+        run: |
+          node scripts/privacy-check.js
+          bash -n deploy/install-selfhost.sh
+          bash deploy/install-selfhost.sh --dry-run
+      - name: Check project bookkeeping
+        run: python3 tools/doctor.py .
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg zip unzip poppler-utils
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright, Chromium, TypeScript parser, and axe-core
+        run: |
+          npm install -g typescript@5 playwright axe-core
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+          playwright install --with-deps chromium
+      - name: Run fast Playwright E2E suite for R0 flows
+        env:
+          E2E_FAST: "1"
+          E2E_ONLY: chat,approvals,phone,code,attach,voicetalk,updates,limits,spanish,sidebar-patch,r1-flows,firstrun,r5-connectors,r5-workflows,r6-bridge,r7-boardroom-briefing,r8-memory-playbooks,r9-studio
+          E2E_SHOTS: /tmp/e2e-shots
+        run: |
+          mkdir -p /tmp/e2e-shots
+          scripts/e2e.sh
+      - name: Run browser accessibility and first-paint smoke check
+        env:
+          E2E_A11Y_PORT: "3113"
+        run: node scripts/e2e-a11y-smoke.js

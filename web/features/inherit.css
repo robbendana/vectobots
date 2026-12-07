@@ -1,0 +1,22 @@
+/* Inherited apps: the line under "Runs on" in Bot settings, and the one-time question in Apps. Uses controls.css buttons and switch. */
+.d-inherit { border-top: 1px solid var(--line); padding: 10px 14px; }
+.d-inherit[hidden] { display: none; }
+.ih-main { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.ih-text { min-width: 0; flex: 1; }
+.ih-line { font-size: .875rem; font-weight: 600; color: var(--text); }
+.ih-see { position: relative; padding: 0; margin-top: 2px; font-size: .8125rem; color: var(--accent, var(--text-2)); text-decoration: underline; }
+.ih-see::after { content: ""; position: absolute; inset: -14px -8px; } /* unseen tap strip, the link does not grow */
+.ih-switch { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ih-sw-l { font-size: .8125rem; color: var(--text-2); }
+.ih-fold { margin-top: 8px; padding: 8px 10px; background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-md, 8px); font-size: .8125rem; color: var(--text-2); }
+.ih-fold p { margin: 0 0 6px; }
+.ih-fold p:last-child { margin: 0; }
+.ih-unproven { margin: 6px 0 0; font-size: .8125rem; font-weight: 400; line-height: 1.4; color: var(--text-3); }
+.ih-card { padding: 14px 16px; }
+.ih-card-t { font-size: .9375rem; font-weight: 600; margin-bottom: 4px; }
+.ih-card-b { display: flex; gap: 8px; margin-top: 12px; }
+@media (max-width: 760px) {
+  .ih-main { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ih-switch { justify-content: space-between; }
+  .ih-line, .ih-sw-l, .ih-fold, .ih-unproven { font-size: 1rem; }
+}

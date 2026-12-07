@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" role="img" aria-labelledby="t d">
+  <title id="t">Meridian Executive Coaching: three logo options</title>
+  <desc id="d">Option A, Meridian: a circle crossed by a meridian lens. Option B, Horizon: an M built from two peaks with a rising sun. Option C, Two voices: two overlapping circles for English and Spanish.</desc>
+  <defs>
+    <!-- Marks, drawn on a 64 by 64 grid. Color comes from the surrounding text color. -->
+    <symbol id="mark-a" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"/><path d="M32 6C16 18 16 46 32 58C48 46 48 18 32 6Z"/><path d="M6 32H58"/></g></symbol>
+    <symbol id="mark-b" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter"><path d="M9 56V28L32 50L55 28V56"/></g><circle cx="32" cy="14" r="6" fill="currentColor"/></symbol>
+    <symbol id="mark-c" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="4"><circle cx="23" cy="32" r="17"/><circle cx="41" cy="32" r="17"/></g><path d="M32 17.6A17 17 0 0 1 32 46.4A17 17 0 0 1 32 17.6Z" fill="currentColor" opacity=".9"/></symbol>
+    <style>
+      .serif { font-family: Georgia, "Times New Roman", serif; }
+      .sans { font-family: "Helvetica Neue", Arial, "Segoe UI", sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="820" fill="#f4f1ea"/>
+
+  <text x="40" y="62" class="serif" font-size="30" fill="#14243b">Meridian Executive Coaching: logo options</text>
+  <text x="40" y="92" class="sans" font-size="15" fill="#566073">Each option is shown large, at 32 px, on dark, and in one color. Colors are given under each. Wordmarks use a system serif so no font file is needed.</text>
+
+  <!-- ============ Option A ============ -->
+  <g transform="translate(40 124)">
+    <rect width="360" height="636" rx="14" fill="#ffffff" stroke="#ddd5c5"/>
+    <text x="24" y="38" class="sans" font-size="13" font-weight="700" letter-spacing="1.6" fill="#b5532f">OPTION A</text>
+    <g color="#14243b"><use href="#mark-a" x="120" y="64" width="120" height="120"/></g>
+    <text x="180" y="236" text-anchor="middle" class="serif" font-size="34" fill="#14243b">Meridian</text>
+    <text x="180" y="262" text-anchor="middle" class="sans" font-size="11" letter-spacing="3.2" fill="#566073">EXECUTIVE COACHING</text>
+
+    <line x1="24" y1="296" x2="336" y2="296" stroke="#ece5d8"/>
+    <text x="24" y="326" class="sans" font-size="11" letter-spacing="1.2" fill="#566073">SMALL, DARK, ONE COLOR</text>
+    <g color="#14243b"><use href="#mark-a" x="24" y="344" width="32" height="32"/></g>
+    <rect x="76" y="336" width="120" height="48" rx="8" fill="#14243b"/>
+    <g color="#ffffff"><use href="#mark-a" x="92" y="344" width="32" height="32"/></g>
+    <text x="132" y="366" class="serif" font-size="15" fill="#fff">Meridian</text>
+    <rect x="216" y="336" width="120" height="48" rx="8" fill="#ece5d8"/>
+    <g color="#3a3a3a"><use href="#mark-a" x="232" y="344" width="32" height="32"/></g>
+    <text x="272" y="366" class="serif" font-size="15" fill="#3a3a3a">Meridian</text>
+
+    <text x="24" y="430" class="serif" font-size="20" fill="#14243b">The idea</text>
+    <text x="24" y="456" class="sans" font-size="14" fill="#566073">A globe line (meridian) set in a circle.</text>
+    <text x="24" y="478" class="sans" font-size="14" fill="#566073">Calm and international, a fit for leaders who</text>
+    <text x="24" y="500" class="sans" font-size="14" fill="#566073">work across countries.</text>
+
+    <text x="24" y="548" class="sans" font-size="12" font-weight="700" fill="#14243b">Colors</text>
+    <rect x="24" y="560" width="22" height="22" rx="4" fill="#14243b"/><text x="54" y="576" class="sans" font-size="12" fill="#566073">#14243B navy</text>
+    <rect x="160" y="560" width="22" height="22" rx="4" fill="#b5532f"/><text x="190" y="576" class="sans" font-size="12" fill="#566073">#B5532F clay (accent)</text>
+    <text x="24" y="610" class="sans" font-size="12" fill="#566073">Type: Georgia, regular, tight spacing</text>
+  </g>
+
+  <!-- ============ Option B ============ -->
+  <g transform="translate(440 124)">
+    <rect width="360" height="636" rx="14" fill="#ffffff" stroke="#ddd5c5"/>
+    <text x="24" y="38" class="sans" font-size="13" font-weight="700" letter-spacing="1.6" fill="#b5532f">OPTION B</text>
+    <g color="#14243b"><use href="#mark-b" x="120" y="64" width="120" height="120"/></g>
+    <text x="180" y="236" text-anchor="middle" class="sans" font-size="30" font-weight="700" letter-spacing="6" fill="#14243b">MERIDIAN</text>
+    <text x="180" y="262" text-anchor="middle" class="sans" font-size="11" letter-spacing="3.2" fill="#566073">EXECUTIVE COACHING</text>
+
+    <line x1="24" y1="296" x2="336" y2="296" stroke="#ece5d8"/>
+    <text x="24" y="326" class="sans" font-size="11" letter-spacing="1.2" fill="#566073">SMALL, DARK, ONE COLOR</text>
+    <g color="#14243b"><use href="#mark-b" x="24" y="344" width="32" height="32"/></g>
+    <rect x="76" y="336" width="120" height="48" rx="8" fill="#14243b"/>
+    <g color="#ffffff"><use href="#mark-b" x="92" y="344" width="32" height="32"/></g>
+    <text x="132" y="366" class="sans" font-size="10" font-weight="700" letter-spacing="1" fill="#fff">MERIDIAN</text>
+    <rect x="216" y="336" width="120" height="48" rx="8" fill="#ece5d8"/>
+    <g color="#3a3a3a"><use href="#mark-b" x="232" y="344" width="32" height="32"/></g>
+    <text x="272" y="366" class="sans" font-size="10" font-weight="700" letter-spacing="1" fill="#3a3a3a">MERIDIAN</text>
+
+    <text x="24" y="430" class="serif" font-size="20" fill="#14243b">The idea</text>
+    <text x="24" y="456" class="sans" font-size="14" fill="#566073">An M made of two peaks, with a sun above</text>
+    <text x="24" y="478" class="sans" font-size="14" fill="#566073">the middle. Strong and direct: the climb and</text>
+    <text x="24" y="500" class="sans" font-size="14" fill="#566073">the clear view from the top.</text>
+
+    <text x="24" y="548" class="sans" font-size="12" font-weight="700" fill="#14243b">Colors</text>
+    <rect x="24" y="560" width="22" height="22" rx="4" fill="#14243b"/><text x="54" y="576" class="sans" font-size="12" fill="#566073">#14243B navy</text>
+    <text x="24" y="610" class="sans" font-size="12" fill="#566073">Type: Helvetica Neue bold, wide spacing</text>
+  </g>
+
+  <!-- ============ Option C ============ -->
+  <g transform="translate(840 124)">
+    <rect width="360" height="636" rx="14" fill="#ffffff" stroke="#ddd5c5"/>
+    <text x="24" y="38" class="sans" font-size="13" font-weight="700" letter-spacing="1.6" fill="#b5532f">OPTION C</text>
+    <g color="#14243b"><use href="#mark-c" x="120" y="64" width="120" height="120"/></g>
+    <text x="180" y="236" text-anchor="middle" class="serif" font-size="34" font-style="italic" fill="#14243b">Meridian</text>
+    <text x="180" y="262" text-anchor="middle" class="sans" font-size="11" letter-spacing="3.2" fill="#566073">EXECUTIVE COACHING</text>
+
+    <line x1="24" y1="296" x2="336" y2="296" stroke="#ece5d8"/>
+    <text x="24" y="326" class="sans" font-size="11" letter-spacing="1.2" fill="#566073">SMALL, DARK, ONE COLOR</text>
+    <g color="#14243b"><use href="#mark-c" x="24" y="344" width="32" height="32"/></g>
+    <rect x="76" y="336" width="120" height="48" rx="8" fill="#14243b"/>
+    <g color="#ffffff"><use href="#mark-c" x="92" y="344" width="32" height="32"/></g>
+    <text x="132" y="366" class="serif" font-size="15" font-style="italic" fill="#fff">Meridian</text>
+    <rect x="216" y="336" width="120" height="48" rx="8" fill="#ece5d8"/>
+    <g color="#3a3a3a"><use href="#mark-c" x="232" y="344" width="32" height="32"/></g>
+    <text x="272" y="366" class="serif" font-size="15" font-style="italic" fill="#3a3a3a">Meridian</text>
+
+    <text x="24" y="430" class="serif" font-size="20" fill="#14243b">The idea</text>
+    <text x="24" y="456" class="sans" font-size="14" fill="#566073">Two overlapping circles, one for English and</text>
+    <text x="24" y="478" class="sans" font-size="14" fill="#566073">one for Spanish. The shared middle is where</text>
+    <text x="24" y="500" class="sans" font-size="14" fill="#566073">the conversation happens. Warm and personal.</text>
+
+    <text x="24" y="548" class="sans" font-size="12" font-weight="700" fill="#14243b">Colors</text>
+    <rect x="24" y="560" width="22" height="22" rx="4" fill="#14243b"/><text x="54" y="576" class="sans" font-size="12" fill="#566073">#14243B navy</text>
+    <text x="24" y="610" class="sans" font-size="12" fill="#566073">Type: Georgia italic</text>
+  </g>
+
+  <text x="40" y="796" class="sans" font-size="13" fill="#566073">My pick: A. It stays clear at 32 px, reads as international without a cliché, and is the easiest to use in one color.</text>
+</svg>

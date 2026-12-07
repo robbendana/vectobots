@@ -1,0 +1,198 @@
+/* ==========================================================================
+   VectoBots / SuperBot Design Tokens (Open-Source Single Source of Truth)
+   --------------------------------------------------------------------------
+   Forkers & contributors: customize brand warmth, accent color, typography,
+   and corner radii (kept <= 14px to preserve the crisp Blocks geometry) here
+   or append a custom theme sheet after tokens.css. Zero build step required.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* --- Semantic Palette (--vb-*) --- */
+  --vb-bg-canvas: #0b0b0a;
+  --vb-bg-well: #0f0f0e;
+  --vb-bg-surface: #141413;
+  --vb-bg-elevated: #1a1a18;
+  --vb-bg-interactive: #222220;
+  --vb-bg-active: #2c2b28;
+
+  --vb-line: rgba(255, 250, 240, .07);
+  --vb-line-2: rgba(255, 250, 240, .12);
+  --vb-line-3: rgba(255, 250, 240, .20);
+  --vb-line-fld: rgba(255, 250, 240, .36);
+  --vb-line-fld-h: rgba(255, 250, 240, .52);
+
+  --vb-text-primary: #edebe6;
+  --vb-text-secondary: #b3b0a8;
+  --vb-text-muted: #99968e;
+  --vb-text-faint: #7f7d76;
+
+  /* High-contrast monochrome primary ink ("bone") + restrained status accents */
+  --vb-bone: #edebe6;
+  --vb-on-bone: #161614;
+  --vb-accent: var(--vb-bone);
+  --vb-signal: #e2a33c;
+  --vb-ok: #62ba8c;
+  --vb-danger: #e96c62;
+
+  /* Radii: strictly capped at 14px across controls, cards, and sheets */
+  --vb-r-control: 6px;
+  --vb-r-field: 8px;
+  --vb-r-panel: 12px;
+  --vb-r-sheet: 14px;
+
+  /* Resolved legacy & cross-module aliases (fixes undefined --bg / --border / --accent / --warn) */
+  --frame: var(--vb-bg-canvas);
+  --well: var(--vb-bg-well);
+  --bg: var(--vb-bg-surface);
+  --bg-1: var(--vb-bg-surface);
+  --bg-2: var(--vb-bg-elevated);
+  --bg-3: var(--vb-bg-interactive);
+  --bg-4: var(--vb-bg-active);
+  --bg-sidebar: var(--vb-bg-canvas);
+  --bg-main: var(--vb-bg-surface);
+  --bg-bubble: var(--vb-bg-elevated);
+  --bg-hover: rgba(255, 250, 240, .05);
+  --bg-active: var(--vb-bg-interactive);
+  --hover: rgba(255, 250, 240, .05);
+  --active: rgba(255, 250, 240, .08);
+
+  --line: var(--vb-line);
+  --line-2: var(--vb-line-2);
+  --line-3: var(--vb-line-3);
+  --line-fld: var(--vb-line-fld);
+  --line-fld-h: var(--vb-line-fld-h);
+  --border: var(--vb-line);
+
+  --text: var(--vb-text-primary);
+  --text-2: var(--vb-text-secondary);
+  --text-3: var(--vb-text-muted);
+  --text-4: var(--vb-text-faint);
+  --text-dim: var(--vb-text-secondary);
+  --text-faint: var(--vb-text-muted);
+
+  --bone: var(--vb-bone);
+  --on-bone: var(--vb-on-bone);
+  --you: var(--vb-bone);
+  --signal: var(--vb-signal);
+  --accent: var(--vb-accent);
+  --warn: var(--vb-signal);
+  --ok: var(--vb-ok);
+  --danger: var(--vb-danger);
+
+  --r-c: var(--vb-r-control);
+  --r-f: var(--vb-r-field);
+  --r-p: var(--vb-r-panel);
+  --r-s: var(--vb-r-sheet);
+  --r-sm: var(--vb-r-control);
+  --r-md: var(--vb-r-field);
+  --r-lg: var(--vb-r-panel);
+  --r-xl: var(--vb-r-panel);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --vb-bg-canvas: #efede8;
+  --vb-bg-well: #e9e6e0;
+  --vb-bg-surface: #faf9f6;
+  --vb-bg-elevated: #ffffff;
+  --vb-bg-interactive: #f1efea;
+  --vb-bg-active: #e6e3dc;
+
+  --vb-line: rgba(28, 27, 25, .08);
+  --vb-line-2: rgba(28, 27, 25, .14);
+  --vb-line-3: rgba(28, 27, 25, .26);
+  --vb-line-fld: rgba(28, 27, 25, .5);
+  --vb-line-fld-h: rgba(28, 27, 25, .7);
+
+  --vb-text-primary: #1c1b19;
+  --vb-text-secondary: #55524c;
+  --vb-text-muted: #63605a;
+  --vb-text-faint: #827f78;
+
+  --vb-bone: #1c1b19;
+  --vb-on-bone: #faf9f6;
+  --vb-accent: var(--vb-bone);
+  --vb-signal: #86560a;
+  --vb-ok: #236d46;
+  --vb-danger: #b0362e;
+
+  --bg-hover: rgba(28, 27, 25, .04);
+  --hover: rgba(28, 27, 25, .04);
+  --active: rgba(28, 27, 25, .07);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --vb-bg-canvas: #efede8;
+    --vb-bg-well: #e9e6e0;
+    --vb-bg-surface: #faf9f6;
+    --vb-bg-elevated: #ffffff;
+    --vb-bg-interactive: #f1efea;
+    --vb-bg-active: #e6e3dc;
+
+    --vb-line: rgba(28, 27, 25, .08);
+    --vb-line-2: rgba(28, 27, 25, .14);
+    --vb-line-3: rgba(28, 27, 25, .26);
+    --vb-line-fld: rgba(28, 27, 25, .5);
+    --vb-line-fld-h: rgba(28, 27, 25, .7);
+
+    --vb-text-primary: #1c1b19;
+    --vb-text-secondary: #55524c;
+    --vb-text-muted: #63605a;
+    --vb-text-faint: #827f78;
+
+    --vb-bone: #1c1b19;
+    --vb-on-bone: #faf9f6;
+    --vb-accent: var(--vb-bone);
+    --vb-signal: #86560a;
+    --vb-ok: #236d46;
+    --vb-danger: #b0362e;
+
+    --bg-hover: rgba(28, 27, 25, .04);
+    --hover: rgba(28, 27, 25, .04);
+    --active: rgba(28, 27, 25, .07);
+  }
+}
+
+/* Shared Accessible Three-Door, Verification, & Stdio Helpers (R5.2+) */
+.vb-door-tabs {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 3px;
+  background: var(--well); border: 1px solid var(--line); border-radius: var(--r-f);
+  margin: 0 0 14px;
+}
+.vb-door-tab {
+  flex: 1 1 auto; min-height: 44px; padding: 6px 12px; border: 0;
+  border-radius: var(--r-c); background: transparent; color: var(--text-2);
+  font: 600 .875rem/1.2 var(--font); cursor: pointer; text-align: center;
+}
+.vb-door-tab:hover { color: var(--text); background: var(--hover); }
+.vb-door-tab.on { background: var(--bg-4); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.vb-door-tab:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+
+.vb-door-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
+  border-radius: var(--r-p); border: 1px solid var(--line-2); background: var(--bg-2);
+  margin: 0 0 14px; font-size: .875rem; line-height: 1.45;
+}
+.vb-door-card h5 { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text); }
+.vb-door-card p { margin: 0; color: var(--text-2); }
+
+.vb-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.vb-preset {
+  min-height: 44px; padding: 6px 10px; border-radius: var(--r-c);
+  border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text);
+  font: 600 .8125rem/1.2 var(--font); cursor: pointer;
+}
+.vb-preset:hover { background: var(--bg-3); border-color: var(--line-3); }
+.vb-preset.on { border-color: var(--you); background: var(--bg-4); }
+
+.vb-tools-box {
+  margin-top: 8px; padding: 10px 12px; border-radius: var(--r-f);
+  background: var(--well); border: 1px solid var(--line-2); font-size: .8125rem;
+}
+.vb-tools-box ul { margin: 6px 0 0; padding-left: 18px; color: var(--text-2); }
+.vb-env-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.vb-env-row input { flex: 1 1 0; min-width: 0; }

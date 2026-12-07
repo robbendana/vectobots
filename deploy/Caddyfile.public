@@ -1,0 +1,83 @@
+# The PUBLIC front door (plug-and-play setup). Shipped in the signed release and
+# installed to /etc/caddy/Caddyfile by deploy/install.sh. Do not edit by hand.
+#
+# The customer's address comes from the environment, not from this file:
+# /etc/vectobots/caddy.env holds  VECTOBOTS_NAME=<name-from-the-address-service>
+# (a name like x7k2q.<customer-domain>). The installer validates the name before
+# it writes that file, so nothing from the network ever lands inside this file.
+#
+# Tailscale-only servers keep using deploy/Caddyfile.example (see deploy/private-mode.sh).
+
+{
+	# Automatic HTTPS is on (the default). Ports 80 and 443 are the only ones open.
+	# Caddy's admin interface is OFF. Any Bot on this server could otherwise send it a new setup and
+	# capture the owner's password under the real certificate. Changes are applied by restarting Caddy.
+	admin off
+}
+
+# 80 -> 443. (Caddy does this by itself for a named site; it is written out so it is visible
+# and so the redirect also keeps the full path and query.)
+http://{$VECTOBOTS_NAME} {
+	redir https://{host}{uri} permanent
+}
+
+{$VECTOBOTS_NAME} {
+	# Two certificate authorities, in this order: the first free authority, then a second
+	# free one if the first one refuses or is rate limited (plan: Let's Encrypt allows only
+	# 50 new certificates per registered domain per week).
+	tls {
+		issuer acme
+		issuer zerossl
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(self), camera=(self)"
+		-Server
+	}
+
+	# Access log for the login-guess guard (fail2ban reads this file). It stays on the server.
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10mb
+			roll_keep 3
+		}
+		format json
+	}
+
+	# The setup page polls this. It holds ONE stage word and never a secret
+	# (written by deploy/install.sh). Open to any page on purpose, read-only.
+	handle /setup-status {
+		root * /var/lib/vectobots/setup-status
+		rewrite * /status.json
+		header Access-Control-Allow-Origin "*"
+		header Cache-Control "no-store"
+		header Content-Type "application/json"
+		file_server
+	}
+
+	# Live view: /screen/<port>/ goes to that screen's local voxl.
+	# Only once the server is claimed (botd writes this marker, CLAIMED_MARKER in its unit), never on an
+	# unclaimed server. The marker is in /var/lib/vectobots/pub, a folder the caddy user can read.
+	@screen {
+		path_regexp screen ^/screen/(69[0-9][0-9])/
+		file {
+			root /var/lib/vectobots/pub
+			try_files claimed
+		}
+	}
+	handle @screen {
+		uri strip_prefix /screen/{re.screen.1}
+		reverse_proxy 127.0.0.1:{re.screen.1}
+	}
+
+	handle {
+		# /api/events is a live stream: never buffer it.
+		reverse_proxy 127.0.0.1:3000 {
+			flush_interval -1
+		}
+	}
+}

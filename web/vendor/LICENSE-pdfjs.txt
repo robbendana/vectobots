@@ -1,0 +1,2 @@
+PDF.js 3.11.174 (pdf.min.js, pdf.worker.min.js), Apache License 2.0, Mozilla and contributors.
+Pinned copy from https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ . Served at /vendor/ so the PDF viewer needs no network.

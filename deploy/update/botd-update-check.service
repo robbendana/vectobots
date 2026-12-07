@@ -1,0 +1,12 @@
+# Looks at GitHub and notes which version is approved. It only looks; it never installs.
+[Unit]
+Description=VectoBots update check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/superbot/bin/botupdate check
+LoadCredentialEncrypted=github_token:/etc/credstore.encrypted/superbot-github-read.cred
+Environment=UPDATE_DIR=/var/lib/botd-update
+TimeoutStartSec=5min

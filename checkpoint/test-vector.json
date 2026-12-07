@@ -1,0 +1,8 @@
+{
+  "note": "TEST ONLY. Public key and token made from a throwaway key. Valid from iat to exp.",
+  "public_key": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw",
+  "install_id": "install-00000001-abcdefgh",
+  "now_ok": 1767225660,
+  "now_expired": 1767227400,
+  "token": "vb1.eyJ2IjoxLCJwIjoicmVzZXQiLCJzdWIiOiJpbnN0YWxsLTAwMDAwMDAxLWFiY2RlZmdoIiwianRpIjoiQXdNREF3TURBd01EQXdNREF3TURBdyIsImlhdCI6MTc2NzIyNTYwMCwiZXhwIjoxNzY3MjI3NDAwfQ.V5FVtyXL1cD5AxyDlfxr9kkcG3H7HUDRk2M0DDvjoMS2Q8m7RTfEy53PaJrwiSlmpy3mEtu6PPufbxqvAx0cBQ"
+}

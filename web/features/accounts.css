@@ -1,0 +1,246 @@
+/* MegaBots feature: Apps. A grid of app tiles and the app's sheet. Uses the shared components in styles.css. */
+:where(.s-hint) { display: none; }
+.ap { min-width: 0; }
+/* The notice for a server without its key: one compact line above the grid. */
+.ap-warn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; background: var(--signal-soft); border: 1px solid var(--signal-line); color: var(--text); border-radius: 12px; padding: 8px 8px 8px 14px; margin: 0 0 12px; font-size: .875rem; line-height: 1.4; }
+.ap-warn .mb-btn { height: 44px; flex: none; }
+
+.st-error + .ap-grid, .ap-warn + .ap-grid { margin-top: 0; }
+/* The grid as the mockup draws it: four across on the laptop, two on the phone, 10 px apart. */
+.ap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; }
+.ap-tile { position: relative; min-width: 0; min-height: 148px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; text-align: left; border-radius: var(--r-p); color: var(--text); cursor: pointer;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--m, var(--text-3)) 16%, var(--bg-2)), var(--bg-2) 70%); border: 1px solid var(--line); transition: border-color var(--fast); }
+.ap-tile:hover { border-color: var(--line-2); }
+.ap-tile:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.ap-tile.off { background: var(--bg-2); border-style: dashed; border-color: var(--line-2); }
+.ap-tile.off:hover { border-color: var(--line-3); }
+.ap-st { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; font-weight: 600; color: var(--ok); }
+.ap-st::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: currentColor; }
+.ap-st.warn { color: var(--signal); }
+.ap-tile .ap-mark { margin-bottom: 8px; }
+.ap-name { max-width: 100%; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.ap-small { max-width: 100%; color: var(--text-3); font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-minis { margin-bottom: 8px; }
+.ap-btn { margin-top: auto; align-self: flex-start; height: 44px; flex: none; }
+.ap-users { margin-top: auto; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px; padding-top: 10px; max-width: 100%; }
+.ap-u { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.ap-more { font-size: .875rem; color: var(--text-3); align-self: center; }
+.ap-first .ap-tile { animation: pop .52s cubic-bezier(.2, .9, .3, 1.15) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+.ap-quiet { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .875rem; color: var(--text-3); }
+.ap-quiet-i { color: var(--text-3); font-weight: 400; }
+.ap-ok { color: var(--ok); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.ap-need { color: var(--signal); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.ap-off { color: var(--text-3); font-size: .875rem; white-space: nowrap; }
+.ap-go { flex-shrink: 0; }
+.ap-recon-i { margin-top: 2px; }
+.ap-door-head { margin-bottom: 10px; }
+.ap-stdio-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0 6px; }
+.ap-stdio-cmd { font: .8125rem/1.4 var(--mono); color: var(--text-2); background: var(--well); border: 1px solid var(--line); border-radius: var(--r-f); padding: 8px 10px; overflow-wrap: anywhere; }
+.ap-door-bots { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.ap-door-bot { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-f); background: var(--bg-2); }
+.ap-door-bothead { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 6px; }
+.ap-mark { width: var(--s); height: var(--s); flex-shrink: 0; display: inline-grid; place-items: center; border-radius: calc(var(--s) * .3); background: var(--bg-3); border: 1px solid var(--line-2); color: color-mix(in srgb, var(--m, var(--text)) 82%, var(--text)); }
+.ap-mark svg { width: 54%; height: 54%; fill: currentColor; }
+.ap-mark.plain { background: var(--bg-4); color: var(--text); }
+.ap-mark.letter { background: var(--bg-4); color: var(--text-2); font-weight: 600; font-size: calc(var(--s) * .42); }
+.ap-mark.add { font-weight: 400; font-size: calc(var(--s) * .55); }
+.ap-minis { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.ap-mini { display: inline-flex; opacity: .35; filter: grayscale(1); }
+.ap-mini.on { opacity: 1; filter: none; }
+.ap-tile .ap-mini .ap-mark { border-radius: 6px; margin: 0; }
+.ap-mini .ap-mark svg { width: 55%; height: 55%; }
+/* The sheet */
+.ap-sheet { width: 560px; }
+.ap-head { gap: 12px; padding: 0 10px 0 16px; min-height: 68px; }
+.ap-ht { flex: 1; min-width: 0; }
+.ap-ht h3 { font-size: 1rem; }
+/* Never cut the sheet's name or sub-line: let them wrap (large text, Spanish, long addresses). */
+.ap-head h3.st-cut, .ap-head .ap-quiet.st-cut { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ap-head { padding-top: 8px; padding-bottom: 8px; }
+.ap-body { align-items: stretch; padding: 4px 20px 16px; }
+.ap-sec { padding: 12px 0 4px; }
+.ap-sec + .ap-sec { border-top: 1px solid var(--line); }
+.ap-h { margin: 0 0 6px; font-size: .875rem; font-weight: 600; color: var(--text-3); letter-spacing: .02em; }
+.ap-row { min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: .875rem; }
+.ap-row .grow { flex: 1; min-width: 0; }
+.ap-svc.dim > .ap-mark, .ap-svc.dim .grow { opacity: .55; }
+.ap-x { width: 44px; height: 44px; }
+.ap-bot { justify-content: space-between; }
+.ap-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ap-nb { width: 24px; height: 24px; border-radius: var(--r-c); border: 1px dashed var(--line-3); display: grid; place-items: center; color: var(--text-3); font-size: 1rem; flex-shrink: 0; }
+.ap-seg { flex-shrink: 0; }
+.ap-seg button { height: 44px; min-width: 58px; justify-content: center; }
+.ap-seg button[data-level=""].on { color: var(--text-2); }
+.ap-form .mb-field { max-width: 420px; }
+.ap-acts { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+.ap-how summary { cursor: pointer; font-size: .875rem; color: var(--text-2); min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+.ap-how[open] { flex-basis: 100%; }
+.ap-steps { margin: 8px 0 4px 18px; padding: 0; font-size: .875rem; line-height: 1.6; color: var(--text-2); }
+.ap-steps a { color: var(--you); }
+.ap-code { font: .75rem var(--mono); background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 1px 5px; user-select: all; word-break: break-all; }
+.ap-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
+.ap-opt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-md); font-size: .875rem; cursor: pointer; }
+.ap-opt:has(input:checked) { border-color: var(--line-3); background: var(--bg-3); }
+.ap-inline { display: flex; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--line); }
+.ap-inline .mb-input { flex: 1; max-width: 300px; }
+.ap-confirm { margin: 0 20px 12px; }
+.ap-foot { justify-content: flex-start; flex-wrap: wrap; }
+.ap-foot .spacer { flex: 1; }
+.ap-note { margin: 10px 0 0; }
+@media (max-width: 760px) {
+  .ap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-tile { padding: 12px; }
+  .ap-btn { height: 44px; }
+  .ap-sheet { width: 100vw; }
+  .ap-bot { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 0; }
+  .ap-seg { display: flex; }
+  .ap-seg button { flex: 1; min-width: 0; height: 44px; }
+  .ap-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-foot .mb-btn { height: 44px; }
+}
+.ap-sheet:focus { outline: none; }
+/* In the Apps window the window title already says Apps: no section heading of our own. */
+#atab-accounts > .st-head { display: none; }
+
+/* ==== apps scale and vault tab ==== */
+/* The two big tabs at the top of the Apps window. */
+/* Your apps: a short, tight list. */
+.ap-h { display: flex; align-items: baseline; gap: 8px; }
+.ap-count { font-weight: 600; color: var(--text-3); }
+.ap-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.ap-line { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 8px 14px 8px 10px; text-align: left; border-radius: var(--r-p); border: 1px solid var(--line); color: var(--text); cursor: pointer;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--m, var(--text-3)) 12%, var(--bg-2)), var(--bg-2) 60%); }
+.ap-line.off { background: var(--bg-2); border-style: dashed; border-color: var(--line-2); }
+.ap-line:hover { border-color: var(--line-3); }
+.ap-line:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.ap-lt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ap-line .ap-users { margin: 0; padding: 0; flex: none; flex-wrap: nowrap; }
+.ap-ls { flex: none; font-size: .875rem; font-weight: 600; color: var(--text-3); white-space: nowrap; }
+.ap-ls.ok { color: var(--ok); }
+.ap-ls.warn { color: var(--signal); }
+/* The rest: search box, then small tiles. */
+.ap-resthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 10px; }
+.ap-resthead .ap-h { margin: 0; }
+.ap-search { flex: 1 1 200px; min-width: 0; width: 100%; box-sizing: border-box; max-width: 360px; min-height: 44px; }
+.ap-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.ap-tile.sm { min-height: 88px; padding: 10px 12px; gap: 2px; border-radius: var(--r-p); justify-content: flex-start; }
+.ap-tile.sm { background: var(--bg-2); border-style: dashed; border-color: var(--line-2); }
+.ap-tile.sm:hover { border-color: var(--line-3); }
+.ap-tile.sm .ap-mark { margin-bottom: 6px; }
+.ap-tile.sm .ap-name { font-size: .875rem; line-height: 1.25; }
+.ap-tile.sm .ap-small { font-size: .75rem; }
+.ap-line[hidden], .ap-tile[hidden], .ap-sec-top[hidden], .ap-none[hidden] { display: none; }
+.ap-none { margin: 12px 0; color: var(--text-3); font-size: .875rem; }
+@media (max-width: 760px) {
+  .ap-line { flex-wrap: wrap; min-height: 56px; }
+  .ap-line .ap-users, #apps-legend { display: none; } /* who may use an app shows in its sheet; the rows stay tight */
+  .ap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ap-tile.sm { min-height: 96px; padding: 10px 8px; }
+  .ap-search { max-width: none; min-height: 44px; }
+}
+
+/* ==== apps by job ==== */
+.ap-grp { margin: 0 0 16px; }
+.ap-grp[hidden] { display: none; }
+.ap-gh { margin: 0 0 8px; }
+.ap-tile.sm .ap-small { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+/* A quiet word in a tile's corner (Builder). */
+.ap-tag { position: absolute; top: 10px; right: 10px; max-width: calc(100% - 20px); font-size: .75rem; line-height: 1; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--text-3); background: var(--bg-1); }
+.ap-tile.sm.add { background: transparent; border-style: dashed; }
+/* Tiles in a row are the same height and start at the same line, at any text size; the corner word keeps a margin. */
+.ap-grid { align-items: stretch; grid-auto-rows: 1fr; }
+.ap-tile.sm { align-self: stretch; justify-content: flex-start; }
+.ap-tile.sm .ap-tag { margin: 0; }
+/* Coming next: one quiet line of names. */
+.ap-soonline { margin: 16px 0 4px; font-size: .875rem; line-height: 1.5; color: var(--text-3); overflow-wrap: anywhere; }
+.ap-soonline[hidden] { display: none; }
+.ap-soonlead { margin-right: 2px; }
+.ap-tellme { color: var(--text-3); }
+.ap-ready { display: block; width: 100%; text-align: left; margin: 0 0 12px; padding: 12px 14px; min-height: 44px; border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: var(--r-c); background: transparent; color: var(--text, inherit); font: inherit; font-weight: 600; cursor: pointer; }
+.ap-soonbtn { min-height: 0; padding: 0 2px; margin-right: 8px; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; font-size: inherit; }
+.ap-soonbtn.noted { text-decoration: none; color: var(--text-2, inherit); }
+#atab-github.ap-pulse { animation: ap-pulse 1.2s ease-out 1; }
+@keyframes ap-pulse { from { background: var(--signal-soft); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { #atab-github.ap-pulse { animation: none; } }
+/* Groups: two across on the laptop so a lone tile does not leave an empty row beside it. */
+.ap-groups { column-gap: 24px; }
+.ap-groups > .ap-grp { break-inside: avoid; }
+@media (min-width: 761px) { .ap-groups { column-count: 2; } }
+#atab-github[hidden] { display: none; }
+/* "Not reviewed" on an added app. */
+.ap-flag { display: inline-block; font-size: .75rem; line-height: 1; padding: 3px 6px; margin-left: 6px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--text-3); white-space: nowrap; vertical-align: middle; }
+.ap-small .ap-flag:first-child { margin-left: 0; }
+.ap-link { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; color: var(--you); text-decoration: underline; cursor: pointer; }
+/* Paused: its tools changed. */
+.ap-pause { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; background: var(--signal-soft); border: 1px solid var(--signal-line); border-radius: 12px; padding: 10px 10px 10px 14px; margin: 8px 0 4px; font-size: .875rem; line-height: 1.4; }
+/* Guided setup card and its folded by-hand form. */
+.ap-guide { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 4px 0 10px; }
+.ap-guide p { margin: 0 0 12px; font-size: 1rem; line-height: 1.45; }
+.ap-guide .mb-btn { min-height: 44px; }
+.ap-hand { margin-top: 4px; }
+.ap-lh { margin: 0 0 6px; }
+/* Add another app. */
+.ap-addr .mb-field { max-width: 420px; }
+.ap-botline { margin: 4px 0 10px; }
+.ap-botsel { display: block; width: 100%; min-height: 44px; font-weight: 600; margin-top: 4px; }
+.ap-botnote { margin: -4px 0 12px; }
+.ap-adv { margin: 0 0 12px; }
+.ap-adv-b { padding: 4px 0 0; }
+.ap-fine { margin: 12px 0 0; line-height: 1.5; }
+@media (max-width: 760px) {
+  .ap-botsel { min-height: 44px; }
+  .ap-adv summary, .ap-link { min-height: 44px; }
+  .ap-guide .mb-btn { width: 100%; min-height: 44px; }
+  .ap-addr .mb-field { max-width: none; }
+}
+
+/* Cut text: the flag on its own line, an address broken only at dots, buttons that stack instead of spilling. */
+.ap-flagline { overflow: visible; }
+.ap-flagline .ap-flag { margin-left: 0; }
+.ap-quiet > .ap-flag { margin-left: 0; }
+.ap-head h3.st-cut, .ap-head .ap-quiet.st-cut { overflow-wrap: break-word; word-break: normal; }
+.ap-head .ap-quiet.st-cut { min-width: 0; }
+.ap-ls { white-space: normal; text-align: right; max-width: 45%; overflow-wrap: break-word; }
+.ap-foot { gap: 8px; }
+.ap-foot .mb-btn { min-height: 44px; height: auto; max-width: 100%; white-space: normal; text-align: center; padding-top: 6px; padding-bottom: 6px; }
+.ap-tag.quiet { border-color: transparent; background: transparent; color: var(--text-3); padding: 3px 2px; }
+.ap-new, .ap-pro { margin: 0 0 12px; font-size: .875rem; color: var(--text-2); }
+.ap-soonline .ap-soonbtn { min-height: 0; padding: 6px 2px; }
+/* Phone tap area for the "Tell me when ... is ready" links: unseen strip, the visible link stays as it is. */
+.ap-soonline .ap-soonbtn { position: relative; }
+.ap-soonline .ap-soonbtn::after { content: ""; position: absolute; inset: -6px -4px; min-height: 44px; }
+.ap-ih { margin: 0 0 14px; }
+.ap-ih[hidden] { display: none; }
+.ap-mark.ws-mark svg { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.ap-reconnect { color: var(--signal); white-space: normal; line-height: 1.3; }
+.ap-foot .mb-btn[data-rc] { flex: 1 1 100% !important; width: 100%; height: auto !important; min-height: 44px; padding-block: 8px; order: -1; white-space: normal; text-align: center; }
+
+/* R6 Door 3: Workflow Bridges, Approval Pause Runs, Starters & Portable Blueprints */
+.vb-door-stack { display: flex; flex-direction: column; gap: 14px; }
+.vb-door-card h5 { margin: 0 0 6px; font-size: 1rem; font-weight: 600; color: var(--text); }
+.vb-door-card p { margin: 0 0 10px; color: var(--text-2); font-size: .875rem; line-height: 1.5; }
+.vb-door-card .mb-btn.sm { height: auto !important; min-height: 44px !important; padding: 8px 12px; white-space: normal; }
+.vb-br-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.vb-br-form .vb-br-full { grid-column: 1 / -1; }
+.vb-br-form label { display: flex; flex-direction: column; gap: 4px; font-size: .8125rem; color: var(--text-2); min-width: 0; }
+.vb-br-check { display: flex; align-items: center; gap: 8px; font-size: .875rem; color: var(--text); min-height: 44px; cursor: pointer; }
+.vb-br-check input { width: 18px; height: 18px; accent-color: var(--you); }
+.vb-br-secret { background: var(--signal-soft); border: 1px solid var(--signal-line); border-radius: var(--r-p); padding: 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.vb-br-secret code { display: block; font: .8125rem/1.4 var(--mono); background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-f); padding: 8px; overflow-wrap: anywhere; user-select: all; }
+.vb-br-kv { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.vb-br-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.vb-br-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-p); background: var(--bg-2); }
+.vb-br-meta { min-width: 0; flex: 1 1 200px; }
+.vb-br-title { font-weight: 600; color: var(--text); font-size: .9375rem; overflow-wrap: anywhere; }
+.vb-br-sub { font-size: .8125rem; color: var(--text-3); overflow-wrap: anywhere; margin-top: 2px; }
+.vb-br-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vb-bp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 10px; }
+.vb-bp-row label { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; font-size: .8125rem; color: var(--text-2); }
+.vb-bp-area { width: 100%; min-height: 84px; font: .8125rem/1.4 var(--mono); padding: 8px 10px; border-radius: var(--r-f); border: 1px solid var(--line); background: var(--bg-1); color: var(--text); resize: vertical; }
+.vb-bp-status { font-size: .875rem; color: var(--ok); margin-top: 6px; }
+@media (max-width: 760px) {
+  .vb-br-form { grid-template-columns: 1fr; }
+  .vb-door-card .mb-btn.sm { min-height: 48px !important; }
+  .vb-br-acts { width: 100%; }
+  .vb-br-acts .mb-btn { flex: 1 1 auto; }
+}

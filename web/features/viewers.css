@@ -1,0 +1,75 @@
+/* In-app viewers (viewers.js): pictures with zoom, video and sound, spreadsheets, EPUB. They draw inside the file sheet (#mbf-pv, files.js).
+   Sizes are rem so they grow with Larger text. Buttons keep the one app style: nothing grows on press; a phone's 44px tap area is an unseen ::after. */
+#mbf-pv.vw-on .mbf-pv-win { width: min(1100px, 100%); height: 100%; }
+#mbf-pv.vw-on .mbf-pv-h { flex-wrap: nowrap; }
+#mbf-pv.vw-on .mbf-pv-t { flex: 1 1 0; min-width: 0; }
+#mbf-pv.vw-on .mbf-pv-h .mb-btn { white-space: nowrap; }
+#mbf-pv.vw-on .mbf-pv-h .vw-x { flex: 0 0 auto; margin-inline-start: auto; }
+#mbf-pv.vw-on .mbf-pv-h .vw-x svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#mbf-pv.vw-on .mbf-pv-b.vw-b { flex: 1 1 auto; padding: 0; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+@media (max-width: 760px) {
+  #mbf-pv.vw-on { padding: 0; }
+  #mbf-pv.vw-on .mbf-pv-win { width: 100%; border-radius: var(--r-s, 14px) var(--r-s, 14px) 0 0; }
+}
+/* Tap areas: the button you see keeps its size; an unseen strip makes it 44px to tap. */
+#mbf-pv.vw-on .mb-btn, #mbf-pv.vw-on .vw-x { position: relative; }
+#mbf-pv.vw-on .mb-btn::after, #mbf-pv.vw-on .vw-x::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+/* the chapter chooser is as tall as Previous and Next beside it (a select's own box is its tap area: an unseen strip would swallow its list) */
+html #mbf-pv.vw-on .vw-bar select.vw-pick { height: var(--c-h-s); min-height: var(--c-h-s); padding-block: 0; box-sizing: border-box; }
+
+.vw-msg { margin: 0; padding: 1rem; color: var(--text-2, var(--text)); line-height: 1.5; overflow-wrap: anywhere; }
+.vw-note { padding: .75rem 1rem; }
+.vw-warn { padding: .5rem 12px; border-bottom: 1px solid var(--line); flex: none; font-size: .875rem; }
+.vw-warn[hidden] { display: none; }
+.vw-note[hidden], .vw-player[hidden] { display: none; }
+.vw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex: none; }
+.vw-read { margin-inline-start: auto; color: var(--text-3); font: 600 .8125rem/1 var(--font, inherit); font-variant-numeric: tabular-nums; }
+.vw-bar .vw-pick { flex: 1 1 8rem; min-width: 0; max-width: 24rem; }
+.vw-bar .mb-btn:disabled { color: var(--text-4, var(--text-3)); opacity: .6; }
+
+/* Pictures */
+.vw-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--bg-2); touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: -2px; }
+.vw-stage.zoomed { cursor: grab; }
+.vw-stage.zoomed:active { cursor: grabbing; }
+.vw-img { position: absolute; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; -webkit-user-drag: none; pointer-events: none; will-change: transform; image-rendering: auto; }
+
+/* Video and sound */
+#mbf-pv.vw-on .mbf-pv-b.vw-media { padding: 12px; gap: 10px; }
+.vw-media video.vw-player { flex: 1 1 auto; min-height: 0; width: 100%; max-height: none; object-fit: contain; background: #000; border-radius: var(--r-p, 12px); }
+.vw-media audio.vw-player { width: 100%; flex: none; }
+/* A sound has nothing to fill the sheet with: the window is only as tall as the player. */
+@media (min-width: 761px) { #mbf-pv.vw-on .mbf-pv-win:has(audio.vw-player) { height: auto; align-self: center; } }
+
+/* Spreadsheets */
+.vw-tabs { display: flex; gap: 6px; align-self: flex-start; max-width: calc(100% - 24px); margin: 3px 12px 0; padding-block: 5px; overflow-x: auto; flex: none; } /* the padding keeps the unseen tap strip from being clipped */
+.vw-tabs .mb-btn.on { background: var(--active); box-shadow: inset 0 0 0 1px var(--line-3); color: var(--text); }
+.vw-grid { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin-top: 8px; border-top: 1px solid var(--line); }
+.vw-grid table { border-collapse: separate; border-spacing: 0; font-size: .8125rem; line-height: 1.35; }
+.vw-grid th, .vw-grid td { padding: .3rem .6rem; text-align: left; vertical-align: top; min-width: 5rem; max-width: 24rem; white-space: pre-wrap; overflow-wrap: break-word; background: var(--bg-1); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.vw-grid thead th { position: sticky; top: 0; z-index: 2; background: var(--bg-2); font-weight: 600; }
+.vw-grid tbody td:first-child, .vw-grid thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg-2); }
+.vw-grid thead th:first-child { z-index: 3; }
+.vw-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid var(--line); flex: none; }
+.vw-count { color: var(--text-3); font-size: .8125rem; font-weight: 600; margin-inline-end: auto; }
+
+/* EPUB: the chapter is the only scroller */
+.vw-chapter { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 16px 32px; overscroll-behavior: contain; }
+.vw-ch { max-width: 42rem; margin: 0 auto; font-size: 1.0625rem; line-height: 1.65; overflow-wrap: anywhere; }
+.vw-ch h1, .vw-ch h2, .vw-ch h3, .vw-ch h4 { line-height: 1.25; margin: 1.2em 0 .5em; }
+.vw-ch p { margin: 0 0 .9em; }
+.vw-ch img { max-width: 100%; height: auto; display: block; margin: .6em auto; }
+.vw-ch blockquote { margin: 1em 0; padding-inline-start: 1em; border-inline-start: 3px solid var(--line-2, var(--line)); color: var(--text-2, inherit); }
+.vw-ch pre, .vw-ch code { font-family: ui-monospace, monospace; font-size: .875em; }
+.vw-ch pre { overflow: auto; background: var(--bg-2); padding: 8px; border-radius: 8px; white-space: pre-wrap; }
+.vw-ch table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
+.vw-ch td, .vw-ch th { border: 1px solid var(--line); padding: 4px 8px; }
+.vw-ch a { color: var(--link, var(--text)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.vw-ch hr { border: 0; border-top: 1px solid var(--line-2, var(--line)); margin: 1.5em 0; }
+
+/* EPUB chapter chooser: wrapper carries the unseen 44 px tap strip on a phone */
+.vw-pickw{ position:relative;display:flex;flex:1 1 8rem;min-width:0;max-width:24rem}
+.vw-pickw .vw-pick{ flex:1 1 auto;min-width:0;width:100%;max-width:none}
+@media (max-width:760px){ .vw-pickw::before,.vw-pickw::after{ content:"";position:absolute;left:0;right:0;height:calc((44px - 100%) / 2)}
+.vw-pickw::before{ bottom:100%}
+.vw-pickw::after{ top:100%}
+}

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Executive Coaching · Coaching for leaders who decide under pressure</title>
+<meta name="description" content="One-to-one executive coaching in English and Spanish for senior leaders. Psychologist-led, ICF-credentialed, based in Mexico City, working worldwide online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/kit/inter.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<script src="/kit/tailwind-3.4.17.js"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"], serif: ["Fraunces", "Georgia", "serif"] },
+    colors: { navy: "#14243b", sand: "#f7f3ec", sandDark: "#ece5d8", clay: "#b5532f", clayDark: "#963f20", ink: "#1b2433", mute: "#566073", line: "#ddd5c5" }
+  } } };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background: #f7f3ec; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .chev { transform: rotate(180deg); }
+  .lang-btn[aria-pressed="true"] { background: #14243b; color: #fff; }
+  :focus-visible { outline: 2px solid #b5532f; outline-offset: 2px; }
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+
+<!-- Top bar -->
+<header class="sticky top-0 z-20 border-b border-line bg-sand/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
+    <a href="#top" class="font-serif text-lg font-medium tracking-tight text-navy">Meridian <span class="text-mute">Executive Coaching</span></a>
+    <nav class="hidden items-center gap-7 text-sm md:flex" aria-label="Main">
+      <a class="hover:text-clay" href="#approach" data-t="nav_approach"></a>
+      <a class="hover:text-clay" href="#programs" data-t="nav_programs"></a>
+      <a class="hover:text-clay" href="#about" data-t="nav_about"></a>
+      <a class="hover:text-clay" href="#faq" data-t="nav_faq"></a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <div class="flex rounded-full border border-line bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Language / Idioma">
+        <button class="lang-btn rounded-full px-3 py-1.5" data-lang="en" aria-pressed="true">EN</button>
+        <button class="lang-btn rounded-full px-3 py-1.5" data-lang="es" aria-pressed="false">ES</button>
+      </div>
+      <a href="#book" class="hidden rounded-full bg-clay px-4 py-2 text-sm font-medium text-white hover:bg-clayDark sm:inline-block" data-t="cta_short"></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- Hero -->
+<section class="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-14 md:grid-cols-12 md:pb-24 md:pt-24">
+  <div class="md:col-span-7">
+    <p class="text-sm font-medium uppercase tracking-[0.14em] text-clay" data-t="hero_kicker"></p>
+    <h1 class="mt-4 font-serif text-[2.4rem] font-medium leading-[1.08] tracking-tight text-navy sm:text-6xl" data-t="hero_h1"></h1>
+    <p class="mt-6 max-w-xl text-lg leading-relaxed text-mute" data-t="hero_p"></p>
+    <div class="mt-9 flex flex-wrap items-center gap-4">
+      <a id="book" href="mailto:hello@example.com?subject=Intro%20call" class="rounded-full bg-clay px-7 py-3.5 text-base font-medium text-white shadow-sm hover:bg-clayDark" data-t="cta"></a>
+      <a href="#approach" class="text-base font-medium text-navy underline decoration-line decoration-2 underline-offset-4 hover:decoration-clay" data-t="cta_2"></a>
+    </div>
+    <p class="mt-4 text-sm text-mute" data-t="cta_note"></p>
+  </div>
+  <aside class="md:col-span-5" aria-label="At a glance">
+    <div class="rounded-2xl bg-navy p-7 text-white sm:p-8">
+      <p class="font-serif text-xl leading-snug" data-t="glance_q"></p>
+      <dl class="mt-7 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
+        <div><dt class="text-xs text-white/60" data-t="g1_l"></dt><dd class="mt-1 font-serif text-3xl">14</dd></div>
+        <div><dt class="text-xs text-white/60" data-t="g2_l"></dt><dd class="mt-1 font-serif text-3xl">300+</dd></div>
+        <div><dt class="text-xs text-white/60" data-t="g3_l"></dt><dd class="mt-1 font-serif text-3xl">EN / ES</dd></div>
+      </dl>
+    </div>
+  </aside>
+</section>
+
+<!-- Who it is for -->
+<section class="border-y border-line bg-white">
+  <div class="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-3">
+    <div class="md:col-span-1">
+      <h2 class="font-serif text-3xl font-medium leading-tight text-navy" data-t="for_h"></h2>
+    </div>
+    <ul class="space-y-5 md:col-span-2">
+      <li class="flex gap-4"><svg class="mt-1 h-5 w-5 shrink-0 text-clay" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><p class="text-lg leading-relaxed" data-t="for_1"></p></li>
+      <li class="flex gap-4"><svg class="mt-1 h-5 w-5 shrink-0 text-clay" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><p class="text-lg leading-relaxed" data-t="for_2"></p></li>
+      <li class="flex gap-4"><svg class="mt-1 h-5 w-5 shrink-0 text-clay" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><p class="text-lg leading-relaxed" data-t="for_3"></p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Approach -->
+<section id="approach" class="mx-auto max-w-6xl px-5 py-20">
+  <div class="max-w-2xl">
+    <h2 class="font-serif text-3xl font-medium leading-tight text-navy sm:text-4xl" data-t="how_h"></h2>
+    <p class="mt-4 text-lg leading-relaxed text-mute" data-t="how_p"></p>
+  </div>
+  <ol class="mt-12 grid gap-6 md:grid-cols-3">
+    <li class="rounded-2xl border border-line bg-white p-7"><span class="font-serif text-4xl text-clay">1</span><h3 class="mt-4 text-lg font-semibold" data-t="s1_h"></h3><p class="mt-2 leading-relaxed text-mute" data-t="s1_p"></p></li>
+    <li class="rounded-2xl border border-line bg-white p-7"><span class="font-serif text-4xl text-clay">2</span><h3 class="mt-4 text-lg font-semibold" data-t="s2_h"></h3><p class="mt-2 leading-relaxed text-mute" data-t="s2_p"></p></li>
+    <li class="rounded-2xl border border-line bg-white p-7"><span class="font-serif text-4xl text-clay">3</span><h3 class="mt-4 text-lg font-semibold" data-t="s3_h"></h3><p class="mt-2 leading-relaxed text-mute" data-t="s3_p"></p></li>
+  </ol>
+</section>
+
+<!-- Programs -->
+<section id="programs" class="bg-sandDark/60">
+  <div class="mx-auto max-w-6xl px-5 py-20">
+    <h2 class="font-serif text-3xl font-medium text-navy sm:text-4xl" data-t="prog_h"></h2>
+    <div class="mt-10 grid gap-6 lg:grid-cols-3">
+      <article class="flex flex-col rounded-2xl border border-line bg-white p-7">
+        <h3 class="font-serif text-2xl text-navy" data-t="p1_h"></h3>
+        <p class="mt-1 text-sm font-medium text-clay" data-t="p1_m"></p>
+        <p class="mt-4 flex-1 leading-relaxed text-mute" data-t="p1_p"></p>
+        <p class="mt-6 border-t border-line pt-4 text-sm" data-t="p1_f"></p>
+      </article>
+      <article class="relative flex flex-col rounded-2xl border-2 border-navy bg-white p-7">
+        <span class="absolute -top-3 left-7 rounded-full bg-navy px-3 py-0.5 text-xs font-medium text-white" data-t="popular"></span>
+        <h3 class="font-serif text-2xl text-navy" data-t="p2_h"></h3>
+        <p class="mt-1 text-sm font-medium text-clay" data-t="p2_m"></p>
+        <p class="mt-4 flex-1 leading-relaxed text-mute" data-t="p2_p"></p>
+        <p class="mt-6 border-t border-line pt-4 text-sm" data-t="p2_f"></p>
+      </article>
+      <article class="flex flex-col rounded-2xl border border-line bg-white p-7">
+        <h3 class="font-serif text-2xl text-navy" data-t="p3_h"></h3>
+        <p class="mt-1 text-sm font-medium text-clay" data-t="p3_m"></p>
+        <p class="mt-4 flex-1 leading-relaxed text-mute" data-t="p3_p"></p>
+        <p class="mt-6 border-t border-line pt-4 text-sm" data-t="p3_f"></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Proof -->
+<section class="mx-auto max-w-6xl px-5 py-20">
+  <h2 class="font-serif text-3xl font-medium text-navy sm:text-4xl" data-t="proof_h"></h2>
+  <div class="mt-10 grid gap-6 md:grid-cols-2">
+    <figure class="rounded-2xl bg-navy p-8 text-white">
+      <blockquote class="font-serif text-xl leading-snug" data-t="q1"></blockquote>
+      <figcaption class="mt-6 text-sm text-white/70" data-t="q1_by"></figcaption>
+    </figure>
+    <figure class="rounded-2xl border border-line bg-white p-8">
+      <blockquote class="font-serif text-xl leading-snug text-navy" data-t="q2"></blockquote>
+      <figcaption class="mt-6 text-sm text-mute" data-t="q2_by"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" class="border-y border-line bg-white">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-12">
+    <div class="md:col-span-4">
+      <div class="aspect-[4/5] w-full max-w-xs rounded-2xl bg-sandDark p-6 text-sm text-mute" role="img" aria-label="Placeholder for a portrait photo">
+        <div class="flex h-full flex-col justify-between rounded-xl border border-dashed border-mute/40 p-5">
+          <span class="text-xs uppercase tracking-wider">Photo</span>
+          <span data-t="photo_note"></span>
+        </div>
+      </div>
+    </div>
+    <div class="md:col-span-8">
+      <h2 class="font-serif text-3xl font-medium text-navy sm:text-4xl" data-t="about_h"></h2>
+      <p class="mt-5 text-lg leading-relaxed" data-t="about_1"></p>
+      <p class="mt-4 text-lg leading-relaxed text-mute" data-t="about_2"></p>
+      <ul class="mt-6 flex flex-wrap gap-2 text-sm">
+        <li class="rounded-full border border-line px-3 py-1" data-t="b1"></li>
+        <li class="rounded-full border border-line px-3 py-1" data-t="b2"></li>
+        <li class="rounded-full border border-line px-3 py-1" data-t="b3"></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="mx-auto max-w-3xl px-5 py-20">
+  <h2 class="font-serif text-3xl font-medium text-navy sm:text-4xl" data-t="faq_h"></h2>
+  <div class="mt-8 divide-y divide-line border-y border-line">
+    <details class="group py-5"><summary class="flex cursor-pointer items-center justify-between gap-4 text-lg font-medium"><span data-t="f1_q"></span><svg class="chev h-5 w-5 shrink-0 text-mute transition" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><p class="mt-3 leading-relaxed text-mute" data-t="f1_a"></p></details>
+    <details class="group py-5"><summary class="flex cursor-pointer items-center justify-between gap-4 text-lg font-medium"><span data-t="f2_q"></span><svg class="chev h-5 w-5 shrink-0 text-mute transition" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><p class="mt-3 leading-relaxed text-mute" data-t="f2_a"></p></details>
+    <details class="group py-5"><summary class="flex cursor-pointer items-center justify-between gap-4 text-lg font-medium"><span data-t="f3_q"></span><svg class="chev h-5 w-5 shrink-0 text-mute transition" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><p class="mt-3 leading-relaxed text-mute" data-t="f3_a"></p></details>
+    <details class="group py-5"><summary class="flex cursor-pointer items-center justify-between gap-4 text-lg font-medium"><span data-t="f4_q"></span><svg class="chev h-5 w-5 shrink-0 text-mute transition" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary><p class="mt-3 leading-relaxed text-mute" data-t="f4_a"></p></details>
+  </div>
+</section>
+
+<!-- Final call -->
+<section class="bg-navy">
+  <div class="mx-auto max-w-4xl px-5 py-20 text-center">
+    <h2 class="font-serif text-3xl font-medium leading-tight text-white sm:text-5xl" data-t="end_h"></h2>
+    <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/75" data-t="end_p"></p>
+    <a href="mailto:hello@example.com?subject=Intro%20call" class="mt-9 inline-block rounded-full bg-clay px-8 py-4 text-base font-medium text-white hover:bg-clayDark" data-t="cta"></a>
+  </div>
+</section>
+</main>
+
+<footer class="border-t border-line bg-sand">
+  <div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-mute sm:flex-row sm:items-center sm:justify-between">
+    <p>© 2026 Meridian Executive Coaching · Mexico City · <span data-t="foot_online"></span></p>
+    <p data-t="foot_sample"></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var T = {
+    en: {
+      nav_approach: "Approach", nav_programs: "Programs", nav_about: "About", nav_faq: "Questions",
+      cta_short: "Book an intro call", cta: "Book a 20-minute intro call", cta_2: "See how it works",
+      cta_note: "Free, confidential, and no obligation. You will hear back within one working day.",
+      hero_kicker: "Executive coaching · English and Spanish",
+      hero_h1: "Clear decisions, steadier teams, a calmer you.",
+      hero_p: "One-to-one coaching for senior leaders who carry big decisions and big teams. Led by a psychologist and ICF-credentialed coach, so we work on how you think and lead, not just on what you do.",
+      glance_q: "“I stopped reacting to every fire and started choosing which ones to fight.”",
+      g1_l: "Years coaching leaders", g2_l: "Leaders coached", g3_l: "Languages",
+      for_h: "Who this is for",
+      for_1: "You lead a team or a business, and the decisions that used to feel clear now feel heavy.",
+      for_2: "You are moving into a bigger role: first executive seat, a new country, a merger, a first board.",
+      for_3: "You are good at your job and tired of doing it alone. You want a sharp, honest partner who is not your boss, your peer or your friend.",
+      how_h: "How the work goes", how_p: "Coaching is a series of focused conversations, with real work between them. No scripts and no generic frameworks. We start with your situation.",
+      s1_h: "Listen and map", s1_p: "A first session and a short assessment. We name what you want, what is in the way, and what success looks like in your own words.",
+      s2_h: "Practice on real work", s2_p: "Every two weeks we take a live decision, conversation or pattern from your week, and test new ways of handling it before and after it happens.",
+      s3_h: "Keep what works", s3_p: "We review progress against your goals every six sessions, with your sponsor if you wish, and agree what to keep, change or stop.",
+      prog_h: "Three ways to work together",
+      p1_h: "Focus", p1_m: "6 sessions · 3 months", p1_p: "For one clear challenge: a transition, a difficult relationship, a decision that keeps getting postponed.", p1_f: "From USD 2,700",
+      popular: "Most chosen",
+      p2_h: "Leadership", p2_m: "12 sessions · 6 months", p2_p: "A full cycle for a leader in a bigger role. Includes a 360 conversation with six colleagues and a written development plan.", p2_f: "From USD 5,400",
+      p3_h: "Partnership", p3_m: "Ongoing · monthly", p3_p: "For leaders who want a standing thinking partner. Two sessions a month and message access between them.", p3_f: "USD 1,800 per month",
+      proof_h: "What leaders say",
+      q1: "“In six months I went from dreading Monday meetings to running them well. My team noticed before I did.”",
+      q1_by: "COO, logistics company, Monterrey (shared with permission)",
+      q2: "“She asks the question you were hoping nobody would ask, and somehow you leave lighter.”",
+      q2_by: "Founder and CEO, health-tech start-up, Madrid (shared with permission)",
+      about_h: "About your coach",
+      about_1: "Daniela Reyes is a clinical psychologist and an ICF Professional Certified Coach (PCC) with fourteen years of experience in leadership development.",
+      about_2: "She worked in hospitals and in people teams before coaching full time. Sessions are in English or Spanish, and often both in the same hour, because that is how many leaders really think and work.",
+      b1: "ICF PCC credential", b2: "Psychologist, MSc", b3: "Sessions in EN and ES",
+      photo_note: "Portrait goes here, natural light, no stock imagery.",
+      faq_h: "Questions leaders ask",
+      f1_q: "How is coaching different from therapy or consulting?", f1_a: "Coaching is forward-looking and focused on your goals at work. A consultant gives you answers; a coach helps you find yours. Because your coach is a psychologist, she can tell the difference when something needs a different kind of help, and will say so.",
+      f2_q: "Is what I say confidential?", f2_a: "Yes. Nothing you say is shared without your written consent, including with your employer if they pay. The only exceptions are the legal ones, which we go through in the first session.",
+      f3_q: "How do sessions work?", f3_a: "Sixty minutes by video, at a time that fits your calendar and time zone. We meet from Mexico City hours and can work with the Americas and Europe.",
+      f4_q: "Can my company pay?", f4_a: "Yes. We invoice companies, and we agree goals with you and your sponsor at the start, so the engagement has a clear result without sharing session content.",
+      end_h: "Your next big decision deserves a clear head.", end_p: "Start with a 20-minute conversation. If we are not the right fit, I will tell you and suggest who might be.",
+      foot_online: "working online worldwide", foot_sample: "Sample page for design review."
+    },
+    es: {
+      nav_approach: "Enfoque", nav_programs: "Programas", nav_about: "Sobre mí", nav_faq: "Preguntas",
+      cta_short: "Agenda una llamada", cta: "Agenda una llamada de 20 minutos", cta_2: "Mira cómo funciona",
+      cta_note: "Sin costo, confidencial y sin compromiso. Te respondo en un día hábil.",
+      hero_kicker: "Coaching ejecutivo · Español e inglés",
+      hero_h1: "Decisiones claras, equipos más firmes, una versión más serena de ti.",
+      hero_p: "Coaching individual para líderes que cargan decisiones y equipos grandes. Lo lleva una psicóloga y coach con credencial ICF, así que trabajamos en cómo piensas y lideras, no solo en lo que haces.",
+      glance_q: "“Dejé de reaccionar a cada incendio y empecé a elegir cuáles apagar.”",
+      g1_l: "Años acompañando líderes", g2_l: "Líderes acompañados", g3_l: "Idiomas",
+      for_h: "Para quién es",
+      for_1: "Diriges un equipo o un negocio, y las decisiones que antes eran claras ahora pesan.",
+      for_2: "Estás pasando a un rol más grande: tu primera silla ejecutiva, un nuevo país, una fusión, tu primer consejo.",
+      for_3: "Eres bueno en tu trabajo y estás cansado de hacerlo solo. Quieres un interlocutor agudo y honesto que no sea tu jefe, tu par ni tu amigo.",
+      how_h: "Cómo es el trabajo", how_p: "El coaching son conversaciones enfocadas, con trabajo real entre una y otra. Sin guiones ni marcos genéricos. Empezamos por tu situación.",
+      s1_h: "Escuchar y mapear", s1_p: "Una primera sesión y una evaluación breve. Ponemos nombre a lo que quieres, a lo que se interpone y a cómo se ve el éxito en tus palabras.",
+      s2_h: "Practicar con trabajo real", s2_p: "Cada dos semanas tomamos una decisión, una conversación o un patrón vivos de tu semana, y probamos nuevas formas de manejarlos antes y después.",
+      s3_h: "Quedarte con lo que funciona", s3_p: "Cada seis sesiones revisamos el avance contra tus metas, con tu patrocinador si lo deseas, y acordamos qué mantener, cambiar o dejar.",
+      prog_h: "Tres formas de trabajar juntos",
+      p1_h: "Enfoque", p1_m: "6 sesiones · 3 meses", p1_p: "Para un reto concreto: una transición, una relación difícil, una decisión que siempre se pospone.", p1_f: "Desde USD 2,700",
+      popular: "La más elegida",
+      p2_h: "Liderazgo", p2_m: "12 sesiones · 6 meses", p2_p: "Un ciclo completo para quien asume un rol mayor. Incluye conversaciones de 360 con seis colegas y un plan de desarrollo escrito.", p2_f: "Desde USD 5,400",
+      p3_h: "Acompañamiento", p3_m: "Continuo · mensual", p3_p: "Para líderes que quieren una socia de pensamiento permanente. Dos sesiones al mes y mensajes entre ellas.", p3_f: "USD 1,800 al mes",
+      proof_h: "Lo que dicen los líderes",
+      q1: "“En seis meses pasé de temerle a las juntas del lunes a conducirlas bien. Mi equipo lo notó antes que yo.”",
+      q1_by: "Director de operaciones, empresa de logística, Monterrey (con permiso)",
+      q2: "“Hace la pregunta que esperabas que nadie hiciera, y de algún modo sales más ligero.”",
+      q2_by: "Fundadora y CEO, startup de salud digital, Madrid (con permiso)",
+      about_h: "Sobre tu coach",
+      about_1: "Daniela Reyes es psicóloga clínica y coach con credencial ICF Professional Certified Coach (PCC), con catorce años de experiencia en desarrollo de liderazgo.",
+      about_2: "Trabajó en hospitales y en áreas de personas antes de dedicarse de lleno al coaching. Las sesiones son en español o inglés, y a menudo en ambos en la misma hora, porque así piensan y trabajan muchos líderes.",
+      b1: "Credencial ICF PCC", b2: "Psicóloga, MSc", b3: "Sesiones en ES y EN",
+      photo_note: "Aquí va un retrato con luz natural, sin imágenes de stock.",
+      faq_h: "Preguntas frecuentes",
+      f1_q: "¿En qué se diferencia el coaching de la terapia o la consultoría?", f1_a: "El coaching mira hacia adelante y se centra en tus metas de trabajo. Un consultor te da respuestas; un coach te ayuda a encontrar las tuyas. Como tu coach es psicóloga, distingue cuando algo necesita otro tipo de ayuda, y te lo dirá.",
+      f2_q: "¿Lo que digo es confidencial?", f2_a: "Sí. Nada de lo que digas se comparte sin tu consentimiento por escrito, tampoco con tu empresa si ella paga. Las únicas excepciones son las legales, que revisamos en la primera sesión.",
+      f3_q: "¿Cómo son las sesiones?", f3_a: "Sesenta minutos por videollamada, en un horario que se ajuste a tu agenda y zona horaria. Atendemos en horario de Ciudad de México y trabajamos con América y Europa.",
+      f4_q: "¿Puede pagar mi empresa?", f4_a: "Sí. Facturamos a empresas y acordamos las metas contigo y tu patrocinador al inicio, para que el proceso tenga un resultado claro sin compartir el contenido de las sesiones.",
+      end_h: "Tu próxima gran decisión merece una cabeza clara.", end_p: "Empieza con una conversación de 20 minutos. Si no somos la mejor opción, te lo diré y te sugeriré con quién ir.",
+      foot_online: "trabajo en línea en todo el mundo", foot_sample: "Página de muestra para revisión de diseño."
+    }
+  };
+  function setLang(l) {
+    document.documentElement.lang = l;
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T[l][el.dataset.t]; });
+    document.querySelectorAll(".lang-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+    document.title = l === "es" ? "Meridian Coaching Ejecutivo · Coaching para líderes que deciden bajo presión" : "Meridian Executive Coaching · Coaching for leaders who decide under pressure";
+  }
+  document.querySelectorAll(".lang-btn").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); }); });
+  setLang("en");
+})();
+</script>
+</body>
+</html>

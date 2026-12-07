@@ -1,0 +1,18 @@
+# Does what the app's Install button asked for (see docs/updates.md). Started by botd-update.path, never by hand.
+# Runs as root: it stops and starts botd, replaces the programs and writes backups. The build itself runs as a separate build user.
+# Settings of this server (repository address, users, folders) are in the drop-in botd-update.service.d/local.conf, written by setup.sh.
+# It never touches botd.service or its drop-ins, the vault key, or deploy/install-memory.sh.
+[Unit]
+Description=VectoBots update helper (the Install button)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/superbot/bin/botupdate run
+# Read-only GitHub token, encrypted. Created by deploy/update/setup.sh. Never in a plain file.
+LoadCredentialEncrypted=github_token:/etc/credstore.encrypted/superbot-github-read.cred
+Environment=UPDATE_DIR=/var/lib/botd-update
+# A build can take a long time on a small server.
+TimeoutStartSec=3h
+PrivateTmp=true

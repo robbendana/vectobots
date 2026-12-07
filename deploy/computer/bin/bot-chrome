@@ -1,0 +1,8 @@
+#!/bin/sh
+# The Bots' Chrome, for tools that need a browser to render: Mermaid, Marp.
+# Finds the newest one, so it keeps working after agent-browser updates Chrome.
+# Regular Google Chrome first; else the newest Chrome for Testing from agent-browser.
+[ -x /usr/bin/google-chrome-stable ] && exec /usr/bin/google-chrome-stable "$@"
+chrome=$(ls -d "${REAL_HOME:-$HOME}"/.agent-browser/browsers/chrome-*/chrome 2>/dev/null | sort -V | tail -n 1)
+[ -n "$chrome" ] || { echo "bot-chrome: no Chrome found. Run: agent-browser install" >&2; exit 1; }
+exec "$chrome" "$@"

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0a" />
+  <meta name="robots" content="noindex" />
+  <title>{{product}}</title>
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icons/icon-32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <script>
+    // Text size and theme are kept per device by the app. Read both before the first paint.
+    (function () { var t = null; try { t = localStorage.getItem("mb-text-size"); } catch (e) {}
+      if (t !== "mockup" && t !== "large" && t !== "larger") t = matchMedia("(max-width: 760px)").matches ? "large" : "mockup";
+      document.documentElement.setAttribute("data-text", t);
+      var th = null; try { th = localStorage.getItem("mb-theme"); } catch (e) {}
+      if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th); })();
+  </script>
+  <link rel="stylesheet" href="/tokens.css" />
+  <style>
+    @font-face { font-family: "Inter Variable"; font-weight: 100 900; font-display: swap;
+      src: url("/fonts/inter-latin-opsz-normal.woff2") format("woff2-variations"); }
+    /* The same tokens as the sign-in page. Sizes follow web/controls.css: a control is 2rem on a laptop and 2.25rem on a phone,
+       6px corners on what you tap, 8px on fields, 12px on the card. No pills, no round buttons. Every size is in rem, so Larger text grows it all. */
+    :root { color-scheme: dark; --frame: #0b0b0a; --bg-1: #141413; --bg-3: #0f0f0e; --hover: rgba(255,250,240,.06); --active: rgba(255,250,240,.1);
+      --line: rgba(255,250,240,.07); --line-2: rgba(255,250,240,.36); --line-3: rgba(255,250,240,.52);
+      --text: #edebe6; --text-2: #b3b0a8; --text-3: #99968e; --text-4: #6f6d67; --danger: #e96c62; --ok: #6cc08a;
+      --btn-a: #56544d; --btn-b: #49473f; --btn-t: #f6f4ef;
+      --c-h: 2rem; --c-fs: .875rem; --c-px: .75rem; --r-c: 6px; --r-f: 8px; --r-p: 12px;
+      --font: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", "Geist Mono", Menlo, Consolas, monospace; }
+    @media (prefers-color-scheme: light) { :root { color-scheme: light; --frame: #efede8; --bg-1: #faf9f6; --bg-3: #e9e6e0; --hover: rgba(28,27,25,.05); --active: rgba(28,27,25,.09);
+      --line: rgba(28,27,25,.08); --line-2: rgba(28,27,25,.5); --line-3: rgba(28,27,25,.7); --text: #1c1b19; --text-2: #55524c; --text-3: #63605a; --text-4: #8c8982;
+      --danger: #b0362e; --ok: #2f7d4c; --btn-a: #34332f; --btn-b: #262522; --btn-t: #faf9f6; } }
+    @media (max-width: 760px) { :root { --c-h: 2.25rem; } }
+    html[data-text="large"] { font-size: 112.5%; }
+    html[data-text="larger"] { font-size: 125%; }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body { background: var(--frame); color: var(--text); font: 400 .875rem/1.5 var(--font); -webkit-font-smoothing: antialiased;
+      display: grid; place-items: center; min-height: 100dvh; padding: max(1.5rem, env(safe-area-inset-top)) 16px max(1.5rem, env(safe-area-inset-bottom)); }
+    .card { width: 100%; max-width: 30rem; background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-p); padding: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: .625rem; margin-bottom: 1.25rem; }
+    .quilt { width: 1.75rem; height: 1.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; flex: none; }
+    .quilt i { border-radius: 4px; }
+    .brand b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
+    h1 { margin: 0 0 .5rem; font-size: 1.25rem; line-height: 1.25; font-weight: 600; letter-spacing: -.012em; }
+    .lead { margin: 0 0 1.25rem; color: var(--text-2); }
+    label, .lab { display: block; margin: 1rem 0 .375rem; color: var(--text-2); font-size: .8125rem; font-weight: 600; }
+    .hint { margin: .375rem 0 0; color: var(--text-3); font-size: .8125rem; }
+    input[type=password], input[type=text] { width: 100%; height: var(--c-h); padding: 0 .75rem; border: 0; border-radius: var(--r-f); background: var(--bg-3); color: var(--text);
+      font: inherit; font-size: 1rem; box-shadow: inset 0 0 0 1px var(--line-2); outline: 0; }
+    input.mono { font-family: var(--mono); font-size: .9375rem; letter-spacing: .04em; text-transform: uppercase; }
+    input:focus-visible { box-shadow: inset 0 0 0 1px var(--line-3), 0 0 0 3px color-mix(in srgb, var(--text) 14%, transparent); }
+    .check { display: flex; align-items: center; gap: .5rem; margin: .625rem 0 0; color: var(--text-2); font-size: .8125rem; font-weight: 400; cursor: pointer; }
+    .check input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--text); flex: none; }
+    /* One button style: 6px corner, a one pixel inside line, no growing. Primary is the dark ink button, one per screen. */
+    .btn { position: relative; height: var(--c-h); min-height: 0; padding: 0 var(--c-px); display: inline-flex; align-items: center; justify-content: center; gap: .375rem; flex: none;
+      border: 0; border-radius: var(--r-c); background: transparent; color: var(--text); font: 600 var(--c-fs)/1 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer;
+      box-shadow: inset 0 0 0 1px var(--line-2); }
+    .btn:hover { background: var(--hover); box-shadow: inset 0 0 0 1px var(--line-3); }
+    .btn:active { background: var(--active); transform: translateY(1px); }
+    .btn:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--line-3), 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent); }
+    .btn:disabled { color: var(--text-4); background: none; box-shadow: inset 0 0 0 1px var(--line); cursor: default; transform: none; }
+    .btn.primary { color: var(--btn-t); background: linear-gradient(180deg, var(--btn-a), var(--btn-b));
+      box-shadow: inset 0 1px 0 rgba(255,250,240,.2), 0 0 0 1px rgba(0,0,0,.6); }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.primary:disabled { background: var(--bg-3); color: var(--text-4); box-shadow: inset 0 0 0 1px var(--line); filter: none; }
+    .btn.quiet { box-shadow: none; color: var(--text-2); }
+    .btn.quiet:hover { color: var(--text); background: var(--hover); }
+    .btn.block { width: 100%; margin-top: 1.25rem; }
+    /* On a phone the button you see stays 2.25rem; an unseen strip makes the tap area 44px, as .att-x does. */
+    .btn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .err { margin: .75rem 0 0; color: var(--danger); font-size: .8125rem; }
+    .err ul { margin: .25rem 0 0; padding-left: 1.125rem; }
+    .note { margin: 1rem 0 0; color: var(--text-3); font-size: .8125rem; }
+    a { color: var(--text); text-decoration-color: var(--line-2); text-underline-offset: 2px; }
+    .link { display: inline-block; margin-top: 1rem; font-size: .8125rem; }
+    .codebox { margin-top: 1rem; padding: .875rem; border-radius: var(--r-f); background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line-2);
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem .75rem; font-family: var(--mono); font-size: 1rem; font-weight: 600; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    @media (min-width: 560px) { .codebox { grid-template-columns: repeat(3, 1fr); } }
+    .banner { margin: 0 0 1rem; padding: .625rem .75rem; border-radius: var(--r-f); background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text-2); font-size: .8125rem; }
+    [hidden] { display: none !important; }
+    #print-sheet { display: none; }
+    @media print {
+      body > :not(#print-sheet) { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      #print-sheet { display: block; font: 400 12pt/1.5 Georgia, serif; padding: 1in; }
+      #print-sheet h2 { font-size: 18pt; margin: 0 0 12pt; }
+      #print-sheet .pc { font: 700 16pt/1.8 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; margin: 14pt 0; word-break: break-word; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card" aria-live="polite">
+    <div class="brand">
+      <span class="quilt" aria-hidden="true"><i style="background:#4f8cff"></i><i style="background:#f2a93b"></i><i style="background:#3fbf6f"></i><i style="background:#ec4899"></i></span>
+      <b>{{product}}</b>
+    </div>
+
+    <section id="v-wait" hidden><p class="lead" data-t="wait">One moment.</p></section>
+
+    <!-- 1. Claim the server -->
+    <form id="v-claim" hidden novalidate>
+      <h1 data-t="claim.title"></h1>
+      <p class="lead" data-t="claim.lead"></p>
+      <label for="claim-code" data-t="claim.code"></label>
+      <input id="claim-code" class="mono" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="80" placeholder="XXXX-XXXX-XXXX-XXXX" />
+      <p class="hint" data-t="claim.code_hint"></p>
+      <label for="claim-pw" data-t="pw.label"></label>
+      <input id="claim-pw" type="password" autocomplete="new-password" maxlength="128" />
+      <label for="claim-pw2" data-t="pw.again"></label>
+      <input id="claim-pw2" type="password" autocomplete="new-password" maxlength="128" />
+      <p class="hint" data-t="pw.rule"></p>
+      <label class="check"><input type="checkbox" data-show="claim-pw claim-pw2" /><span data-t="pw.show"></span></label>
+      <div class="err" id="claim-err" role="alert" hidden></div>
+      <button class="btn primary block" type="submit" id="claim-go" data-t="claim.go"></button>
+    </form>
+
+    <!-- 2. Save the recovery code (shown once) -->
+    <section id="v-recovery" hidden>
+      <h1 id="rec-title" data-t="rec.title"></h1>
+      <p class="lead" id="rec-lead" data-t="rec.lead"></p>
+      <div class="codebox" id="rec-code" role="group" data-aria="rec.code_aria"></div>
+      <div class="row">
+        <button class="btn" type="button" id="rec-download" data-t="rec.download"></button>
+        <button class="btn" type="button" id="rec-print" data-t="rec.print"></button>
+        <button class="btn quiet" type="button" id="rec-copy" data-t="rec.copy"></button>
+      </div>
+      <label class="check"><input type="checkbox" id="rec-saved" /><span data-t="rec.saved"></span></label>
+      <div class="err" id="rec-err" role="alert" hidden></div>
+      <button class="btn primary block" type="button" id="rec-open" data-t="rec.open" disabled></button>
+    </section>
+
+    <!-- 2b. The page was closed before the code was saved -->
+    <section id="v-lost" hidden>
+      <h1 data-t="lost.title"></h1>
+      <p class="lead" data-t="lost.lead"></p>
+      <p class="err" id="lost-err" role="alert" hidden></p>
+      <button class="btn primary block" type="button" id="lost-go" data-t="lost.go"></button>
+      <a class="link" href="/login" data-t="signin.link"></a>
+    </section>
+
+    <!-- 3. Forgot password (recovery code) and 4. one-time reset link -->
+    <form id="v-forgot" hidden novalidate>
+      <h1 id="f-title" data-t="forgot.title"></h1>
+      <p class="lead" id="f-lead" data-t="forgot.lead"></p>
+      <div id="f-code-row">
+        <label for="f-code" data-t="forgot.code"></label>
+        <input id="f-code" class="mono" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="120" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" />
+        <p class="hint" data-t="forgot.code_hint"></p>
+      </div>
+      <label for="f-pw" data-t="pw.new"></label>
+      <input id="f-pw" type="password" autocomplete="new-password" maxlength="128" />
+      <label for="f-pw2" data-t="pw.again"></label>
+      <input id="f-pw2" type="password" autocomplete="new-password" maxlength="128" />
+      <p class="hint" data-t="pw.rule"></p>
+      <label class="check"><input type="checkbox" data-show="f-pw f-pw2" /><span data-t="pw.show"></span></label>
+      <div class="err" id="f-err" role="alert" hidden></div>
+      <button class="btn primary block" type="submit" id="f-go" data-t="forgot.go"></button>
+      <a class="link" href="/login" data-t="back.signin"></a>
+    </form>
+
+    <section id="v-done" hidden>
+      <h1 data-t="done.title"></h1>
+      <p class="lead" id="done-lead"></p>
+      <a class="btn primary block" href="/login" data-t="signin.link"></a>
+    </section>
+  </main>
+
+  <div id="print-sheet" aria-hidden="true"><h2 id="ps-title"></h2><p id="ps-lead"></p><div class="pc" id="ps-code"></div><p id="ps-date"></p></div>
+
+  <script>
+  (function () {
+    "use strict";
+    // ---- Words. Every sentence is a key, so a language is one more table. Missing keys fall back to English. ----
+    var T = {
+      en: {
+        "wait": "One moment.",
+        "claim.title": "Set up your server",
+        "claim.lead": "Enter the claim code from your setup page, or from the screen where you installed it. Then choose a password. Until you do, nobody else can use this server.",
+        "claim.code": "Claim code", "claim.code_hint": "16 letters and numbers, in four groups of four. Dashes and spaces don't matter.",
+        "claim.go": "Claim this server",
+        "pw.label": "Choose a password", "pw.new": "Choose a new password", "pw.again": "Type it again", "pw.show": "Show passwords",
+        "pw.rule": "At least 10 characters, and not a common password. Three or four random words work well.",
+        "err.wrong": "That didn't work. Check what you typed and try again.",
+        "err.mismatch": "The two passwords are not the same.",
+        "err.locked": "Too many tries. Wait {when} and try again.",
+        "err.net": "Can't reach the server. Check your connection and try again.",
+        "err.notnow": "This server is already set up.",
+        "err.signin": "Please sign in again.",
+        "err.bad": "Something went wrong. Try again.",
+        "weak.intro": "Choose a stronger password:",
+        "weak.short": "Use at least 10 characters.", "weak.long": "Use 128 characters or fewer.",
+        "weak.common": "That password is too common.", "weak.simple": "That password is too simple: repeated or in a row.",
+        "weak.name": "Don't put the product name in your password.",
+        "when.soon": "a moment", "when.min": "{n} minutes", "when.min1": "1 minute", "when.hour": "an hour",
+        "rec.title": "Save your recovery code",
+        "rec.lead": "If you forget your password, this code is the way back in. It is shown once, and the server keeps only a scrambled copy. Keep it somewhere safe, not on this server.",
+        "rec.lead_new": "Your password was changed. This is your new recovery code. The old one no longer works. It is shown once.",
+        "rec.code_aria": "Your recovery code",
+        "rec.download": "Download", "rec.print": "Print", "rec.copy": "Copy", "rec.copied": "Copied",
+        "rec.saved": "I saved it somewhere safe", "rec.open": "Open the app",
+        "rec.file_title": "{product} recovery code",
+        "rec.file_how": "On the sign-in page choose \"Forgot password\" and enter this code. Keep it private: anyone with this code and your server's address can set a new password.",
+        "rec.file_made": "Made on {date}",
+        "lost.title": "Your recovery code was not saved", "lost.lead": "This code was never confirmed. Make a new one, and the old one stops working.",
+        "lost.go": "Make a new recovery code",
+        "signin.link": "Sign in", "back.signin": "Back to sign in",
+        "forgot.title": "Reset your password",
+        "forgot.lead": "Enter your recovery code and choose a new password. Your Bots, notes, files and keys are not touched. Everyone is signed out.",
+        "forgot.code": "Recovery code", "forgot.code_hint": "24 letters and numbers, in six groups of four. Dashes and spaces don't matter.",
+        "forgot.go": "Reset password",
+        "reset.title": "Choose a new password",
+        "reset.lead": "This one-time link came from the screen where you installed it. Your Bots, notes, files and keys are not touched. Everyone is signed out.",
+        "reset.go": "Save new password",
+        "reset.nolink": "This link is not complete. Open the whole link again, or make a new one on the server.",
+        "done.title": "You are set",
+        "done.lead": "Sign in with your password."
+      },
+      es: {
+        "wait": "Un momento.",
+        "claim.title": "Configura tu servidor",
+        "claim.lead": "Escribe el código de reclamo de tu página de instalación, o de la pantalla donde lo instalaste. Después elige una contraseña. Hasta entonces, nadie más puede usar este servidor.",
+        "claim.code": "Código de reclamo", "claim.code_hint": "16 letras y números, en cuatro grupos de cuatro. Los guiones y espacios no importan.",
+        "claim.go": "Reclamar este servidor",
+        "pw.label": "Elige una contraseña", "pw.new": "Elige una contraseña nueva", "pw.again": "Escríbela otra vez", "pw.show": "Mostrar contraseñas",
+        "pw.rule": "Al menos 10 caracteres, y que no sea una contraseña común. Tres o cuatro palabras al azar funcionan bien.",
+        "err.wrong": "No funcionó. Revisa lo que escribiste e inténtalo de nuevo.",
+        "err.mismatch": "Las dos contraseñas no son iguales.",
+        "err.locked": "Demasiados intentos. Espera {when} e inténtalo de nuevo.",
+        "err.net": "No se puede llegar al servidor. Revisa tu conexión e inténtalo de nuevo.",
+        "err.notnow": "Este servidor ya está configurado.",
+        "err.signin": "Inicia sesión de nuevo.",
+        "err.bad": "Algo salió mal. Inténtalo de nuevo.",
+        "weak.intro": "Elige una contraseña más fuerte:",
+        "weak.short": "Usa al menos 10 caracteres.", "weak.long": "Usa 128 caracteres o menos.",
+        "weak.common": "Esa contraseña es demasiado común.", "weak.simple": "Esa contraseña es demasiado simple: repetida o en secuencia.",
+        "weak.name": "No pongas el nombre del producto en tu contraseña.",
+        "when.soon": "un momento", "when.min": "{n} minutos", "when.min1": "1 minuto", "when.hour": "una hora",
+        "rec.title": "Guarda tu código de recuperación",
+        "rec.lead": "Si olvidas tu contraseña, este código es la forma de volver a entrar. Se muestra una sola vez, y el servidor guarda solo una copia revuelta. Guárdalo en un lugar seguro, no en este servidor.",
+        "rec.lead_new": "Tu contraseña cambió. Este es tu nuevo código de recuperación. El anterior ya no funciona. Se muestra una sola vez.",
+        "rec.code_aria": "Tu código de recuperación",
+        "rec.download": "Descargar", "rec.print": "Imprimir", "rec.copy": "Copiar", "rec.copied": "Copiado",
+        "rec.saved": "Lo guardé en un lugar seguro", "rec.open": "Abrir la app",
+        "rec.file_title": "Código de recuperación de {product}",
+        "rec.file_how": "En la página de inicio de sesión elige \"Olvidé mi contraseña\" y escribe este código. Mantenlo privado: quien tenga este código y la dirección de tu servidor puede crear una contraseña nueva.",
+        "rec.file_made": "Creado el {date}",
+        "lost.title": "No se guardó tu código de recuperación", "lost.lead": "Este código nunca se confirmó. Crea uno nuevo y el anterior dejará de funcionar.",
+        "lost.go": "Crear un código de recuperación nuevo",
+        "signin.link": "Iniciar sesión", "back.signin": "Volver a iniciar sesión",
+        "forgot.title": "Restablece tu contraseña",
+        "forgot.lead": "Escribe tu código de recuperación y elige una contraseña nueva. Tus Bots, notas, archivos y claves no se tocan. Se cierra la sesión de todos.",
+        "forgot.code": "Código de recuperación", "forgot.code_hint": "24 letras y números, en seis grupos de cuatro. Los guiones y espacios no importan.",
+        "forgot.go": "Restablecer contraseña",
+        "reset.title": "Elige una contraseña nueva",
+        "reset.lead": "Este enlace de un solo uso vino de la pantalla donde lo instalaste. Tus Bots, notas, archivos y claves no se tocan. Se cierra la sesión de todos.",
+        "reset.go": "Guardar contraseña nueva",
+        "reset.nolink": "Este enlace está incompleto. Abre el enlace completo de nuevo, o crea uno nuevo en el servidor.",
+        "done.title": "Listo",
+        "done.lead": "Inicia sesión con tu contraseña."
+      }
+    };
+    var q = new URLSearchParams(location.search);
+    var LANG = (q.get("lang") || navigator.language || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en";
+    document.documentElement.lang = LANG;
+    var PRODUCT = document.title;
+    function t(key, vars) {
+      var s = (T[LANG] && T[LANG][key]) || T.en[key] || key;
+      return s.replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ""; });
+    }
+    document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = t(el.getAttribute("data-t")); });
+    document.querySelectorAll("[data-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-aria"))); });
+
+    var $ = function (id) { return document.getElementById(id); };
+    function show(id) {
+      ["v-wait", "v-claim", "v-recovery", "v-lost", "v-forgot", "v-done"].forEach(function (v) { $(v).hidden = v !== id; });
+      var f = $(id).querySelector("input:not([type=checkbox]), button.primary");
+      if (f && id !== "v-recovery") try { f.focus({ preventScroll: true }); } catch (e) {}
+    }
+    document.querySelectorAll("input[data-show]").forEach(function (box) {
+      box.addEventListener("change", function () {
+        box.getAttribute("data-show").split(" ").forEach(function (id) { $(id).type = box.checked ? "text" : "password"; });
+      });
+    });
+    function when(secs) {
+      if (secs < 45) return t("when.soon");
+      var m = Math.ceil(secs / 60);
+      return m >= 60 ? t("when.hour") : m === 1 ? t("when.min1") : t("when.min", { n: m });
+    }
+    function say(box, lines) {
+      box.textContent = "";
+      var first = document.createElement("div"); first.textContent = lines[0]; box.appendChild(first);
+      if (lines.length > 1) { var ul = document.createElement("ul"); lines.slice(1).forEach(function (l) { var li = document.createElement("li"); li.textContent = l; ul.appendChild(li); }); box.appendChild(ul); }
+      box.hidden = false;
+    }
+    // Turn what the server answered into plain words. A wrong code, wrong recovery code and wrong link all read the same.
+    function problem(box, status, body) {
+      body = body || {};
+      if (status === 429 || body.error === "locked") return say(box, [t("err.locked", { when: when(body.retry_after || 60) })]);
+      if (status === 422 && body.error === "weak") return say(box, [t("weak.intro")].concat((body.rules || []).map(function (r) { return t("weak." + r); })));
+      if (status === 403) return say(box, [t("err.wrong")]);
+      if (status === 409) return say(box, [t("err.notnow")]);
+      if (status === 401) return say(box, [t("err.signin")]);
+      say(box, [t("err.bad")]);
+    }
+    function post(path, data) {
+      return fetch(path, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data || {}) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; }); });
+    }
+    function busy(btn, on) { btn.disabled = on; }
+
+    // ---- Recovery code screen ----
+    var code = "";
+    function showCode(c, isNew) {
+      code = c;
+      $("rec-title").textContent = t("rec.title");
+      $("rec-lead").textContent = isNew ? t("rec.lead_new") : t("rec.lead");
+      var box = $("rec-code"); box.textContent = "";
+      c.split("-").forEach(function (g) { var s = document.createElement("span"); s.textContent = g; box.appendChild(s); });
+      $("rec-saved").checked = false; $("rec-open").disabled = true; $("rec-err").hidden = true;
+      $("ps-title").textContent = t("rec.file_title", { product: PRODUCT });
+      $("ps-lead").textContent = t("rec.file_how");
+      $("ps-code").textContent = c;
+      $("ps-date").textContent = t("rec.file_made", { date: new Date().toLocaleDateString(LANG) });
+      show("v-recovery");
+    }
+    $("rec-saved").addEventListener("change", function () { $("rec-open").disabled = !$("rec-saved").checked; });
+    $("rec-download").addEventListener("click", function () {
+      var body = t("rec.file_title", { product: PRODUCT }) + "\n" + t("rec.file_made", { date: new Date().toLocaleDateString(LANG) }) + "\n\n" + code + "\n\n" + t("rec.file_how") + "\n";
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
+      a.download = "recovery-code.txt"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    });
+    $("rec-print").addEventListener("click", function () { window.print(); });
+    $("rec-copy").addEventListener("click", function () {
+      var done = function () { $("rec-copy").textContent = t("rec.copied"); setTimeout(function () { $("rec-copy").textContent = t("rec.copy"); }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () {});
+    });
+    $("rec-open").addEventListener("click", function () {
+      busy($("rec-open"), true);
+      post("/claim/saved").then(function (r) {
+        if (r.status === 200) { code = ""; location.replace("/"); }
+        else { busy($("rec-open"), false); problem($("rec-err"), r.status, r.body); }
+      }, function () { busy($("rec-open"), false); say($("rec-err"), [t("err.net")]); });
+    });
+
+    // ---- Claim ----
+    $("v-claim").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var err = $("claim-err"); err.hidden = true;
+      if ($("claim-pw").value !== $("claim-pw2").value) return say(err, [t("err.mismatch")]);
+      busy($("claim-go"), true);
+      post("/claim", { code: $("claim-code").value, password: $("claim-pw").value }).then(function (r) {
+        busy($("claim-go"), false);
+        if (r.status === 200 && r.body.recovery_code) { $("claim-pw").value = $("claim-pw2").value = ""; showCode(r.body.recovery_code, false); }
+        else problem(err, r.status, r.body);
+      }, function () { busy($("claim-go"), false); say(err, [t("err.net")]); });
+    });
+
+    // ---- Page was closed before the recovery code was saved ----
+    $("lost-go").addEventListener("click", function () {
+      busy($("lost-go"), true);
+      post("/claim/new-code").then(function (r) {
+        busy($("lost-go"), false);
+        if (r.status === 200 && r.body.recovery_code) showCode(r.body.recovery_code, false);
+        else problem($("lost-err"), r.status, r.body);
+      }, function () { busy($("lost-go"), false); say($("lost-err"), [t("err.net")]); });
+    });
+
+    // ---- Forgot password (recovery code) / reset link (token in the address after #) ----
+    var path = location.pathname;
+    function initForgot(isLink) {
+      var token = isLink ? decodeURIComponent((location.hash || "").slice(1)).trim() : "";
+      $("f-title").textContent = t(isLink ? "reset.title" : "forgot.title");
+      $("f-lead").textContent = t(isLink ? "reset.lead" : "forgot.lead");
+      $("f-go").textContent = t(isLink ? "reset.go" : "forgot.go");
+      $("f-code-row").hidden = isLink;
+      show("v-forgot");
+      if (isLink && !token) { $("f-go").disabled = true; say($("f-err"), [t("reset.nolink")]); }
+      $("v-forgot").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var err = $("f-err"); err.hidden = true;
+        if ($("f-pw").value !== $("f-pw2").value) return say(err, [t("err.mismatch")]);
+        busy($("f-go"), true);
+        var req = isLink ? post("/claim/reset", { token: token, password: $("f-pw").value }) : post("/claim/forgot", { code: $("f-code").value, password: $("f-pw").value });
+        req.then(function (r) {
+          busy($("f-go"), false);
+          if (r.status === 200 && r.body.recovery_code) {
+            $("f-pw").value = $("f-pw2").value = ""; $("f-code").value = "";
+            if (isLink) history.replaceState(null, "", location.pathname);
+            showCode(r.body.recovery_code, true);
+          } else problem(err, r.status, r.body);
+        }, function () { busy($("f-go"), false); say(err, [t("err.net")]); });
+      });
+    }
+
+    // ---- Start: ask the server what stage it is in ----
+    show("v-wait");
+    fetch("/claim/status", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (s) {
+      var stage = s && s.stage;
+      if (path === "/forgot") return stage === "ready" ? initForgot(false) : location.replace("/claim");
+      if (path === "/reset") return stage === "unclaimed" ? location.replace("/claim") : initForgot(true);
+      if (stage === "unclaimed") return show("v-claim");
+      if (stage === "recovery") return show("v-lost");
+      location.replace("/login");
+    }).catch(function () { show("v-claim"); say($("claim-err"), [t("err.net")]); });
+  })();
+  </script>
+</body>
+</html>

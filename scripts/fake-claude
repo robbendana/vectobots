@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+// A stand-in for the Claude Code CLI, for tests only. botd runs it as "claude" when
+// scripts/dev-server.sh puts it first on PATH. It speaks the same stream-json format.
+//
+// What it does with the message it gets:
+//   !nothing                 replies exactly NOTHING (a routine with nothing new)
+//   !sh <command>            runs the command (e.g. botctl ...) and replies with its output
+//   !tool <Tool> <json>      sends the tool call through the approval hook (botctl review)
+//                            and replies with the decision, like a real pre-tool hook
+//   !silent                  says nothing at all (no chat bubble)
+//   !fail                    reports an error
+//   !failwith <text>         reports an error whose text is exactly <text> (for "a real failure that says Stopped")
+//   !slow <secs>             waits, then replies "Slow done" (a run that is still going for a while)
+//   !limits <5h> <7d>        first reports a subscription sign-in and the plan's 5-hour and weekly use (0 to 1), like Claude Code's
+//                            rate_limit_event; the rest of the message is handled as usual
+//   !refuse                  the run is refused at the usage limit (status rejected, resets in an hour), like a real refusal
+//   anything else            replies "Echo: <message>"
+// Several ! lines can be combined, one per line.
+const { execSync, spawnSync } = require("child_process");
+const args = process.argv.slice(2);
+if (args.includes("--version")) { console.log("0.0.0 (fake-claude)"); process.exit(0); }
+const dash = args.indexOf("--");
+const sid = (() => { const i = args.findIndex((a) => a === "--session-id" || a === "--resume"); return i >= 0 ? args[i + 1] : "fake"; })();
+const out = (o) => process.stdout.write(JSON.stringify(o) + "\n");
+const say = (text) => out({ type: "assistant", session_id: sid, message: { content: [{ type: "text", text }] } });
+const botctl = process.env.BOTCTL || "botctl";
+
+// Demo mode (the screenshot run sets FAKE_CLAUDE_DEMO=1): each run takes a moment and costs a believable amount,
+// the same for the same message. Off by default, so tests see the same fast, cheap runs as before.
+const demo = process.env.FAKE_CLAUDE_DEMO === "1";
+
+function runPrompt(prompt, exitOnFatal) {
+const seed = [...prompt].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
+if (demo) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400 + (seed % 4) * 350);
+
+const limitsAsked = /(?:^|\n)\s*!limits ([\d.]+) ([\d.]+)/.exec(prompt);
+const refuse = /!refuse\b/.test(prompt);
+if (limitsAsked || refuse) {
+  const now = Math.floor(Date.now() / 1000);
+  const [h5, d7] = refuse ? [1, 0.9] : [parseFloat(limitsAsked[1]), parseFloat(limitsAsked[2])];
+  const st = refuse ? "rejected" : "allowed";
+  out({ type: "system", subtype: "init", session_id: sid, apiKeySource: "none" });
+  out({ type: "rate_limit_event", rate_limit_info: { status: st, resetsAt: now + 3600, rateLimitType: "five_hour", unifiedWindows: { five_hour: { utilization: h5, resetsAt: now + 3600, status: st }, seven_day: { utilization: d7, resetsAt: now + 4 * 86400, status: "allowed" } } } });
+}
+if (refuse) {
+  out({ type: "result", is_error: true, result: "Claude AI usage limit reached" });
+  if (exitOnFatal) process.exit(0);
+  return;
+}
+// Huddle runs (the server's run message starts with `(Huddle "...`): the fake Bot does what a real one would, with botctl, as scripted in
+// <tmpdir>/fake-claude-huddle-<port>.json (the checks write it): { delayMs, pick: "Scout,Muse", answers: { <botId>: [{position, line}, ...] },
+// conclude: ["...", ...] }. Each list is used from the front, one entry per run. No script: pick everybody, "agrees", a short answer.
+const huddle = /^\(Huddle "/.test(prompt) ? (() => {
+  const fs = require("fs"), file = require("path").join(require("os").tmpdir(), `fake-claude-huddle-${(/:(\d+)\/?$/.exec(process.env.BOT_API || "") || [])[1] || "x"}.json`);
+  let script = {}; try { script = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
+  // Entries are used in order, counted in a small file per list, so Bots running at the same moment never touch each other's count.
+  const take = (list, dflt, key) => { const cf = `${file}.${String(key).replace(/[^\w-]/g, "_")}.n`; let n = 0; try { n = Number(fs.readFileSync(cf, "utf8")) || 0; } catch {} if (Array.isArray(list) && n < list.length) { try { fs.writeFileSync(cf, String(n + 1)); } catch {} return list[n]; } return dflt; };
+  if (script.delayMs) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, script.delayMs);
+  const name = JSON.parse(/huddle (?:pick|answer|conclude) (".*?")/.exec(prompt)?.[1] || '""');
+  const sh = (...a) => { const r = spawnSync(botctl, a, { encoding: "utf8", env: process.env, timeout: 60000 }); const o = ((r.stdout || "") + (r.stderr || "")).trim() || "(no output)"; try { fs.appendFileSync(file + ".log", `${a.slice(0, 2).join(" ")} => ${o}\n`); } catch {} return o; };
+  const roster = /Choose which of these Bots to ask, only those the question needs: (.*?)\.\n/.exec(prompt)?.[1];
+  if (roster) return sh("huddle", "pick", name, "--bots", script.pick || roster.split(", ").join(","));
+  if (/Give your position and one short line/.test(prompt)) {
+    const mine = script.answers && script.answers[process.env.BOT_ID];
+    const a = take(mine, { position: "agrees", line: "Fine by me." }, process.env.BOT_ID);
+    if (a.silent) return "(no answer)";
+    const out1 = sh("huddle", "answer", name, "--position", a.position, "--line", a.line);
+    return /Too long/.test(out1) && a.retryLine ? sh("huddle", "answer", name, "--position", a.position, "--line", a.retryLine) : out1;
+  }
+  if (/Write the one answer for the owner/.test(prompt)) {
+    const c = take(script.conclude, "Do it this week, then check back. Keep it small.", "conclude");
+    if (c === null) return "(no conclusion)";
+    return sh("huddle", "conclude", name, "--answer", c);
+  }
+  return "Echo: huddle";
+})() : null;
+
+// Group chat runs (the server's run message starts with `(Group chat "...`): the fake Bot posts one scripted line with botctl, as scripted in
+// <tmpdir>/fake-claude-group-<port>.json: { says: { <botId>: ["text", "!pass", ...] } }, used from the front, one entry per run. No script: "Okay."
+const group = /^\(Group chat "/.test(prompt) ? (() => {
+  const fs = require("fs"), file = require("path").join(require("os").tmpdir(), `fake-claude-group-${(/:(\d+)\/?$/.exec(process.env.BOT_API || "") || [])[1] || "x"}.json`);
+  let script = {}; try { script = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
+  const name = /^\(Group chat "(.*?)"\./.exec(prompt)?.[1] || "";
+  const cf = `${file}.${String(process.env.BOT_ID).replace(/[^\w-]/g, "_")}.n`; let n = 0; try { n = Number(fs.readFileSync(cf, "utf8")) || 0; } catch {}
+  const list = script.says && script.says[process.env.BOT_ID];
+  const text = Array.isArray(list) && n < list.length ? list[n] : "Okay.";
+  try { fs.writeFileSync(cf, String(n + 1)); } catch {}
+  const sh = (...a) => { const r = spawnSync(botctl, a, { encoding: "utf8", env: process.env, timeout: 60000 }); return ((r.stdout || "") + (r.stderr || "")).trim() || "(no output)"; };
+  if (script.delay) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(script.delay) * 1000);
+  if (text === "!pass") return sh("group", "pass", name);
+  // "!tag <Bot> :: <words>": hand the work to that Bot, as a Lead does. "!sh <command>": do real work with a shell command (for example
+  // botctl code write), then say the first line of what it printed, as a Builder does.
+  if (text.startsWith("!tag ")) { const [who, ...words] = text.slice(5).split(" :: "); return sh("group", "say", name, "--text", words.join(" :: ") || "Please take this.", "--tag", who.trim()); }
+  if (text.startsWith("!sh ")) { const r = spawnSync("bash", ["-c", text.slice(4)], { encoding: "utf8", env: process.env, timeout: 120000 }); const o = ((r.stdout || "") + (r.stderr || "")).trim().split("\n").pop() || "(no output)"; return sh("group", "say", name, "--text", `Done: ${o}`.slice(0, 280)); }
+  // In a burst a message needs exactly one addressee (--tag); the summary run has none.
+  if (/A BURST is going/.test(prompt) && !/The burst is over/.test(prompt)) {
+    const me = /You are (.*?)\. Members: /.exec(prompt)?.[1], members = (/Members: (.*?)\. The lead is /.exec(prompt)?.[1] || "").split(", ");
+    const other = members.find((m) => m && m !== me);
+    if (other) return sh("group", "say", name, "--text", text, "--tag", other);
+  }
+  return sh("group", "say", name, "--text", text);
+})() : null;
+
+const lines = prompt.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("!") && !l.startsWith("!limits "));
+const failwith = /(?:^|\n)\s*!failwith (.+)/.exec(prompt);
+const slow = /(?:^|\n)\s*!slow ([\d.]+)/.exec(prompt);
+if (failwith) {
+  out({ type: "result", is_error: true, result: failwith[1].trim() });
+  if (exitOnFatal) process.exit(0);
+  return;
+} else if (slow) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, parseFloat(slow[1]) * 1000);
+  say("Slow done");
+} else if (/!nothing\b/.test(prompt)) {
+  say("NOTHING");
+} else if (/!silent\b/.test(prompt)) {
+  // no chat bubble at all (the message became a job, or went to another Bot)
+} else if (/!fail\b/.test(prompt)) {
+  out({ type: "result", is_error: true, result: "Fake failure for a test." });
+  if (exitOnFatal) process.exit(0);
+  return;
+} else if (/Write ONE card for the owner/.test(prompt)) {
+  // A Today feed topic: a canned card, so tests and pictures have something to show.
+  const t = /about this topic: (.*?)\. Where to look/.exec(prompt)?.[1] || "this topic";
+  if (/Coca/.test(t)) {
+    say(`HEADLINE: Coca-Cola opens a new bottling plant,\nSUMMARY: and tests a lower-sugar recipe.\nCOLOR: #e41e2b\nITEM: link | Coca-Cola's new campaign, in pictures | coca-cola.com | 2026-11-22 |\nLINK: https://www.coca-cola.com\nITEM: link | How the company makes its drinks | coca-colacompany.com | 2026-11-21 |\nLINK: https://www.coca-colacompany.com\nITEM: link | Bottling partners add jobs in Mexico | reuters.com | 2026-11-20 |\nLINK: https://www.reuters.com`);
+  } else if (/Space/.test(t)) {
+    say(`HEADLINE: A new image from deep space,\nSUMMARY: and a full mission story on video.\nCOLOR: #0b3d91\nITEM: link | A new view from the space agency | nasa.gov | 2026-11-22 |\nLINK: https://www.nasa.gov\nITEM: link | Europe's space news | esa.int | 2026-11-21 |\nLINK: https://www.esa.int\nITEM: video | Inside a space mission | NASA | 2026-11-20 | 12:04\nLINK: https://www.nasa.gov/multimedia`);
+  } else if (/Pics/.test(t)) {
+    // Real sites, so the picture fetch can be seen working (the dev server has it off unless BOTD_FEED_PICS is unset).
+    say(`HEADLINE: Open models and a new look from space\nSUMMARY: Three pages with pictures.\nCOLOR: #111111\nITEM: link | OpenAI shows new models | openai.com | 2026-11-22 |\nLINK: https://openai.com\nITEM: link | Open weights, explained | huggingface.co | 2026-11-21 |\nLINK: https://huggingface.co/blog\nITEM: video | A new image from space | NASA | 2026-11-20 | 12:04\nLINK: https://www.nasa.gov`);
+  } else
+  say(`HEADLINE: Three labs shipped open weights this week\nSUMMARY: Smaller models now match last year's best on common tests, and two can run on a laptop.\nCOLOR: #7c4fd6\nITEM: link | Three labs release open weights | example.com | 2026-11-21 | Open model\nLINK: https://example.com/open-models\nITEM: video | A small model on a laptop, shown live | example.org | 2026-11-20 | 12:04\nLINK: https://example.org/video\nITEM: post | @thinkymachines | X | 2026-11-19 | 447K\nTEXT: Inkling 2 Mini runs on a laptop. Weights are open.\nLINK: https://example.org/post\nITEM: link | Report: smaller models catch up | example.org | 2026-11-18 |\nLINK: https://example.org/report`);
+} else if (/Write the owner's brief/.test(prompt)) {
+  // A real Bot often says what it is about to do before it writes the brief: that first line must never be taken for the brief.
+  say("I'll check the briefing feed for anything worth flagging.");
+  say("LINE: Today: Two calls and one deadline, the grant draft is due at 5.\nLINE: Money: Spending is under your limit for the month.\nLINE: Watch: A new open model was released this morning.\nSOURCES: https://example.com/brief");
+} else if (huddle !== null) {
+  say(huddle);
+} else if (group !== null) {
+  say(group);
+} else if (lines.length) {
+  const replies = [];
+  for (const l of lines) {
+    if (l.startsWith("!sh ")) {
+      const r = spawnSync("bash", ["-c", l.slice(4)], { encoding: "utf8", env: process.env, timeout: 600000 });
+      replies.push(((r.stdout || "") + (r.stderr || "")).trim() || "(no output)");
+    } else if (l.startsWith("!tool ")) {
+      const rest = l.slice(6).trim();
+      const sp = rest.indexOf(" ");
+      const tool = sp < 0 ? rest : rest.slice(0, sp);
+      let input = {};
+      try { input = sp < 0 ? {} : JSON.parse(rest.slice(sp + 1)); } catch { replies.push("Bad JSON after !tool"); continue; }
+      out({ type: "assistant", session_id: sid, message: { content: [{ type: "tool_use", name: tool, input }] } });
+      const r = spawnSync(botctl, ["review"], { input: JSON.stringify({ tool_name: tool, tool_input: input }), encoding: "utf8", env: process.env, timeout: 1900000 });
+      let decision = "deny", reason = "";
+      try { const h = JSON.parse(r.stdout).hookSpecificOutput; decision = h.permissionDecision; reason = h.permissionDecisionReason || ""; } catch {}
+      replies.push(`${tool}: ${decision}${reason ? ` (${reason})` : ""}`);
+    }
+  }
+  say(replies.join("\n\n"));
+} else {
+  // A request that carries the Bot's own commands is echoed whole, so the tests can check what the Bot was told (the chat shows only a plain line).
+  say(`Echo: ${prompt.slice(0, /botctl /.test(prompt) ? 3000 : 200)}`);
+}
+// Like Claude Code, total_cost_usd is the session's running total (a resumed session keeps counting): this run's part is added to
+// what the session had. botd keeps only the difference (Db::session_cost_delta), so each run still costs its own part.
+const runCost = demo ? Math.round((0.06 + (seed % 70) / 100) * 100) / 100 : 0.0012;
+const costFile = require("path").join(require("os").tmpdir(), `fake-claude-cost-${String(sid).replace(/[^\w-]/g, "_")}`);
+let total = runCost;
+if (sid !== "fake") try { total += Number(require("fs").readFileSync(costFile, "utf8")) || 0; } catch {}
+if (sid !== "fake") try { require("fs").writeFileSync(costFile, String(total)); } catch {}
+out({ type: "result", is_error: false, session_id: sid, total_cost_usd: Math.round(total * 1e6) / 1e6, usage: { input_tokens: 120, output_tokens: 30 } });
+}
+
+if (dash < 0 && args.includes("--input-format")) {
+  const rl = require("readline").createInterface({ input: process.stdin, crlfDelay: Infinity });
+  (async () => {
+    for await (const line of rl) {
+      if (!line.trim()) continue;
+      let msg;
+      try { msg = JSON.parse(line); } catch { continue; }
+      if (args.includes("--replay-user-messages") && msg.uuid) {
+        out({ type: "user", uuid: msg.uuid, session_id: sid, isReplay: true, message: msg.message });
+      }
+      runPrompt(String(msg?.message?.content || ""), false);
+    }
+  })();
+} else {
+  runPrompt(dash >= 0 ? args.slice(dash + 1).join(" ") : "", true);
+}

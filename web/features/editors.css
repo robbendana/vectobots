@@ -1,0 +1,22 @@
+/* The Doc and Sheet editors: one quiet bar of icon buttons, a Find bar, and a status line. Original; sober; no motion. Button look comes from controls.css (.k-ibtn). */
+.ed-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .125rem .125rem; }
+.ed-g { display: inline-flex; align-items: center; gap: .125rem; flex: none; }
+.ed-sep { width: 1px; height: 1.25rem; background: var(--line-2); margin: 0 .375rem; flex: none; }
+.ed-gap { flex: 1 1 0; min-width: .25rem; }
+.ed-b { position: relative; }
+.ed-b::after { content: ""; position: absolute; inset: -4px -2px; } /* an unseen strip: the tap area grows, the button does not */
+.ed-b.done { background: var(--text); color: var(--bg-1); }
+.ed-b.done:hover { background: var(--text); color: var(--bg-1); opacity: .88; }
+.ed-find { display: flex; align-items: center; gap: .25rem; padding: .25rem 0 .125rem; flex: 1 0 100%; }
+.ed-find[hidden] { display: none; }
+.ed-find input { flex: 1; min-width: 0; height: var(--c-h); }
+.ed-n { color: var(--text-3); font-size: .8125rem; font-variant-numeric: tabular-nums; min-width: 2.75rem; text-align: center; }
+.ed-foot { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: .75rem; padding: .375rem .75rem; border-top: 1px solid var(--line-2); font-size: .8125rem; color: var(--text-3); background: var(--bg-1); font-variant-numeric: tabular-nums; }
+.ed-foot .dx-st { flex: 1; min-width: 0; margin: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+::highlight(ed-find) { background-color: rgba(214, 170, 60, .38); color: inherit; }
+::highlight(ed-find-cur) { background-color: rgba(214, 140, 40, .75); color: inherit; }
+td.sx-hit { background: rgba(214, 170, 60, .3) !important; }
+td.sx-hitc { background: rgba(214, 140, 40, .6) !important; }
+@media (max-width: 760px) { .ed-bar { gap: .25rem .125rem; } .dx-row1 > .dx-fmt { flex: 1 0 100%; gap: .125rem; } .dx-row1 > .dx-fmt + .ed-sep { display: none; } }
+.ed-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.ed-find input:focus-visible { outline: 2px solid var(--you); outline-offset: 1px; box-shadow: var(--focus); }

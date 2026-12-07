@@ -1,0 +1,303 @@
+/* Tidy pass, settings area: Settings pages, Costs, Routines, Apps, Vault and the small windows. Rules: see the top of tidy.css. */
+
+/* ---- Windows: the title, the body and the buttons share the same side room (20), the close button's picture sits 20 from the edge. ---- */
+.modal .modal-head { padding-left: 20px; padding-right: 10px; }
+.modal .modal-body { padding-left: 20px; padding-right: 20px; }
+.modal .modal-foot { padding-left: 20px; padding-right: 20px; }
+@media (max-width: 760px) {
+  /* Two buttons share the foot evenly; a lone button fills it. */
+  .modal .modal-foot > .mb-btn, .modal .modal-foot > button { flex: 1 1 0; min-width: 0; }
+}
+
+/* ---- Costs: the title, the notes and the section labels start where the words inside the cards start (14 in from a card); labels' right-hand words end where the cards' words end. ---- */
+.act.wd .wd-h1, .act.wd .wd-planline, .act.wd .wd-sh, .act.wd > details.more > summary, .act.wd .wd-foot, .act.wd .wd-fig { padding-left: 14px; padding-right: 14px; }
+@media (max-width: 760px) {
+  .view-body:has(> .act.wd) { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ---- Routines: a Bot's small face starts on edge 1 (28 on a phone), like the words in the cards below it. ---- */
+.rt-group-head { padding-left: 12px; padding-right: 12px; }
+/* Vault and Apps: the empty message starts where the search box starts. */
+.vt-empty { padding-left: 0; padding-right: 0; }
+
+/* ---- Menus: when some rows have a picture, the rows without one start their words where the others' words start. ---- */
+.k-pop:has(.k-mi > svg) .k-mi:not(:has(> svg)) { padding-left: calc(.625rem + 1rem + .625rem); }
+@media (max-width: 760px) {
+  .k-pop.sheet .k-mi { padding-left: 20px; padding-right: 20px; }
+  .k-pop.sheet:has(.k-mi > svg) .k-mi:not(:has(> svg)) { padding-left: calc(20px + 1.125rem + .625rem); }
+  .k-dialog { padding-left: 20px; padding-right: 20px; }
+}
+
+/* ---- One icon style: every line icon is drawn with the same line thickness and the same few sizes (16, 18, 22). Small ticks and badges keep their heavier line. ---- */
+html svg:not(.face):not(.star):not(.burst-check svg):not(.hd-wtick svg):not(.wd-mark svg):not(.jb-box svg):not(.fc-badge svg):not(.lv-spark):not(.usg-line) { stroke-width: 1.75; }
+html .mp-row svg.i, html .toast svg.i, html .wt-sico .i, html .wt-away-main .i, html .more-row .mr-ico svg, html .mo-ic, html .q-pill svg, html .q-dock svg, html .q-x svg, html [data-q-reply] svg, html .q-ir-b svg, html .mem-search svg, html .cs-sicon svg, html .wd-chev svg, html .wd-back .wd-other svg { stroke-width: 1.75; }
+/* sizes: 14 and 15 become 16; 17 and 20 become 18 */
+html .wall-pill svg.i, html .sbody .mb-card-head svg.i, html .fine svg.i, html .mem-pin svg, html .wd-chev svg, html .snav button svg.i, html .orow > svg.i, html .s-tile svg.i { width: 16px; height: 16px; }
+html .mb-nav-icon svg, html .orow .ico svg.i, html .hd-tick svg, html .mp-row svg.i { width: 18px; height: 18px; }
+/* Small icons (16) use a lighter line so they do not look heavier than the 18 and 22 ones. */
+html .wall-pill svg.i, html .sbody .mb-card-head svg.i, html .fine svg.i, html .mem-pin svg, html .wd-chev svg, html .snav button svg.i, html .orow > svg.i, html .s-tile svg.i { stroke-width: 1.5; }
+
+/* Settings > AI accounts: the choice boxes are 1 rem like the rest of the text, 44 high, a plain fill with a thin line, 8 apart. */
+.ai-sels .s-select { font-size: 1rem; min-height: 44px; height: 44px; background-color: var(--bg); border: 1px solid var(--line-2); font-weight: 400; }
+@media (max-width: 760px) { .ai-sels { gap: 8px; } }
+
+/* ---- Costs on a phone: everything starts on edge 1 (28). The big title is dropped because the bar already says Costs. Money figures stay on one line. ---- */
+.wd-fig .wd-mrow, .wd-fig .wd-fh { white-space: nowrap; }
+@media (max-width: 760px) {
+  html .act.wd .wd-h1 { display: none; }
+  html .act.wd .wd-figs { padding: 0 14px; margin-top: 8px; }
+  html .act.wd .wd-fig { padding-left: 0; padding-right: 0; }
+  html .act.wd .wd-sh, html .act.wd .wd-split .wd-sh { padding-left: 14px; padding-right: 14px; margin-left: 0; margin-right: 0; }
+  html .act.wd .wd-limit { justify-content: flex-start; padding: 0 14px; margin-bottom: 8px; }
+  html .act.wd .wd-limit .mb-btn { margin-right: 0; margin-left: auto; }
+}
+@media (max-width: 760px) {
+  html .act.wd .wd-fig { padding-left: 0 !important; padding-right: 0 !important; }
+  html .act.wd .wd-srow.wd-prow { padding-left: 14px; padding-right: 14px; }
+  html .act.wd .wd-limit .mb-btn { padding-right: 0; }
+}
+@media (min-width: 761px) {
+  html .act.wd .wd-sh, html .act.wd .wd-split .wd-sh, html .act.wd .wd-srow.wd-prow { padding-left: 14px; padding-right: 14px; margin-left: 0; margin-right: 0; }
+}
+
+/* Settings > You on a phone: the photo buttons sit under the words, on the same edge as them. Text boxes in settings use a plain fill with a thin line (not a solid grey block). */
+@media (max-width: 760px) {
+  .pf-photo { flex-wrap: wrap; }
+  .pf-photo .s-acts { flex: 1 1 100%; justify-content: flex-start; margin-left: 84px; }
+}
+.d-card .mb-input:not(select), .d-card input.mb-input, .d-card textarea.mb-input { background-color: var(--bg); border: 1px solid var(--line-2); }
+
+/* Settings on a phone: the page title and the section labels start on edge 1 (28), the same place as the words in the cards. */
+@media (max-width: 760px) {
+  .settings.is-page .s-top, .settings.is-page .st-head, .settings.is-page .s-title { padding-left: 14px; padding-right: 14px; }
+}
+
+/* Every text box and choice box has the same lighter look: the page fill with a thin line (windows, sheets and pages alike). */
+.modal .mb-input:not(:focus), .sheet .mb-input:not(:focus), .d-body .mb-input:not(:focus), .view-body .mb-input:not(:focus), .mb-field input:not(:focus), .mb-field select:not(:focus), .mb-field textarea:not(:focus) { background-color: var(--bg); border: 1px solid var(--line-2); }
+.modal .mb-input:focus, .sheet .mb-input:focus, .d-body .mb-input:focus, .view-body .mb-input:focus, .mb-field input:focus, .mb-field select:focus, .mb-field textarea:focus { background-color: var(--bg); }
+
+/* Fix: the page heading and every section label in Settings start on edge 1 (28) on a phone; the heading had its 14 twice. */
+@media (max-width: 760px) {
+  .settings.is-page .s-title { padding-left: 0; padding-right: 0; }
+  .settings.is-page .mb-section-title, .settings.is-page .d-section, .settings.is-page .eyebrow { padding-left: 14px; padding-right: 14px; }
+}
+/* Fold lines ("Show details", "Check daily spend per Bot", "See what each Bot said") are quiet: 1 rem, regular weight, the second-line grey. */
+details.more > summary, details.ask-fold2 > summary, .wd-fold, .hd-fold { font-size: 1rem; font-weight: 400; color: var(--text-2); }
+details.more > summary span, details.ask-fold2 > summary span { font-weight: 400; }
+
+/* Three weights only: 400, 600, 700. Bold words are 700, never 900. */
+b, strong { font-weight: 700; }
+
+/* Settings on a laptop: tab names and choice boxes are .875 rem; a choice box is wide enough that no option is cut. */
+@media (min-width: 761px) {
+  .settings .snav button, .settings .s-nav button { font-size: .875rem; font-weight: 600; }
+  html .ai-sels .s-select, html select.s-select { font-size: .875rem; min-width: 150px; }
+  html .ai-sels { flex-wrap: wrap; }
+}
+
+/* Costs: a Sprint's name stays on one line (the bar gives way), and an amount like "under $0.01" never breaks. */
+html .act.wd .wd-sname.clamp2 { display: block; -webkit-line-clamp: 1; line-clamp: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .act.wd .wd-srow.link { grid-template-columns: minmax(0, 1.4fr) minmax(48px, 1fr) auto; }
+html .act.wd .wd-samt, html .act.wd .wd-dim, html .act.wd .wd-amt { white-space: nowrap; }
+/* "Used by …" under a plan lists every Bot: it wraps to two lines, then ends in an ellipsis, so the page never scrolls sideways. */
+html .act.wd .wd-prow .wd-sname { min-width: 0; }
+html .act.wd .wd-prow .wd-sname .wd-dim.clamp2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+
+/* AI accounts on a laptop: the Bot's role never breaks in the middle of a word ("Researcher"); the three boxes give way instead. */
+@media (min-width: 761px) {
+  html .ai-sels .s-select { min-width: 0; width: 132px; flex: 0 0 auto; }
+  html .ai-sels .s-select:first-child { width: 168px; }
+  html .srow:has(.ai-sels) > .grow { min-width: 108px; flex: 1 1 108px; }
+  html .srow:has(.ai-sels) .s-data { overflow-wrap: normal; word-break: normal; }
+}
+/* Library: the line under the tiles starts on edge 1, like words inside a card. */
+@media (min-width: 761px) { html .mbf-foot { padding-left: 14px; padding-right: 14px; } }
+
+/* Settings > Activity on a laptop: the search box has its own row; the two filters and "Failed only" share the row under it. */
+@media (min-width: 761px) {
+  html .act-find { flex-wrap: wrap; }
+  html .act-find > .cs-search { flex: 1 1 100%; }
+  html .act-find > .wd-tools { flex: 1 1 100%; flex-wrap: nowrap; height: auto; }
+  html .wd-tools .act-botsel { flex: 1 1 0; min-width: 0; }
+}
+
+/* Review 4: text boxes inside small windows (k-dialog) have the same light box as everywhere; the Vault's empty state has one "Add password" button, not two. */
+.k-dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not(:focus), .k-dialog textarea:not(:focus), .k-dialog select:not(:focus), .k-dialog .mb-input:not(:focus) { background-color: var(--bg); border: 1px solid var(--line-2); box-shadow: none; }
+.vt:has(.vt-empty) .vt-bar [data-act="add"] { display: none; }
+
+/* Costs on a phone: a name is cut only after the bar has shrunk to its minimum. */
+@media (max-width: 760px) {
+  html .act.wd .wd-srow.link { grid-template-columns: minmax(0, max-content) minmax(48px, 1fr) auto; }
+  /* a Bot's row: the name and the bar share the room the same way in every row, so all the bars start at one place */
+  html .act.wd .wd-srow:has(.wd-sav) .wd-sname { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html .act.wd .wd-srow:has(.wd-sav):not(.link) { grid-template-columns: auto minmax(0, 2.4fr) minmax(48px, 1fr) 4.5rem; }
+  html .act.wd .wd-srow:has(.wd-two):not(.link) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  html .act.wd .wd-srow:has(.wd-two) .wd-sname { overflow: visible; white-space: normal; }
+  html .act.wd .wd-srow:has(.wd-two) .cs-m { display: none; }
+  html .act.wd .wd-srow:not(:has(.wd-sav)):not(.link) { grid-template-columns: minmax(0, max-content) minmax(48px, 1fr) auto; }
+  html .act.wd .wd-srow .wd-samt { font-size: 1rem; }
+}
+
+/* Costs on a phone: the three figures at the top (Today, This week, This month) are 1 rem, each inside its column with 8 px or more between them; "under $0.01" may wrap after "under" only as a last resort. */
+@media (max-width: 760px) {
+  html .act.wd .wd-figs { column-gap: 8px; }
+  html .act.wd .wd-fig { min-width: 0; }
+  html .act.wd .wd-fig:not(.wd-plan) .wd-amt { font-size: 1rem; line-height: 1.2; overflow-wrap: normal; }
+}
+
+/* Review 6: the Costs key ("Solid: money you pay", "Striped: work on a plan") starts on the words column (28 on a phone, 351 on a laptop). */
+html .act.wd .wd-key { margin-left: 14px; margin-right: 14px; }
+/* A phone page's top bar ends on the same right edge as the cards (14 from the side). */
+@media (max-width: 760px) { html .app .view-header { padding-right: 14px; } html .app .view-header .view-actions { padding-right: 0; } }
+
+/* ===== Layout fixes (Costs, Settings title) ===== */
+/* Costs: the limit controls are ONE card. The wrapper around them has no box of its own (no border, fill, padding), so the "Limits" card sits on the card edge like every other card. */
+html .act.wd .cs-spend { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; margin: 0 0 24px; }
+html .act.wd .cs-spend .cs-limit { padding: 0; }
+html .act.wd .cs-spend .cs-limit .d-card { margin: 0; }
+/* The stepper is a light box like every other box (page fill, thin line). On a phone it fills the row under its label so it ends on the mirror edge. */
+html .stepper { background-color: var(--bg); border: 1px solid var(--line-2); }
+@media (max-width: 760px) {
+  html .srow:has(.stepper) > .s-acts { flex: 1 1 100%; margin-left: 0; justify-content: stretch; }
+  html .srow:has(.stepper) .stepper { width: 100%; justify-content: space-between; }
+  html .srow:has(.stepper) .stepper input { flex: 1 1 auto; width: auto; min-width: 0; }
+}
+/* N24 tuck audit: a Bot's model and effort sit behind one tap under its AI (the app's thin arrow, like "Check daily spend per Bot"). */
+details.ai-more { border-top: 0; flex-basis: 100%; }
+details.ai-more > summary { position: relative; min-height: 30px; font-size: .875rem; font-weight: 400; color: var(--text-2); list-style: none; }
+details.ai-more > summary::-webkit-details-marker { display: none; }
+details.ai-more > summary::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.ai-more[open] > summary { margin-bottom: 6px; }
+.ai-more[open] { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-more > summary { flex: 1 1 100%; }
+html .ai-sels .ai-more > .s-select { flex: 1 1 140px; width: auto; min-width: 0; }
+@media (min-width: 761px) { .srow .ai-sels { width: 340px; flex: 0 0 340px; justify-content: flex-start; } .ai-more { width: 100%; } }
+/* P5: a row that costs money or uses the plan says so on one short second line (the quiet grey of every second line). */
+html .srow .mb-sub.s-cost { margin-top: 1px; }
+html .mem-tail summary { flex-wrap: wrap; align-content: center; }
+html .mem-tail summary .s-cost { flex-basis: 100%; font-size: .8125rem; color: var(--text-3); font-weight: 400; }
+/* P1: the row search opened. A soft ring, no change of size, gone after a few seconds. */
+html .st-found { outline: 2px solid var(--line-3); outline-offset: -2px; border-radius: var(--r-md); background: var(--bg-4); transition: background .4s, outline-color .4s; }
+/* Apps on a phone: the "Tell me when ... is ready" links have a 44 px tap height. */
+@media (max-width: 760px) { html .ap-soonline .ap-soonbtn, html .ap-soonbtn { display: inline-flex; align-items: center; min-height: 44px; padding-top: 0; padding-bottom: 0; } }
+/* Settings on a phone: a section jumped to (for example "General") stops 20 below the top bar, so its title is never cut by the bar. */
+@media (max-width: 760px) { html .settings.is-page .st-sec { scroll-margin-top: 20px; } }
+
+/* VectoCrawl keys on a phone: the key, proxy, own-server and cap fields are 44 px high (tap-targets check). */
+@media (max-width: 760px) { html .app input[data-keyin], html .app input[data-px], html .app input[data-own], html .app input[data-cap] { min-height: 44px; box-sizing: border-box; } html .app .px-save .mb-btn { min-height: 44px !important; box-sizing: border-box; } } /* the Save button: standard.css sets the small button's height with !important, so this must too */
+@media (max-width:760px){ html .app .open-screen.mb-btn, html .app .wt-card .mb-btn[data-handoff], html .app button.open-screen{min-height:44px;box-sizing:border-box} }
+.wt-card .wt-room { z-index: 2; }
+.wt-card .wt-ctx { z-index: 2; } /* the chip row sits above the buttons row, so the chip's tap zone is not cut off by the button below */
+
+/* ---- Apps: one even grid across the whole window. The group titles span the full row; tiles share one size and one left edge with the titles and cards above. ---- */
+@media (min-width: 761px) { .apps-modal { max-height: min(820px, 100%); } } /* a phone window keeps its full height */
+.ap-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; column-count: auto; column-gap: 8px; align-items: stretch; }
+.ap-groups > .ap-grp, .ap-groups .ap-grp > .ap-grid { display: contents; }
+.ap-groups > .ap-grp[hidden] { display: none; }
+/* One flat grid: no group titles (they left half-empty rows); the tiles keep their order, and each already says what it does. */
+.ap-groups .ap-gh { display: none; }
+.ap-groups .ap-tile.sm { min-height: 96px; }
+.ap-resthead { padding: 0; }
+.ap-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+@media (max-width: 760px) {
+  .ap-groups, .ap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ap-tile.sm { padding: 10px 12px; }
+}
+
+/* ---- Apps key lists (Voice, music and media; Web search): the whole width of the window; text on the left, buttons on the right edge; "Get a key" is a button like "Add key". ---- */
+.apps-modal .md { max-width: none; } /* only the Apps key list; .md is also the class of Markdown documents */
+.md-link, .ws-link { text-decoration: none; color: var(--text); padding: 0 .75rem; display: inline-flex; align-items: center; }
+.md-link::after, .ws-link::after { content: none; }
+@media (min-width: 761px) {
+  .md-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 4px; align-items: center; }
+  .md-row > .md-head, .md-row > .md-help, .md-row > .md-note { grid-column: 1; }
+  .md-row > .md-acts { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; }
+  .md-row > .md-acts:has(.md-form) { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; }
+}
+
+/* ---- GitHub inside Apps: full width, the title the size of the other sections' titles, square step numbers. ---- */
+.gh { max-width: none; }
+.gh-h { font-size: 1rem; font-weight: 600; }
+.gh-n { border-radius: var(--r-c); }
+.gh-btns .mb-btn, .gh-btns { max-width: none; }
+@media (min-width: 761px) { .gh-btns .mb-btn { flex: 0 0 auto; height: var(--c-h); } } /* on a laptop the sign-in button keeps its own width */
+@media (max-width: 760px) { .gh-btns .mb-btn { width: 100%; } }
+
+/* ---- Settings > AI accounts, optional keys: the status word and the Save button share one column in every row. ---- */
+.srow:has([data-keyin]) { align-items: center; }
+.srow:has([data-keyin]) > .s-acts { flex: 0 0 11rem; justify-content: space-between; }
+@media (max-width: 760px) { .srow:has([data-keyin]) { flex-direction: column; align-items: stretch; gap: 8px; } .srow:has([data-keyin]) > .s-acts { flex: none; width: 100%; } .srow:has([data-keyin]) > .grow { flex: none; } .srow:has([data-keyin]) .mb-field, .srow:has([data-keyin]) input.mb-input { width: 100%; max-width: none; } }
+
+/* A row whose only right-hand part is a sentence (e.g. Voice, no key can be saved): the sentence wraps under the title instead of running off the card. */
+.srow:has(> .s-acts > .mb-sub:only-child) { flex-wrap: wrap; }
+.srow > .s-acts > .mb-sub:only-child { white-space: normal; flex: 1 1 100%; text-align: left; }
+.srow > .s-acts:has(> .mb-sub:only-child) { flex: 1 1 100%; min-width: 0; max-width: 100%; margin: 0; }
+
+/* ---- Laptop polish (batch 2) ---- */
+/* Costs: the page uses the window (it stopped at 880 and left the right side empty), and "Change limit" sits on the This month row, level with the amount, not above the bar. */
+@media (min-width: 761px) {
+  html .act.wd { max-width: 1120px; }
+  html .act.wd .wd-fig.month { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 8px; align-content: start; }
+  html .act.wd .wd-fig.month > .wd-fh { display: contents; }
+  html .act.wd .wd-fig.month .wd-fl { grid-column: 1 / -1; grid-row: 1; }
+  html .act.wd .wd-fig.month > .wd-mrow { grid-column: 1; grid-row: 2; }
+  html .act.wd .wd-fig.month .wd-fh .mb-btn { grid-column: 2; grid-row: 2; align-self: start; margin: 4px -8px 0 0; }
+  html .act.wd .wd-fig.month > .wd-meter { grid-column: 1 / -1; grid-row: 3; }
+}
+/* Settings > AI accounts, laptop: the choice boxes use the width (they stopped about 200 px short of the row's right edge). */
+@media (min-width: 761px) {
+  html .srow .ai-sels { width: auto; flex: 0 1 480px; max-width: 480px; }
+  html .srow .ai-sels > .s-select, html .srow .ai-sels .ai-more > .s-select { width: 100%; flex: 1 1 100%; }
+}
+
+/* ---- Costs: By Bot and By Sprint fold shut; on a laptop each Bot is one tidy row (AI and voice side by side, each with its own meter) and the voice total is the last row of the same list. ---- */
+html .act.wd .wd-fold > summary.wd-sh { display: flex; align-items: center; justify-content: flex-start; gap: 8px; list-style: none; cursor: pointer; margin: 0; padding: 12px 14px; border-radius: 0; }
+html .act.wd .wd-fold > summary.wd-sh::-webkit-details-marker { display: none; }
+html .act.wd .wd-fold > summary.wd-sh:hover h2 { color: var(--text); }
+html .act.wd .wd-fold > summary.wd-sh:focus-visible { box-shadow: var(--focus); outline: none; }
+html .act.wd .wd-fold > summary .wd-sub { margin-left: auto; }
+html .act.wd .wd-fold > summary .wd-chev { display: inline-grid; place-items: center; transition: transform var(--fast); }
+html .act.wd .wd-fold:not([open]) > summary .wd-chev { transform: rotate(-90deg); }
+html .act.wd .wd-fold[open] > summary.wd-sh { padding-bottom: 8px; }
+html .act.wd .wd-splits { gap: 12px; }
+html .act.wd .wd-vrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; min-height: 52px; padding: 10px 16px; border-top: 1px solid var(--line); }
+html .act.wd .wd-vname { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; color: var(--text-3); font-size: .875rem; }
+html .act.wd .wd-vname .i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+html .act.wd .wd-vcell { display: inline-flex; flex-direction: column; gap: 2px; font-size: .75rem; }
+@media (min-width: 761px) {
+  html .act.wd .wd-splits .wd-split .wd-srow.wd-brow { grid-template-columns: 28px minmax(8rem, 13rem) minmax(0, 1fr) minmax(0, 1fr) 7rem; column-gap: 24px; }
+  html .act.wd .wd-splits .wd-split .wd-srow.wd-brow .wd-bar { display: none; }
+  html .act.wd .wd-splits .wd-split .wd-srow.wd-brow .wd-sname { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html .act.wd .wd-brow .wd-two, html .act.wd .wd-brow .cs { display: contents; }
+  html .act.wd .wd-brow .cs-i { display: grid; grid-template-columns: 16px minmax(40px, 1fr) 6.5rem; align-items: center; column-gap: 12px; font-size: .875rem; }
+  html .act.wd .wd-brow .cs-i .i { width: 16px; height: 16px; }
+  html .act.wd .wd-brow .cs-m { display: block; width: auto; height: 4px; }
+  html .act.wd .wd-brow .cs-i b { text-align: right; }
+  html .act.wd .wd-brow .wd-samt { font-size: 1rem; font-weight: 600; }
+  html .act.wd .wd-vrow { gap: 6px 36px; }
+  html .act.wd .wd-vcell { flex-direction: row; align-items: baseline; gap: 8px; font-size: .875rem; }
+  html .act.wd .wd-vcell b { font-size: 1rem; }
+}
+@media (max-width: 760px) {
+  html .act.wd .wd-fold > summary.wd-sh { padding: 12px 14px; }
+  html .act.wd .wd-splits .wd-split .wd-srow.wd-brow { grid-template-areas: "av name amt" "av two amt"; }
+  html .act.wd .wd-brow .wd-sav { grid-area: av; }
+  html .act.wd .wd-brow .wd-sname { grid-area: name; }
+  html .act.wd .wd-brow .wd-two { grid-area: two; display: block; margin-top: 3px; }
+  html .act.wd .wd-brow .wd-samt { grid-area: amt; }
+  html .act.wd .wd-vrow { gap: 8px 22px; }
+  html .act.wd .wd-vname { flex: 0 0 100%; }
+}
+/* Phone: the fold headers on Costs are tap parts, at least 44 high. The laptop stays compact. */
+@media (max-width: 760px) {
+  html .act.wd .wd-fold > summary.wd-sh { min-height: 44px; box-sizing: border-box; }
+}
+/* Model and effort: the same two-column row for every AI, always inside the screen. A long model name (a hosted model's full id) used to
+   stretch the model box past the screen edge and push effort to its own row; the box now shrinks to fit and cuts the name with "...". */
+.srow:has(.ai-sels) { min-width: 0; }
+.ai-sels, details.ai-more { min-width: 0; max-width: 100%; }
+.ai-more[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.ai-more > summary { grid-column: 1 / -1; }
+.ai-more::details-content { display: contents; } /* the browser wraps what a details holds in its own box: let the two boxes sit in the grid */
+html .ai-sels .ai-more > .s-select { width: 100%; min-width: 0; max-width: 100%; flex: none; text-overflow: ellipsis; }
+.ai-more > .s-select:nth-child(2):last-child { grid-column: 1 / -1; } /* no effort choice: the model box takes the row */

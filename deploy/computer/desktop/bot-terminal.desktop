@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=A command line in this Bot's folder
+Icon=utilities-terminal
+Exec=bot-desktop-open terminal
+Categories=System;TerminalEmulator;

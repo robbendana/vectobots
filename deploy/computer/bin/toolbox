@@ -1,0 +1,17 @@
+#!/bin/sh
+# Lists the Bots' tools and whether each one is installed. Full guide: /opt/computer/share/toolbox.md
+check() { name=$1; shift; if "$@" >/dev/null 2>&1; then printf '  ok       %s\n' "$name"; else printf '  MISSING  %s\n' "$name"; missing=1; fi; }
+py() { /usr/bin/python3 -c "import $1"; }
+missing=0
+echo "Office and documents"; check LibreOffice command -v soffice; check pandoc command -v pandoc
+check python-docx py docx; check openpyxl py openpyxl; check python-pptx py pptx; check reportlab py reportlab
+echo "PDFs"; check pdftotext command -v pdftotext; check qpdf command -v qpdf; check ocrmypdf command -v ocrmypdf; check pypdf py pypdf
+echo "Data"; check pandas py pandas; check matplotlib py matplotlib; check duckdb command -v duckdb; check sqlite3 command -v sqlite3; check csvkit command -v csvlook; check jq command -v jq
+echo "Pictures and diagrams"; check ImageMagick sh -c "command -v magick || command -v convert"; check Inkscape command -v inkscape; check Mermaid command -v mmdc; check Graphviz command -v dot
+check "Lucide icons" test -d /opt/computer/share/icons-lucide; check "Inter font" sh -c "fc-list | grep -qi inter"; check page-shot command -v page-shot
+echo "Slides"; check Marp command -v marp
+echo "Audio and video"; check ffmpeg command -v ffmpeg; check yt-dlp command -v yt-dlp; check transcribe test -x /opt/computer/whisper/bin/python
+echo "Code"; check Node.js command -v node; check Playwright command -v playwright; check git command -v git; check ripgrep command -v rg; check 7z command -v 7z
+echo "Browser"; check "Google Chrome" command -v google-chrome-stable; check agent-browser command -v agent-browser
+echo; echo "Guide with examples: /opt/computer/share/toolbox.md"
+exit $missing

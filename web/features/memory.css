@@ -1,0 +1,77 @@
+/* MegaBots feature: memory. Uses the shared components in styles.css. */
+.mem { display: flex; flex-direction: column; }
+.mem-toolbar { margin-bottom: 12px; }
+.mem-search { flex: 1; max-width: none; height: 36px; cursor: text; }
+.mem-search svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex-shrink: 0; }
+.mem-card { margin-bottom: 12px; padding-bottom: 0; }
+.mem-card-sep { border-top: 1px solid var(--line); }
+.mem-list { display: flex; flex-direction: column; }
+.mem .mb-card-head { flex-wrap: wrap; row-gap: 0; padding-top: 6px; padding-bottom: 6px; }
+.mem .mb-card-head .spacer { flex: 1; }
+.mem .mb-card-head .mb-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; max-width: 100%; }
+.mem .mb-card-head .icon-btn svg, .mem .icon-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.mem-row { align-items: flex-start; min-height: 44px; }
+.mem-row .grow { min-width: 0; }
+.mem-text { font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.mem-meta { margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mem-mono { font-family: var(--mono); font-size: .8125rem; font-weight: 600; }
+.mem-who { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); }
+.mem-row.sup .mem-text { color: var(--text-3); text-decoration: line-through; }
+.mem-pin { display: flex; align-items: center; color: var(--signal); padding-top: 2px; flex-shrink: 0; }
+.mem-pin svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mem .icon-btn.on { color: var(--signal); }
+.mem-heading { min-height: 36px; align-items: center; color: var(--text-2); font: 400 .8125rem/1.2 var(--mono); text-transform: none; letter-spacing: 0; }
+.mem-row .mb-hover-acts, .mem-heading .mb-hover-acts { align-items: center; flex-shrink: 0; }
+.mem .mb-hover-acts.show { opacity: 1; }
+.mem-link { color: var(--you); font-size: .8125rem; }
+.mem-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mem-more { margin: 4px 8px 8px; }
+
+.mem-row.editing { display: block; }
+.mem-edit { width: 100%; box-sizing: border-box; padding: 8px 11px; line-height: 1.5; resize: vertical; background: var(--bg-1); }
+.mem-edit-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+.mem-add { gap: 8px; align-items: center; }
+.mem-add input { flex: 1; min-width: 0; background: var(--bg-1); }
+.mem-empty { padding: 28px 16px; }
+
+.mem-conflict { margin-bottom: 12px; border-color: var(--signal-line); background: var(--signal-soft); }
+.mem-conflict .mb-card-head { border-bottom-color: var(--signal-line); }
+.mem-conflict-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 14px 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.mem-conflict-actions { display: flex; gap: 8px; padding: 12px 14px; }
+
+.mem-hit { display: block; width: 100%; text-align: left; min-height: 44px; cursor: pointer; }
+.mem-hit:hover { background: var(--bg-3); }
+.mem-hit-top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: .875rem; }
+.mem-hit-text { display: block; margin-top: 2px; font-size: .875rem; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+.mem mark { background: var(--signal-soft); color: var(--text); border-radius: 3px; padding: 0 1px; }
+
+@media (max-width: 760px) {
+  .mem-search { height: 44px; }
+  .mem-search input { font-size: 1rem; text-overflow: ellipsis; }
+  .mem-conflict-cols { grid-template-columns: 1fr; }
+  .mem-add input { min-height: 44px; }
+  .mem-text { font-size: 1rem; }
+  .mem .mb-card-head .mb-sub { white-space: normal; flex-basis: 100%; order: 3; padding-bottom: 6px; }
+  .mem .mb-card-head { padding-bottom: 0; }
+  .mem .icon-btn.sm { width: 36px; height: 36px; }
+}
+/* Edit, Pin and Delete are always visible on a memory row, not only on hover */
+.mem-row .mb-hover-acts, .mem-heading .mb-hover-acts { opacity: 1; }
+.mem-row .mb-hover-acts .icon-btn, .mem-heading .mb-hover-acts .icon-btn { color: var(--text-2); opacity: 1; }
+.mem-row .mb-hover-acts .icon-btn svg, .mem-heading .mb-hover-acts .icon-btn svg { stroke: currentColor; }
+
+.mem-tail { margin: 4px 0 16px; color: var(--text-2); font-size: .875rem; }
+.mem-tail summary { cursor: pointer; padding: 10px 2px; min-height: 44px; display: flex; align-items: center; color: var(--text-2); }
+.mem-tail-body { padding: 0 2px 8px; line-height: 1.5; }
+.mem-tail-body p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.mem-tail-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mem-tail-acts .mb-btn { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.mem-tail-acts .mb-btn.sm { height: auto; min-height: 44px !important; }
+.mem-notes-link { margin: 0 0 12px; }
+.mem-notes-link .mb-btn { min-height: 44px; }
+@media (max-width: 760px) {
+  .lm-acts .mb-btn, .lm-acts .mb-btn.sm, .lm-batch-bar .mb-btn, .lm-seg .mb-btn, .lm-form .mb-btn { height: auto; min-height: 44px !important; }
+}
+.pb-lines { white-space: pre-wrap; margin: 4px 0 8px; }

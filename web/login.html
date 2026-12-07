@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090a" />
+  <title>{{product}}</title>
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <script>
+    (function () { var t = null; try { t = localStorage.getItem("mb-theme"); } catch (e) {}
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); })();
+  </script>
+  <link rel="stylesheet" href="/tokens.css" />
+  <style>
+    @font-face { font-family: "Inter Variable"; font-weight: 100 900; font-display: swap;
+      src: url("/fonts/inter-latin-opsz-normal.woff2") format("woff2-variations"); }
+    :root { color-scheme: dark; --frame: var(--vb-bg-canvas, #0b0b0a); --bg-1: var(--vb-bg-surface, #141413); --bg-3: var(--vb-bg-well, #0f0f0e); --line: var(--vb-line, rgba(255,250,240,.07));
+      --line-2: var(--vb-line-fld, rgba(255,250,240,.36)); --line-3: var(--vb-line-fld-h, rgba(255,250,240,.52)); --text: var(--vb-text-primary, #edebe6); --text-2: var(--vb-text-secondary, #b3b0a8); --text-3: var(--vb-text-muted, #99968e);
+      --you: var(--vb-bone, #edebe6); --danger: var(--vb-danger, #e96c62); --btn-a: #56544d; --btn-b: #49473f; --btn-t: #f6f4ef;
+      --font: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { color-scheme: light; --frame: var(--vb-bg-canvas, #efede8); --bg-1: var(--vb-bg-surface, #faf9f6); --bg-3: var(--vb-bg-well, #e9e6e0); --line: var(--vb-line, rgba(28,27,25,.08));
+      --line-2: var(--vb-line-fld, rgba(28,27,25,.5)); --line-3: var(--vb-line-fld-h, rgba(28,27,25,.7)); --text: var(--vb-text-primary, #1c1b19); --text-2: var(--vb-text-secondary, #55524c); --text-3: var(--vb-text-muted, #63605a); --you: var(--vb-bone, #1c1b19); --danger: var(--vb-danger, #b0362e);
+      --btn-a: #34332f; --btn-b: #262522; --btn-t: #faf9f6; } }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background: var(--frame); color: var(--text); font: 400 14px/1.45 var(--font); -webkit-font-smoothing: antialiased;
+      display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+    .card { width: 100%; max-width: 360px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 14px;
+      padding: 28px 24px 24px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .quilt { width: 28px; height: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; flex: none; }
+    .quilt i { border-radius: 5px; }
+    .brand b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+    label { display: block; color: var(--text-2); font-size: 13px; margin-bottom: 6px; }
+    input[type=password] { width: 100%; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2);
+      background: var(--bg-3); color: var(--text); font: inherit; font-size: 16px; outline: none; }
+    input[type=password]:focus { border-color: var(--line-3); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 14%, transparent); }
+    button { width: 100%; height: 44px; margin-top: 14px; border: 0; border-radius: 8px; background: linear-gradient(180deg, var(--btn-a), var(--btn-b)); color: var(--btn-t);
+      box-shadow: inset 0 1px 0 rgba(255,250,240,.2), 0 0 0 1px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.4);
+      font: 550 15px/1 var(--font); cursor: pointer; }
+    button:active { transform: translateY(1px); }
+    .err { color: var(--danger); font-size: 13px; margin: 8px 0 0; }
+    .note { color: var(--text-3); font-size: 12.5px; margin: 14px 0 0; text-align: center; }
+    .hide { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    /*claim*/
+    /* Password reset notice and the "forgot" link (only on servers that use the claim screen). */
+    .notice { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text-2); font-size: 13px; }
+    .note a { color: var(--text-2); text-underline-offset: 2px; }
+    /*/claim*/
+  </style>
+</head>
+<body>
+  <form class="card" method="post" action="/login">
+    <div class="brand">
+      <span class="quilt" aria-hidden="true"><i style="background:#4f8cff"></i><i style="background:#f2a93b"></i><i style="background:#3fbf6f"></i><i style="background:#ec4899"></i></span>
+      <b>{{product}}</b>
+    </div>
+    <!--claim--><p class="notice" id="reset-notice" hidden></p><!--/claim-->
+    <!-- For password managers: they save a password with a user name. -->
+    <input class="hide" type="text" name="username" value="owner" autocomplete="username" tabindex="-1" aria-hidden="true" />
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required autofocus />
+    <p class="err" id="err" hidden>That password didn't work. Try again.</p>
+    <input type="hidden" name="next" id="next" value="/" />
+    <button type="submit">Sign in</button>
+    <p class="note">You stay signed in on this device until you sign out.</p>
+    <!--claim--><p class="note" id="forgot" hidden><span id="forgot-q">Forgot password?</span> <a href="/forgot" id="forgot-a">Use my recovery code</a></p><!--/claim-->
+  </form>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get("e")) document.getElementById("err").hidden = false;
+    if (q.get("next")) document.getElementById("next").value = q.get("next");
+    // Spanish when this device is set to it, or set to Automatic and the browser is Spanish; English when nothing was chosen (Settings > General > Language).
+    (function () {
+      var l = null; try { l = localStorage.getItem("mb-lang"); } catch (e) {}
+      if (l === "auto") { l = "en"; var ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]); for (var i = 0; i < ls.length; i++) { var x = String(ls[i] || "").toLowerCase(); if (x.indexOf("es") === 0) { l = "es"; break; } if (x.indexOf("en") === 0) break; } }
+      window.__mbEs = l === "es";
+      if (l !== "es") return;
+      document.documentElement.lang = "es-MX";
+      var ES = { "Password": "Contraseña", "That password didn't work. Try again.": "Esa contraseña no funcionó. Intenta de nuevo.", "Sign in": "Iniciar sesión", "You stay signed in on this device until you sign out.": "Tu sesión sigue abierta en este dispositivo hasta que la cierres." };
+      var w = document.createTreeWalker(document.body, 4), n;
+      while ((n = w.nextNode())) { var k = n.nodeValue.trim(); if (ES[k]) n.nodeValue = n.nodeValue.replace(k, ES[k]); }
+    })();
+    /*claim*/
+    // Only a server set up with the claim screen sends this part (botd cuts it out otherwise): the "Forgot password" link and, for 7 days
+    // after a reset, the notice.
+    fetch("/claim/notice", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((n) => {
+      if (!n) return;
+      const es = !!window.__mbEs; // the language this device is set to (see above)
+      document.getElementById("forgot-q").textContent = es ? "¿Olvidaste tu contraseña?" : "Forgot password?";
+      document.getElementById("forgot-a").textContent = es ? "Usar mi código de recuperación" : "Use my recovery code";
+      document.getElementById("forgot").hidden = false;
+      if (n.reset_at) {
+        const when = new Date(n.reset_at * 1000);
+        const d = es ? when.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }).replace(/\./g, "") : when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        const box = document.getElementById("reset-notice");
+        box.textContent = es
+          ? `La contraseña de este servidor se restableció el ${d}.`
+          : `The password for this server was reset on ${d}.`;
+        box.hidden = false;
+      }
+    }).catch(() => {});
+    /*/claim*/
+    if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  </script>
+</body>
+</html>

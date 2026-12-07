@@ -1,0 +1,177 @@
+/* The one standard, applied to every older screen. Loaded last, so it wins over each screen's own sizes.
+   Controls: 2rem on a laptop, 2.25rem on a phone (small ones 1.75rem / 2rem). They grow with Larger text.
+   Corners: 6px controls, 8px fields, 12px windows and cards, 14px phone sheets. Only faces, dots, pins and switches are round.
+   Pressed or chosen = a darker fill, never white text on the bone accent. */
+
+/* ---------- A1. One height for buttons, icon buttons and fields ---------- */
+.mb-btn, .mb-btn.lg { height: var(--c-h); min-height: 0; border-radius: var(--r-c); font-size: var(--c-fs); }
+.mb-btn.sm, .d-quiet .mb-btn, .sbody .mb-btn.sm { height: var(--c-h-s); }
+.icon-btn { width: var(--c-h); height: var(--c-h); border-radius: var(--r-c); }
+.icon-btn.sm, .stepper .icon-btn { width: var(--c-h-s); height: var(--c-h-s); }
+.mb-seg button, .mb-tabs button, .ap-seg button, .act-seg button, .mbf-seg button { height: var(--c-h-s); min-height: 0; }
+input.mb-input, select.mb-input, .mb-field input, .mb-field select, .mb-input:not(textarea) { height: var(--c-h); min-height: 0; border-radius: var(--r-f); }
+textarea.mb-input, .mb-field textarea { min-height: 4.5rem; border-radius: var(--r-f); }
+.d-name { height: var(--c-h); border-radius: var(--r-f); }
+.login-form input { height: var(--c-h); border-radius: var(--r-f); }
+.send-fail .mb-btn { height: var(--c-h-s); min-height: 0; }
+.hd-modal .mb-field input, .hd-modal .mb-field select, .hd-modal .mb-input, .gc-modal .mb-field input { height: var(--c-h); min-height: 0; font-size: inherit; }
+.hd-modal .modal-close { width: var(--c-h); height: var(--c-h); }
+.mk-pick { min-height: var(--c-h); border-radius: var(--r-f); }
+.nb-shapes button { border-radius: var(--r-f); }
+.screen-take { height: var(--c-h); }
+.mbf-undo { height: var(--c-h-s); min-height: 0; border-radius: var(--r-c); }
+.aia-prov { min-height: var(--c-h); border-radius: var(--r-f); }
+.aia-choice { border-radius: var(--r-p); }
+.aic-tier { min-height: var(--c-h); border-radius: var(--r-c); }
+.aic-pick { min-height: 0; height: var(--c-h); border-radius: var(--r-f); }
+.wt-tog { width: var(--c-h); height: var(--c-h); border-radius: var(--r-c); }
+.wt-menu .mb-btn { border-radius: var(--r-c); }
+.sb-more { height: var(--c-h-s); border-radius: var(--r-c); }
+.rm-reopen input, .rm-raise input { height: var(--c-h-s); border-radius: var(--r-f); }
+@media (max-width: 760px) {
+  .mb-btn.sm, .d-quiet .mb-btn, .sbody .mb-btn.sm, .sbody .icon-btn { height: var(--c-h-s); }
+  .mb-tabs button, .mb-seg button, .ap-seg button { height: var(--c-h); }
+  .stepper .icon-btn { width: var(--c-h); height: var(--c-h); }
+  .screen-take { width: 100%; height: var(--c-h); }
+  .mbf-undo { height: var(--c-h); }
+  .nb-shapes { grid-template-columns: repeat(5, 2.5rem); }
+}
+
+/* ---------- A2. No pills or round buttons ---------- */
+.mk-arch, .rm-earlier, .fr-chip, .mc-chip { border-radius: var(--r-c); }
+.fr-chip { min-height: var(--c-h); padding: 0 .875rem; font-size: 1rem; }
+.mk-arch { min-height: var(--c-h); }
+.mc-chip { min-height: var(--c-h-s); }
+.react-chip { border-radius: var(--r-c); min-height: 1.75rem; min-width: 0; padding: 0 .5rem; }
+#react-picker { border-radius: var(--r-f); padding: .25rem; }
+#react-picker button { border-radius: var(--r-c); }
+.rm-member, .tm-ai, .rm-chip { border-radius: var(--r-c); }
+.model-bar { border-radius: var(--r-c); }
+.mbf-more { width: var(--c-h-s); height: var(--c-h-s); border-radius: var(--r-c); }
+.scroll-down { border-radius: var(--r-c); width: var(--c-h); height: var(--c-h); }
+.screen-shield span { border-radius: var(--r-c); }
+.toast { border-radius: var(--r-f); }
+.send { border-radius: var(--r-c); width: var(--c-h-s); height: var(--c-h-s); }
+.wt-box .send { border-radius: var(--r-c); }
+/* Big corners on boxes come down to the panel size */
+.composer, .wt-box, .wt-card, .bubble.question, .aic-confirm { border-radius: var(--r-p); }
+.wt-box { height: 3rem; }
+.mk-win textarea, #mk-what { border-radius: var(--r-f); }
+
+/* ---------- A3. White on white: the old blue is now bone, so its text must be dark ---------- */
+.rv-tb.on { background: var(--active, var(--bg-4)); border-color: var(--line-3); color: var(--text); }
+.rv-pin { background: var(--pin-ink); color: #fff; border-color: #fff; border-radius: 50% 50% 50% 4px; }
+.rv-pin.draft { background: var(--bone, #f2efe8); color: var(--pin-ink); border-color: var(--pin-ink); }
+.rv-cn { background: var(--pin-ink); color: #fff; box-shadow: 0 0 0 1px var(--line-3); }
+.rv-pins.on { outline-color: var(--line-3); }
+.rv-prep, .rv-creply { border-left-color: var(--line-3); }
+.aic-tier.on { background: var(--active, var(--bg-4)); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3); }
+
+/* ---------- File review (files that are not boards): the same parts as Boards ---------- */
+.rv-toggle, .rv-pills { background: var(--well); border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-f); padding: 2px; }
+.rv-toggle button, .rv-pills button { border-radius: var(--r-c); min-height: 0; height: var(--c-h-s); padding: 0 .75rem; font-size: .8125rem; }
+.rv-toggle button.on, .rv-pills button.on { background: var(--bg-4); color: var(--text); }
+.rv-tb { min-height: 0; height: var(--c-h); padding: 0 .75rem; border-radius: var(--r-c); border: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); font-size: var(--c-fs); }
+.rv-tb:hover:not(:disabled) { transform: none; }
+.rv-tb.yes:not(:disabled) { background: linear-gradient(180deg, var(--p-top), var(--p-bot)); color: var(--p-text); box-shadow: none; }
+.rv-sendbar, .rv-askbox { border-radius: var(--r-p); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
+.rv-pbub { border-radius: var(--r-p); background: var(--bg-2); border: 0; box-shadow: var(--float, 0 8px 24px rgba(0, 0, 0, .4)), inset 0 0 0 1px var(--line-2); max-width: calc(100% - 1rem); }
+.rv-cmt { border-top-color: var(--line); }
+.rv-cdone { border-radius: var(--r-c); border-color: var(--line-2); }
+.rv-vtag { border-color: var(--line-2); }
+.rv-box { border-radius: var(--r-p); }
+@media (max-width: 760px) {
+  .rv-tools { display: flex; }
+  .rv-tb { min-height: 0; height: var(--c-h); flex: 1 1 auto; }
+}
+
+/* ---------- A4. Window corners and heights ---------- */
+.modal, .apps-modal, .vault-modal, .mk-win, .palette, .ap-sheet { border-radius: var(--r-p); }
+.palette { max-height: 72dvh; }
+.pol-pal-tab { border-radius: var(--r-c); min-height: var(--c-h-s); }
+.mp-sheet { border-radius: var(--r-s) var(--r-s) 0 0; }
+.mp-row { min-height: var(--c-h); border-radius: var(--r-c); font-size: 1rem; }
+.modal-head { min-height: var(--k-bar); }
+.modal-foot { min-height: 0; padding: .625rem 1rem; }
+
+/* ---------- A5. On a phone, a window is a sheet from the bottom that hugs its content.
+   Only the big windows (Apps, the Bot screen, About this Bot) take the whole screen. ---------- */
+@media (max-width: 760px) {
+  .modal-backdrop { place-items: end stretch; }
+  .modal { width: 100vw; max-width: 100vw; height: auto; max-height: calc(100dvh - 1.5rem); border-radius: var(--r-s) var(--r-s) 0 0; animation: k-up .2s cubic-bezier(.2, .8, .2, 1) both; }
+  .modal-backdrop:has(> .apps-modal), .modal-backdrop:has(> .vault-modal) { place-items: stretch; }
+  .apps-modal, .vault-modal { height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .mk-win { border-radius: var(--r-s) var(--r-s) 0 0; }
+  .rm-aside.open { max-height: 82dvh; border-radius: var(--r-s) var(--r-s) 0 0; }
+  .palette { max-height: calc(100dvh - 1rem); border-radius: var(--r-p); }
+}
+
+/* ---------- A9. The microphone inside a field: a small square button, and the text never runs under it ---------- */
+.mb-mic-wrap > .mb-mic, .mb-mic { border-radius: var(--r-c); }
+@media (min-width: 761px) { .mb-mic-wrap > .mb-mic { width: 1.75rem; height: 1.75rem; } }
+@media (max-width: 760px) { .mb-mic-wrap > .mb-mic { width: 2.25rem; height: 2.25rem; } }
+.mbf-more[aria-expanded="true"] { opacity: 1; }
+
+/* Every screen used to set its own tall phone buttons (44, 48, 52 px). One height wins everywhere. */
+/* Height grows only when a label must wrap (Larger text on a phone); a one-line button is exactly the control height. */
+.mb-btn { height: auto !important; min-height: var(--c-h) !important; padding-top: .25rem; padding-bottom: .25rem; line-height: 1.2; border-radius: var(--r-c) !important; }
+.mb-btn.sm { min-height: var(--c-h-s) !important; padding-top: .125rem; padding-bottom: .125rem; }
+.fr .mb-btn { font-size: 1rem; font-weight: 600; }
+.wd-fh .mb-btn { margin-top: -6px; margin-bottom: -6px; }
+/* Phone: page headers keep the title readable; the second action button in a header gets smaller text. */
+@media (max-width: 760px) {
+  .view-header .mb-btn { padding: 0 .625rem; font-size: .8125rem; }
+  .settings.is-overview .s-top { display: none; } /* the bar already says Settings */
+}
+
+/* Settings on a laptop: a side list wide enough for its longest name, the page beside it. */
+@media (min-width: 761px) { .settings { grid-template-columns: 13.5rem minmax(0, 1fr); max-width: 62rem; } }
+/* Routines: on a phone the header keeps only "New routine"; "Start from a template" sits under the list. */
+.rt-more-tpl { display: none; }
+@media (max-width: 760px) {
+  .rt-tpl-head { display: none; }
+  .rt-more-tpl { display: flex; justify-content: center; padding: .75rem 0 1rem; }
+  .view-header .view-actions { padding-right: .25rem; }
+}
+/* Boards page: the ⋯ on a board card is a small quiet icon button like every other */
+.mk-more { min-width: 0; min-height: 0; width: var(--c-h-s); height: var(--c-h-s); display: inline-grid; place-items: center; border-radius: var(--r-c); background: transparent; color: var(--text-2); border: 0; box-shadow: none; font-size: 1rem; line-height: 1; }
+.mk-more:hover, .mk-more[aria-expanded="true"] { background: var(--hover); color: var(--text); }
+/* A text box with a microphone never shows the browser's resize grip */
+textarea[data-mic] { resize: none; }
+/* Small icon buttons keep a 40 px hit area around them, whatever their drawn size (28-32 px) */
+.sb-brand .icon-btn::after, .sb-label .icon-btn::after, .chat-header .icon-btn::after, .view-header .icon-btn::after { content: ""; position: absolute; inset: -6px; }
+/* Board cards: the ⋯ is the app's one icon, small and quiet in the card's corner; the name gets two lines beside it. */
+.mk-more { bottom: 6px; right: 6px; font-size: 0; }
+.mk-more svg.i { width: 18px; height: 18px; }
+.mk-cell .mk-meta { padding-right: calc(var(--c-h-s) + 10px); }
+.mk-meta b.ell { white-space: normal; }
+/* The status tag on a board picture reads in both themes: a solid card-coloured chip, not a dark glass. */
+.mk-shot .lv-pill { background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+/* Pins sit on the board itself, which is drawn the same in both themes: their colours never follow the app theme. */
+.k-pin.draft { background: #f2efe8; color: #1f1e1c; }
+/* Settings when the page beside the menu is narrow (a small laptop window, a tablet, Larger text):
+   the list of pages becomes one row of tabs above the page, so the page keeps its full width. */
+@media (min-width: 761px) { #view-body:has(> .settings) { container-type: inline-size; } }
+@container (max-width: 40rem) {
+  .settings { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .snav { position: sticky; top: 0; z-index: 2; flex-direction: row; gap: .25rem; overflow-x: auto; scrollbar-width: none; padding: .25rem 0; background: var(--bg-1); box-shadow: inset 0 -1px 0 var(--line); }
+  .snav::-webkit-scrollbar { display: none; }
+  .snav button { flex: none; white-space: nowrap; height: var(--c-h); }
+  .st-sec { scroll-margin-top: calc(var(--c-h) + 1rem); } /* a section jumped to lands below the sticky tab row */
+}
+/* The phone keyboard (--kb, set in controls.js): everything that sits on the bottom edge ends above it. */
+@media (max-width: 760px) {
+  .app { height: calc(100dvh - var(--kb, 0px)); }
+  .k-pop.sheet, .k-dialog { bottom: var(--kb, 0px) !important; }
+  .k-pop.sheet { max-height: min(85dvh, calc(100dvh - var(--kb, 0px) - 1rem)); }
+  .k-dialog { max-height: min(90dvh, calc(100dvh - var(--kb, 0px) - 1rem)); }
+  .modal-backdrop { padding-bottom: var(--kb, 0px); }
+  .modal { max-height: calc(100dvh - var(--kb, 0px) - 1.5rem); }
+  .apps-modal, .vault-modal { height: calc(100dvh - var(--kb, 0px)); max-height: calc(100dvh - var(--kb, 0px)); }
+  .kb-open .k-pop.sheet, .kb-open .k-dialog { padding-bottom: 1rem; } /* the home bar is under the keyboard */
+}
+
+/* Left list: no soft fade at the bottom and its own paint area. A masked scrolling list next to always-animating Bot faces
+   is redrawn as a whole on every animation frame, which flickers on some Windows graphics setups (seen on Rob's screen, not
+   in screen recordings). Without the mask, and with paint kept inside the list, the faces redraw only themselves. */
+.sb-scroll, .app.rail .sb-scroll { -webkit-mask-image: none !important; mask-image: none !important; contain: layout paint; }

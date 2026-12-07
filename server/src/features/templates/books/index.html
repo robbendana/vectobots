@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Income and expenses</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 data-i>Income and expenses</h1>
+    <p class="muted" data-i>Write down what comes in and what goes out, and see your profit each month. Your data stays in this browser.</p>
+  </header>
+  <div class="notice" role="note"><b data-i>A record keeper, not tax or accounting advice.</b> <span data-i>It adds up what you type in. It does not know your tax rules. Ask an accountant before you file or pay anything.</span></div>
+  <div id="keeps" class="notice warn" hidden></div>
+  <div id="gate" hidden></div>
+  <div id="sample" class="sample" hidden></div>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <div id="main" hidden>
+    <div class="row"><label class="f"><span data-i>Month</span><select id="month"></select></label></div>
+    <div id="cards"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="view"></div>
+    <div id="csv"></div>
+    <details class="panel"><summary data-i>Settings</summary><div class="panel-in">
+      <label class="f" style="max-width:14rem"><span data-i>Currency</span><select id="cur"></select></label>
+      <p class="muted" data-i>Amounts are not converted when you change the currency.</p>
+    </div></details>
+  </div>
+  <footer class="fine" data-i>This is a simple starter, not a finished accounting or tax product. It keeps your data in this browser only. A shared version with sign-in and a database is a later step you can ask your Builder Bot to propose.</footer>
+</div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

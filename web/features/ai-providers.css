@@ -1,0 +1,11 @@
+/* MegaBots feature: Settings > Connect a provider. One box, one button. */
+.apk-form { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 14px 12px; align-items: center; }
+.apk-key { flex: 1 1 260px; min-width: 0; font-family: var(--mono); padding-right: 40px; }
+.apk-ask { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; }
+.apk-note { padding: 0 14px 10px; font-size: .84375rem; line-height: 1.5; }
+.apk-note.ok { color: var(--ok, var(--text)); }
+.apk-note.bad { color: var(--danger); }
+.apk-learn { padding: 0 14px 12px; }
+@media (max-width: 760px) { .apk-form .mb-btn { flex: 1 1 100%; } }
+.apk-back { margin: 8px 14px 0; }
+.apk-back::before { content: "\2190"; margin-right: 6px; } /* an arrow, so it reads as a button back to the Bot */

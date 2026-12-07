@@ -1,0 +1,20 @@
+#!/bin/sh
+# Opens things from a Bot's desktop: the file manager, a terminal, or the Bot's own browser.
+# Uses BOT_HOME and REAL_HOME from bot-desktop. Installed to /usr/local/bin.
+what=${1:-files}
+[ $# -gt 0 ] && shift
+home=${BOT_HOME:-$HOME}
+case "$what" in
+  files) exec pcmanfm "${1:-$home}" ;;
+  downloads) exec pcmanfm "$home/Downloads" ;;
+  terminal)
+    # Real home, so command-line tools find their settings.
+    if [ $# -gt 0 ]; then exec env HOME="${REAL_HOME:-$HOME}" lxterminal --working-directory="$home" -e "$@"; fi
+    exec env HOME="${REAL_HOME:-$HOME}" lxterminal --working-directory="$home" ;;
+  browser)
+    # The Bot's own Chrome (its session and sign-ins), in a new tab. agent-browser needs the real home.
+    url=${1:-https://www.google.com}
+    case "$url" in /*) url="file://$url" ;; esac
+    exec env HOME="${REAL_HOME:-$HOME}" agent-browser tab new "$url" ;;
+  *) echo "usage: bot-desktop-open files|downloads|terminal|browser [path or url]" >&2; exit 2 ;;
+esac

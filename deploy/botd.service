@@ -1,0 +1,74 @@
+# systemd unit for botd on a Tailscale-only server.
+# Setup steps: docs/personalbots-setup.md. Machine-specific values (time zone, your name)
+# go in a drop-in: `sudo systemctl edit botd`. Never put secrets in this file.
+[Unit]
+Description=SuperBot server (botd)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=superbot
+Group=superbot
+WorkingDirectory=/home/superbot
+ExecStart=/opt/superbot/bin/botd
+AmbientCapabilities=CAP_SETUID CAP_SETGID CAP_KILL
+CapabilityBoundingSet=CAP_SETUID CAP_SETGID CAP_KILL
+Environment=BOT_WORKER_USER=bot-worker
+
+# The web password, encrypted with `systemd-creds encrypt`. botd reads it from
+# $CREDENTIALS_DIRECTORY/auth_password. No plaintext .env file.
+LoadCredentialEncrypted=auth_password:/etc/credstore.encrypted/superbot-auth.cred
+# Optional: 1Password service account token (read-only, Bots' vault only). Uncomment once it exists.
+#LoadCredentialEncrypted=onepassword_token:/etc/credstore.encrypted/superbot-1password.cred
+#Environment=OP_VAULT=PersonalBots
+# Optional: Slack (docs/slack.md). Uncomment once both tokens exist, and set SLACK_OWNER
+# (your Slack user id) and APP_URL (the Tailscale address of the app) in the drop-in.
+#LoadCredentialEncrypted=slack_bot_token:/etc/credstore.encrypted/superbot-slack-bot.cred
+#LoadCredentialEncrypted=slack_app_token:/etc/credstore.encrypted/superbot-slack-app.cred
+# AI provider keys (docs/providers.md). Bots never see them. Anthropic is on by default (step 4
+# of docs/personalbots-setup.md); uncomment the others once their keys exist.
+LoadCredentialEncrypted=anthropic_api_key:/etc/credstore.encrypted/superbot-anthropic.cred
+#LoadCredentialEncrypted=deepseek_api_key:/etc/credstore.encrypted/superbot-deepseek.cred
+#LoadCredentialEncrypted=openrouter_api_key:/etc/credstore.encrypted/superbot-openrouter.cred
+
+# Plugins (docs/plugins.md): the key that encrypts plugin sign-ins. Create it once with
+#   head -c 32 /dev/urandom | sudo systemd-creds encrypt --name=plugins_key - /etc/credstore.encrypted/superbot-plugins.cred
+# then uncomment, and set PUBLIC_URL (the app's https address) in the drop-in.
+# The Vault key (docs/vault-passwords.md). Without it the Vault stays locked. Back it up: without it the entries cannot be opened.
+#LoadCredentialEncrypted=vault_key:/etc/credstore.encrypted/superbot-vault.cred
+#LoadCredentialEncrypted=plugins_key:/etc/credstore.encrypted/superbot-plugins.cred
+
+# Loopback only. Caddy (deploy/Caddyfile.example) publishes it on the Tailscale address.
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=DATA_DIR=/home/superbot/data
+Environment=WORKSPACE_DIR=/home/superbot/workspace
+Environment=DEFAULT_HARNESS=claude
+# AI provider for new and starter Bots: anthropic-api, claude-sub, chatgpt-sub, deepseek, openrouter.
+# Anthropic API key is the plan (its credential line above must be on); claude-sub is the fallback.
+Environment=DEFAULT_PROVIDER=anthropic-api
+Environment=PRIMARY_BOT_NAME=Anchor
+# Schedules, quiet hours and approval times use this zone. Keep it the same as
+# the time zone in Settings > General.
+Environment=TZ=America/Mexico_City
+# Starter Bots created on first start: Anchor (chief of staff) and Do-it-all.
+Environment=STARTER_BOTS=/opt/superbot/starter-bots.json
+Environment=RUN_TIMEOUT_MINUTES=60
+# Start with one screen: each open Chrome needs 0.5-1 GB of RAM.
+Environment=SCREENS=on
+Environment=MAX_SCREENS=1
+Environment=SCREEN_IDLE_MINUTES=10
+Environment=SCREEN_SIZE=1280x800
+Environment=SCREEN_BASE=100
+Environment=AGENT_BROWSER_SKILLS_DIR=/opt/computer/share/agent-browser-skills
+# Claude Code installs to ~/.local/bin; Codex (npm) to /usr/local/bin.
+Environment=PATH=/home/superbot/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

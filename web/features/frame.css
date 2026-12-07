@@ -1,0 +1,72 @@
+/* The frame: the Chats list, folding chat sections with a Recent list, and the spend and plan lines. Loaded last. */
+
+/* ---------- The Chats list: the Bots' own cells; only five show, the rest are behind "All Bots" ---------- */
+.cell[data-fold] { display: none !important; }
+.bots-all { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin-top: 2px; padding: 0 10px; border-radius: var(--r-c); color: var(--text-2); font-size: .875rem; font-weight: 600; text-align: left; }
+.bots-all:hover { background: var(--hover); color: var(--text); }
+.bots-all[hidden] { display: none; }
+.bots-all .ba-n { margin-left: auto; color: var(--text-3); font-weight: 600; }
+.bots-all .chev, .bots-all svg.i { width: 16px; height: 16px; color: var(--text-3); flex: none; }
+@media (min-width: 761px) {
+  .stage { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+  .stage-body { flex: 1 1 auto; min-height: 0; display: flex; gap: var(--gap); }
+}
+@media (max-width: 760px) {
+  .stage, .stage-body { display: contents; }
+}
+
+/* One scroll for the whole left column (the chat sections no longer scroll inside the column). */
+.sb-lower { flex: none !important; overflow: visible !important; padding-bottom: 8px; }
+.sb-scroll { overflow-y: auto; overflow-x: hidden; }
+
+/* ---------- Bots picker ---------- */
+.pk-search { margin: 0 0 10px; }
+.pk-search input { width: 100%; }
+.pk-scroll { max-height: min(52vh, 26rem); overflow-y: auto; overflow-x: hidden; }
+.pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: 4px; }
+.pk-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: var(--r-c); font-size: .8125rem; min-width: 0; text-align: center; }
+.pk-tile:hover { background: var(--hover); }
+.pk-tile b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-tile[hidden] { display: none; }
+.pk-face { width: 34px; height: 34px; display: grid; place-items: center; }
+.pk-sub { font-size: .8125rem; color: var(--text-3); font-weight: 600; margin: 12px 4px 4px; }
+.pk-none { color: var(--text-3); font-size: .875rem; padding: 12px 4px; }
+
+/* ---------- Folding chat sections ---------- */
+.rm-side > .rm-label.is-foldable { cursor: pointer; display: flex; align-items: center; gap: 6px; border-radius: var(--r-c); }
+.rm-side > .rm-label.is-foldable:hover { background: var(--hover); }
+.rm-side > .rm-label.is-foldable::before { content: ""; width: 7px; height: 7px; border-right: 1.6px solid var(--text-3); border-bottom: 1.6px solid var(--text-3); transform: rotate(45deg) translate(-2px, -2px); flex: none; }
+.rm-side.folded > .rm-label.is-foldable::before { transform: rotate(-45deg); }
+.rm-side > .rm-label.is-foldable .eyebrow::after { content: " " attr(data-n); color: var(--text-4); font-weight: 600; }
+.rm-side > .rm-label[data-n] .eyebrow { white-space: nowrap; }
+.rm-side > .rm-label[data-need]::after { content: ""; order: 2; width: 8px; height: 8px; border-radius: 50%; background: var(--bone); flex: none; }
+.rm-side > .rm-label.is-foldable > button { margin-left: auto; order: 3; }
+.rm-side.folded > .rm-wall { display: none; }
+.rm-side.folded { margin-bottom: 0; }
+#sb-recent .rm-label { padding: 14px 8px 6px; }
+#sb-recent .rc-slot { cursor: pointer; }
+#sb-recent .rc-slot > * { pointer-events: none; }
+
+/* ---------- Spend and plan lines ---------- */
+.sb-spend-wrap { flex: none; padding: 0 6px; }
+.sb-spend-wrap:empty { display: none; }
+.sb-spend { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--r-md); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); font-size: .8125rem; line-height: 1.35; color: var(--text-2); }
+.sb-spend:hover { background: var(--bg-3); }
+.sb-spend[hidden] { display: none; }
+.sb-spend b { color: var(--text); font-weight: 600; }
+.sb-spend .sp-head { color: var(--text-2); }
+.sb-spend .sp-bar { display: block; height: 5px; border-radius: 3px; background: var(--bg-4); overflow: hidden; margin: 1px 0 3px; }
+.sb-spend .sp-bar i { display: block; height: 100%; background: var(--text-2); }
+.sb-spend .sp-plan { display: flex; flex-direction: column; margin-top: 2px; }
+.sb-spend .sp-plan span { overflow-wrap: anywhere; }
+.sb-spend .sp-asof { color: var(--text-4); font-size: .75rem; margin-top: 1px; }
+.more-spend { display: contents; }
+.more-rows > .sb-spend { margin: 6px 0 10px; width: 100%; }
+.app.rail .sb-spend-wrap { display: none; }
+@media (max-width: 760px) { .sb-spend-wrap { display: none; } }
+#sb-recent .rm-wall { min-width: 0; }
+#sb-recent .rc-slot { min-width: 0; overflow: hidden; border-radius: 12px; }
+#sb-recent .rc-slot > .room-row { width: 100% !important; min-width: 0; max-width: 100%; }
+
+/* Costs is a row of its own under Boards (Nov 21 2026: the spend block left this column; it only shows near the monthly limit). */
+

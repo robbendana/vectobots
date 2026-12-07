@@ -1,0 +1,35 @@
+/* Voice, music and media (extra keys). Uses the shared sizes (controls.css); only layout here. */
+.md { max-width: 640px; display: flex; flex-direction: column; gap: 12px; padding: 4px 0 24px; }
+.md-lead { margin: 0; font-size: 1rem; color: var(--text); }
+.md-pro { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-p); background: var(--bg-3); }
+.md-err { padding: 10px 14px; border-radius: var(--r-f); background: var(--bg-3); color: var(--text); font-size: .875rem; }
+.md-spend { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.md-today { display: flex; flex-direction: column; gap: 2px; }
+.md-big { font-size: 1.25rem; font-weight: 700; }
+.md-b { font-size: 1rem; font-weight: 600; }
+.md-lab { font-size: .8125rem; font-weight: 600; color: var(--text-2); }
+.md-form { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.md-form .mb-field { flex: 1 1 140px; min-width: 0; }
+.md-form .mb-input { flex: 1 1 auto; min-width: 0; width: 100%; }
+.md-cap .md-capf { max-width: 220px; display: flex; flex-direction: column; gap: 4px; }
+.md-list { padding: 0; overflow: hidden; }
+.md-row { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.md-row + .md-row { border-top: 1px solid var(--line); }
+.md-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.md-state { font-size: .8125rem; font-weight: 600; color: var(--text-3); }
+.md-state.on { color: var(--ok); }
+.md-help { font-size: .8125rem; }
+.md-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.md-acts .md-form { flex: 1 1 100%; }
+.md-note { color: var(--text-2); }
+.md-fine { font-size: .8125rem; }
+.md .d-card { margin: 0; }
+.md-states { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.md-tried { display: inline-flex; align-items: center; padding: 0 8px; font-weight: 600; }
+.md-link { position: relative; font-size: .875rem; font-weight: 600; color: var(--you, var(--text)); text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; }
+.md-link::after { content: ""; position: absolute; inset: -8px -6px; } /* unseen tap strip */
+/* A field and its button are the same height (one button height, BUTTON-STYLE). */
+.md-form { align-items: flex-end; }
+.md-form:not(.md-cap) { align-items: center; }
+html .md-form input.mb-input.mb-input.mb-input.mb-input { height: var(--c-h); min-height: 0; box-sizing: border-box; }
+html .md-form .mb-btn.mb-btn, html .md-form .mb-btn.sm { flex: none; height: var(--c-h) !important; min-height: var(--c-h) !important; box-sizing: border-box; }

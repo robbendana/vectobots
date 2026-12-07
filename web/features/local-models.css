@@ -1,0 +1,16 @@
+/* Local models sheet. Sober and square-cornered (BUTTON-STYLE): 6px on anything you tap, 8px on boxes, no pills. */
+.lm-warn { padding: 10px 12px; border-radius: var(--r-f, 8px); background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line-2); font-size: .875rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.lm-hint { margin-top: -6px; font-size: .8125rem; color: var(--text-3); overflow-wrap: anywhere; }
+.lm-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lm-res { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--r-f, 8px); box-shadow: inset 0 0 0 1px var(--line-2); }
+.lm-found { font-weight: 600; font-size: .875rem; }
+.lm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lm-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 2rem; padding: 4px 0; border-top: 1px solid var(--line-2); }
+.lm-list li:first-child { border-top: 0; }
+.lm-m { min-width: 0; overflow-wrap: anywhere; font-size: .875rem; }
+.lm-v { flex: none; padding: 2px 8px; border-radius: 6px; background: var(--hover); color: var(--text-2); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.lm-v.fits { color: var(--ok, var(--text)); }
+.lm-v.tight { color: var(--text); }
+.lm-v.wont { color: var(--danger, var(--text)); }
+.lm-note { font-size: .8125rem; color: var(--text-2); overflow-wrap: anywhere; }
+.lm-adapter { color: var(--text); }

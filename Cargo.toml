@@ -1,0 +1,7 @@
+[workspace]
+members = ["server", "laptop-helper", "packrun"]
+resolver = "3"
+
+[profile.release]
+strip = true
+lto = "thin"

@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "artboards": [
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "fill": "#f7f5f0",
+      "layers": [
+        { "id": "bar", "type": "rect", "x": 0, "y": 0, "w": 1280, "h": 72, "fill": "#ffffff" },
+        { "id": "brand", "type": "text", "x": 64, "y": 22, "w": 240, "h": 28, "text": "Ana Lopez Coaching", "size": 20, "weight": "bold", "color": "#1a1a1a" },
+        { "id": "headline", "type": "text", "x": 64, "y": 190, "w": 620, "h": 160, "text": "Clear next steps for your career, one honest conversation at a time", "size": 48, "weight": "bold", "color": "#1a1a1a" },
+        { "id": "sub", "type": "text", "x": 64, "y": 380, "w": 560, "h": 60, "text": "Six sessions. A plan you can follow. Spanish or English.", "size": 20, "color": "#555555" },
+        { "id": "cta", "type": "rect", "x": 64, "y": 470, "w": 220, "h": 52, "fill": "#8a7d63", "radius": 8 },
+        { "id": "cta-text", "type": "text", "x": 64, "y": 484, "w": 220, "h": 28, "text": "Book a free call", "size": 18, "weight": "bold", "color": "#ffffff", "align": "center" },
+        { "id": "photo", "type": "ellipse", "x": 820, "y": 150, "w": 360, "h": 360, "fill": "#e4ded0", "stroke": "#8a7d63", "strokeWidth": 2 },
+        { "id": "rule", "type": "rect", "x": 64, "y": 640, "w": 1152, "h": 8, "fill": "#e4ded0" }
+      ]
+    },
+    {
+      "id": "phone",
+      "name": "Phone",
+      "x": 1360,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "fill": "#f7f5f0",
+      "layers": [
+        { "id": "p-brand", "type": "text", "x": 24, "y": 28, "w": 240, "h": 28, "text": "Ana Lopez Coaching", "size": 18, "weight": "bold", "color": "#1a1a1a" },
+        { "id": "p-headline", "type": "text", "x": 24, "y": 120, "w": 342, "h": 150, "text": "Clear next steps for your career", "size": 36, "weight": "bold", "color": "#1a1a1a" },
+        { "id": "p-sub", "type": "text", "x": 24, "y": 290, "w": 342, "h": 60, "text": "Six sessions. A plan you can follow.", "size": 18, "color": "#555555" },
+        { "id": "p-cta", "type": "rect", "x": 24, "y": 380, "w": 342, "h": 52, "fill": "#8a7d63", "radius": 8 },
+        { "id": "p-cta-text", "type": "text", "x": 24, "y": 394, "w": 342, "h": 28, "text": "Book a free call", "size": 18, "weight": "bold", "color": "#ffffff", "align": "center" }
+      ]
+    }
+  ]
+}

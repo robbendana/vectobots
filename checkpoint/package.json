@@ -1,0 +1,10 @@
+{
+  "name": "checkpoint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Address service and password-reset email for new servers. Cloudflare Worker, plain JavaScript, no build step.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

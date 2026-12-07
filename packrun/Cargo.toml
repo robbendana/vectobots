@@ -1,0 +1,25 @@
+[package]
+name = "packrun"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Root helper that runs the shipped setup packs, one fixed step at a time."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "packrun"
+path = "src/main.rs"
+
+[features]
+# Tests only. Redirects every path under a test folder and swaps the command runner for a
+# recorder. Never enabled in a release build (see docs/packs.md).
+test-hooks = []
+
+[dependencies]
+sha2 = "0.10"
+
+[dev-dependencies]
+# Lets `cargo test` build the binary with the test hooks, while a release build never has them.
+packrun = { path = ".", features = ["test-hooks"] }

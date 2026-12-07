@@ -1,0 +1,10 @@
+/* Export: the Your data card and the Download menu's note row. */
+.ex-card .ex-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; margin: 0; padding: 0 1rem 1rem; }
+.k-pop .k-mi.info, .k-pop.sheet .k-mi.info { height: auto; min-height: var(--c-h); padding-block: .5rem; white-space: normal; align-items: flex-start; line-height: 1.35; }
+.k-pop.sheet .k-mi.info { min-height: 3rem; align-items: center; padding-inline: 1rem; }
+.ex-fields { display: grid; gap: .75rem; margin: .5rem 0; }
+.ex-fields dt { font-size: .8125rem; color: var(--text-3); margin: 0; }
+.ex-fields dd { margin: .125rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex-raw { margin-top: .5rem; }
+.ex-raw summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.ex-raw pre { max-height: 30vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }

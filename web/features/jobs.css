@@ -1,0 +1,68 @@
+/* MegaBots feature: the job page (view "job", address #job/<id>). Tokens and shared classes live in styles.css; the rows, chips
+   and notes share rooms.css (rm-*). Style rules: cards radius 16, no motion of its own (the page fades in once with the view). */
+
+.view-body.full > .jb-page { flex-shrink: 0; min-height: 100%; display: flex; flex-direction: column; }
+.jb-bar { position: sticky; top: 0; z-index: 5; height: var(--bar-h); flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--bg-1); border-bottom: 1px solid var(--line); }
+.jb-crumb { font-size: .8125rem; color: var(--text-3); min-width: 0; }
+.jb-body { width: 100%; max-width: 880px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 22px; }
+.jb-body > *, .jb-sec { min-width: 0; }
+.jb-page .mb-empty .mb-btn { margin-top: 16px; }
+.jb-hm h1:focus, .jb-page .mb-empty .t:focus { outline: none; } /* the heading takes focus when a job opens; it is not a control */
+
+/* The head: a big live face, the title, and three small facts */
+.jb-head { display: flex; align-items: center; gap: 18px; }
+.jb-face { display: inline-flex; flex-shrink: 0; width: 56px; height: 56px; }
+.jb-hm { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.jb-who { font-size: .8125rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-3); }
+.jb-hm h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.018em; line-height: 1.25; margin: 0; overflow-wrap: anywhere; text-wrap: balance; font-variation-settings: "opsz" 28; }
+.jb-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.jb-proj { position: relative; height: 22px; max-width: 100%; font-size: .8125rem; display: inline-flex; align-items: center; line-height: 22px; background: var(--bg-4); cursor: pointer; transition: color var(--fast), background var(--fast); }
+.jb-proj.plain { cursor: default; }
+.jb-proj .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jb-proj::after { content: ""; position: absolute; inset: -12px -6px; } /* a 44 px tap zone; the chip itself stays small */
+button.jb-proj:hover { color: var(--text); background: var(--bg-3); }
+.jb-ch { font-size: .8125rem; color: var(--text-3); }
+
+/* Results */
+.jb-result { align-items: flex-start; padding: 12px 14px; }
+.jb-result p { margin: 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.jb-file { width: 100%; text-align: left; min-height: 52px; gap: 12px; padding: 8px 14px; cursor: pointer; transition: background var(--fast); }
+.jb-file:hover, .jb-file:focus-visible { background: var(--bg-3); }
+.jb-file > svg.i { width: 18px; height: 18px; color: var(--text-3); flex-shrink: 0; }
+.jb-fname { display: block; font-size: .875rem; font-weight: 600; }
+.jb-fsub { display: block; margin-top: 2px; font-size: .8125rem; color: var(--text-3); }
+.jb-fgo { display: inline-flex; color: var(--text-3); }
+.jb-fgo svg.i { width: 14px; height: 14px; }
+
+/* The work strip (A2): paused line, cost, Stop or Resume */
+.jb-work { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 36px; margin-top: -8px; }
+.jb-cost { font-size: .8125rem; color: var(--text-2); }
+.jb-paused { font-size: .8125rem; color: var(--text-2); }
+
+/* Checklist */
+.jb-checks { list-style: none; margin: 0; padding: 4px 0; }
+.jb-check { display: flex; align-items: flex-start; gap: 10px; padding: 8px 14px; font-size: .875rem; line-height: 1.45; }
+.jb-box { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; border-radius: 5px; border: 1.5px solid var(--text-3); display: inline-flex; align-items: center; justify-content: center; }
+.jb-check.done .jb-box { background: var(--ok); border-color: transparent; color: var(--bg-1); }
+.jb-box svg.i { width: 12px; height: 12px; stroke-width: 3; }
+.jb-check.done .jb-ctext { color: var(--text-3); }
+.jb-ctext { min-width: 0; overflow-wrap: anywhere; }
+
+/* What happened */
+.jb-evs { list-style: none; margin: 0; padding: 6px 0; }
+.jb-ev { display: flex; align-items: baseline; gap: 10px; padding: 6px 14px; font-size: .8125rem; color: var(--text-2); }
+.jb-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); transform: translateY(-1px); }
+.jb-ev.k-needs_you .jb-dot { background: var(--signal); }
+.jb-ev.k-done .jb-dot { background: var(--ok); }
+.jb-evt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.jb-evw { flex-shrink: 0; font-size: .8125rem; color: var(--text-3); }
+
+/* ---------- Phone: full screen, the page's own top bar is the app's ---------- */
+@media (max-width: 760px) {
+  .jb-bar { display: none; }
+  .jb-body { padding: 20px 16px 28px; gap: 22px; }
+  .jb-head { gap: 14px; align-items: flex-start; }
+  .jb-hm h1 { font-size: 1.125rem; }
+  .jb-hm { gap: 7px; }
+  .jb-fsub { white-space: normal; overflow-wrap: anywhere; }
+}

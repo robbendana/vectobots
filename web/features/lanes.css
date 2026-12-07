@@ -1,0 +1,50 @@
+/* MegaBots feature: lanes. Built from the shared components in styles.css. */
+
+/* Info pane: Lane and Soul */
+.mb-details .d-section { align-items: center; }
+.ln-edit { flex-shrink: 0; }
+.ln-row { flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 14px; }
+.ln-label { color: var(--text-3); font-size: .8125rem; }
+.ln-val { font-size: .875rem; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ln-empty { padding: 24px 16px; }
+.ln-empty .t { margin-top: 10px; font-size: 1rem; }
+.ln-empty .s { margin-bottom: 4px; }
+.ln-form { padding: 14px 14px 12px; }
+.ln-form .mb-field { margin-bottom: 10px; }
+.ln-form .mb-field textarea { min-height: 64px; }
+.ln-form .mb-field textarea.ln-soul-edit { min-height: 220px; }
+.ln-error { color: var(--danger); font-size: .8125rem; margin: 0 0 10px; }
+.ln-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.ln-spacer { flex: 1; }
+.ln-soul { padding: 12px 14px; font-size: .875rem; line-height: 1.5; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ln-soul.clamp { max-height: 9.2em; overflow: hidden; -webkit-mask-image: linear-gradient(black 70%, transparent); mask-image: linear-gradient(black 70%, transparent); }
+.ln-more-btn { display: block; width: 100%; text-align: left; padding: 8px 14px 10px; min-height: 36px; font-size: .8125rem; font-weight: 600; color: var(--you); }
+.ln-more-btn:hover { text-decoration: underline; }
+
+/* Settings: House rules */
+.ln-rules { padding: 14px; }
+.ln-rules .mb-field { margin-bottom: 10px; }
+.ln-rules .mb-field textarea.ln-rules-text { min-height: 220px; font: .78125rem/1.55 var(--mono); }
+.ln-rules-actions { margin-top: 4px; }
+.ln-peek { font: .8125rem/1.55 var(--mono); color: var(--text-2); display: flex; flex-direction: column; margin-bottom: 12px; min-height: 4lh; }
+.ln-peek-box .ln-actions { margin-top: 0; }
+.ln-rules-actions .mb-sub { margin: 0; }
+#ln-reset-box { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* New Bot window: optional fields behind a "More" line */
+.ln-nb { width: 100%; margin-top: 20px; }
+.ln-nb-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 6px 2px; color: var(--text-2); font-size: .8125rem; font-weight: 600; text-align: left; border-top: 1px solid var(--line); transition: color var(--fast); }
+.ln-nb-toggle:hover { color: var(--text); }
+.ln-nb-toggle svg { flex-shrink: 0; transition: transform var(--move); }
+.ln-nb-toggle.open svg { transform: rotate(180deg); }
+.ln-nb-fields { display: flex; flex-direction: column; padding: 10px 0 4px; text-align: left; }
+.ln-nb-fields[hidden] { display: none; }
+.ln-nb-fields .mb-field textarea { min-height: 84px; }
+.ln-nb-draft { align-self: flex-start; color: var(--you); padding-left: 4px; padding-right: 4px; }
+.ln-nb-draft:hover { color: var(--you); }
+
+@media (max-width: 760px) {
+  .ln-more-btn { min-height: 40px; }
+  .ln-rules .mb-field textarea.ln-rules-text { min-height: 300px; font-size: 1rem; }
+  .ln-rules-actions .mb-btn { flex: 1 1 auto; }
+}

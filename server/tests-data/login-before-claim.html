@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090a" />
+  <title>{{product}}</title>
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <style>
+    @font-face { font-family: "Inter Variable"; font-weight: 100 900; font-display: swap;
+      src: url("/fonts/inter-latin-opsz-normal.woff2") format("woff2-variations"); }
+    :root { color-scheme: dark; --frame: #0b0b0a; --bg-1: #141413; --bg-3: #0f0f0e; --line: rgba(255,250,240,.07);
+      --line-2: rgba(255,250,240,.36); --line-3: rgba(255,250,240,.52); --text: #edebe6; --text-2: #b3b0a8; --text-3: #99968e;
+      --you: #edebe6; --danger: #e96c62; --btn-a: #56544d; --btn-b: #49473f; --btn-t: #f6f4ef;
+      --font: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    @media (prefers-color-scheme: light) { :root { color-scheme: light; --frame: #efede8; --bg-1: #faf9f6; --bg-3: #e9e6e0; --line: rgba(28,27,25,.08);
+      --line-2: rgba(28,27,25,.5); --line-3: rgba(28,27,25,.7); --text: #1c1b19; --text-2: #55524c; --text-3: #63605a; --you: #1c1b19; --danger: #b0362e;
+      --btn-a: #34332f; --btn-b: #262522; --btn-t: #faf9f6; } }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background: var(--frame); color: var(--text); font: 400 14px/1.45 var(--font); -webkit-font-smoothing: antialiased;
+      display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+    .card { width: 100%; max-width: 360px; background: var(--bg-1); border: 1px solid var(--line); border-radius: 14px;
+      padding: 28px 24px 24px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .quilt { width: 28px; height: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; flex: none; }
+    .quilt i { border-radius: 5px; }
+    .brand b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+    label { display: block; color: var(--text-2); font-size: 13px; margin-bottom: 6px; }
+    input[type=password] { width: 100%; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2);
+      background: var(--bg-3); color: var(--text); font: inherit; font-size: 16px; outline: none; }
+    input[type=password]:focus { border-color: var(--line-3); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 14%, transparent); }
+    button { width: 100%; height: 44px; margin-top: 14px; border: 0; border-radius: 8px; background: linear-gradient(180deg, var(--btn-a), var(--btn-b)); color: var(--btn-t);
+      box-shadow: inset 0 1px 0 rgba(255,250,240,.2), 0 0 0 1px rgba(0,0,0,.6), 0 1px 2px rgba(0,0,0,.4);
+      font: 550 15px/1 var(--font); cursor: pointer; }
+    button:active { transform: translateY(1px); }
+    .err { color: var(--danger); font-size: 13px; margin: 8px 0 0; }
+    .note { color: var(--text-3); font-size: 12.5px; margin: 14px 0 0; text-align: center; }
+    .hide { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <form class="card" method="post" action="/login">
+    <div class="brand">
+      <span class="quilt" aria-hidden="true"><i style="background:#4f8cff"></i><i style="background:#f2a93b"></i><i style="background:#3fbf6f"></i><i style="background:#ec4899"></i></span>
+      <b>{{product}}</b>
+    </div>
+    <!-- For password managers: they save a password with a user name. -->
+    <input class="hide" type="text" name="username" value="owner" autocomplete="username" tabindex="-1" aria-hidden="true" />
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required autofocus />
+    <p class="err" id="err" hidden>That password didn't work. Try again.</p>
+    <input type="hidden" name="next" id="next" value="/" />
+    <button type="submit">Sign in</button>
+    <p class="note">You stay signed in on this device until you sign out.</p>
+  </form>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get("e")) document.getElementById("err").hidden = false;
+    if (q.get("next")) document.getElementById("next").value = q.get("next");
+    if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  </script>
+</body>
+</html>

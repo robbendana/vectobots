@@ -1,0 +1,99 @@
+/* AI cards (design strategy decision 10): the choice of AI in New Bot and About this Bot.
+   Each AI has its own tile colour (--hue). One chosen state for all: a still ring in --you. Amber stays for "needs you". */
+.aic-wrap[hidden], select[hidden] { display: none !important; }
+.aic-wrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.d-card .aic-wrap { padding: 12px; }
+.aic-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.aic {
+  --hue: 215;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name state" "money money"; gap: 4px 10px; align-items: center; align-content: start; text-align: left;
+  min-height: 72px; padding: 12px 14px; border-radius: var(--r-p); border: 2px solid transparent; color: var(--text);
+  background: linear-gradient(135deg, hsl(var(--hue) 70% 55% / .26), hsl(var(--hue) 70% 45% / .1));
+  font: inherit; font-weight: 400; cursor: pointer;
+}
+/* Cards enter once, then rest. Only transform and opacity move. */
+.aic.enter { animation: aic-pop .24s ease-out both; animation-delay: calc(var(--i, 0) * 5ms); }
+.aic:hover { border-color: hsl(var(--hue) 70% 62% / .55); }
+.aic.on, .aic.on:hover { border-color: var(--you); box-shadow: 0 0 0 2px var(--you-soft); }
+.aic:focus-visible, .aic-tier:focus-visible, .aic-setup:focus-visible, .aic-exact:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
+.aic-name { grid-area: name; font-size: 1rem; font-weight: 700; overflow-wrap: break-word; }
+.aic-money { grid-area: money; font-size: .875rem; color: var(--text-2); }
+.aic-state { grid-area: state; font-size: .875rem; font-weight: 600; color: var(--text-2); text-align: right; }
+.aic.off { cursor: pointer; grid-template-areas: "name state" "money money" "set set" "why why"; }
+.aic.off:hover { border-color: transparent; }
+.aic-setup { grid-area: set; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line-2, rgba(255, 255, 255, .22)); background: var(--bg-2); color: var(--text); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; justify-self: start; margin-top: 4px; }
+.aic-setup:hover { background: var(--bg-3); }
+.aic-why { grid-area: why; font-size: .875rem; color: var(--text-2); }
+.aic-why[hidden] { display: none; }
+.aic-tiers { display: flex; gap: 6px; padding: 4px; border-radius: var(--r-f); background: var(--bg-1); }
+.aic-tier { flex: 1 1 0; min-width: 0; min-height: 48px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); font: inherit; font-size: 1rem; font-weight: 600; text-align: center; cursor: pointer; }
+.aic-tier:hover { background: var(--you-soft); }
+.aic-tier.on { background: var(--you); color: var(--on-bone); }
+.aic-model { font-size: .8125rem; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.aic-exact { min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--you); font: inherit; font-size: .8125rem; text-decoration: underline; cursor: pointer; }
+.aic-pick { min-height: 48px; width: 100%; }
+.aic-confirm { padding: 12px 14px; border-radius: 14px; background: var(--you-soft); border: 1px solid var(--you); font-size: .875rem; display: flex; flex-direction: column; gap: 10px; animation: aic-pop .24s ease-out both; }
+.aic-confirm-b { display: flex; gap: 8px; flex-wrap: wrap; }
+.aic-confirm-b .mb-btn { min-height: 48px; }
+@keyframes aic-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aic.enter, .aic-confirm { animation: none; } }
+.calm .aic.enter, .calm .aic-confirm { animation: none; }
+
+.nb-tempers .tp-btn, .tp-row .tp-btn { font-size: .875rem; }
+
+/* Phone: one column, 17px body, 48px controls. */
+@media (max-width: 760px) {
+  .aic-name { font-size: 1.125rem; }
+  .aic-money { font-size: 1rem; }
+  .aic-state, .aic-why, .aic-setup { font-size: 1rem; }
+  .aic-tier { font-size: 1rem; }
+  .aic-model, .aic-exact { font-size: .875rem; }
+  .aic-confirm { font-size: 1rem; }
+}
+
+/* About this Bot: a wider drawer so the three-way row is whole; a solid head that never covers the first card. */
+.details { flex-basis: 420px; width: 420px; max-width: calc(100vw - 2 * var(--gap, 8px)); }
+.details .d-head { height: auto; min-height: var(--bar-h); padding-top: 6px; padding-bottom: 6px; position: relative; z-index: 1; }
+.d-body { padding-top: 12px; }
+@media (max-width: 760px) { .details { width: auto; max-width: none; } .d-body { padding-top: 16px; } }
+
+/* The disabled "Build my team" is quiet until there is text (it was the loudest thing on the sheet) */
+
+/* The last card: add a plan or key. Dashed, so it reads as "more", not as an AI. */
+.aic.add { border: 2px dashed var(--line-2, rgba(255, 255, 255, .22)); background: transparent; }
+.aic.add:hover { border-color: var(--you); }
+
+/* The add dialog. Every control is 48px or taller; text wraps, nothing is cut. */
+#ai-add { z-index: 60; }
+.aia-modal { width: 480px; }
+.aia-body { align-items: stretch; gap: 12px; text-align: left; }
+.aia-lead { font-size: 1rem; color: var(--text); overflow-wrap: anywhere; }
+.aia-choice { display: flex; flex-direction: column; gap: 4px; min-height: 72px; padding: 14px 16px; border-radius: 14px; border: 2px solid transparent; background: var(--bg-1); color: var(--text); }
+.aia-choice:hover, .aia-choice:focus-visible { border-color: var(--you); outline: none; }
+.aia-t { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.aia-s { font-size: .875rem; color: var(--text-2); overflow-wrap: anywhere; }
+.aia-back { align-self: flex-start; min-height: 48px; }
+.aia-provs { display: flex; flex-wrap: wrap; gap: 8px; }
+.aia-prov { min-height: 48px; padding: 0 16px; border-radius: 12px; border: 2px solid transparent; background: var(--bg-1); color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.aia-prov.on { border-color: var(--you); background: var(--you-soft); }
+.aia-where { font-size: .875rem; color: var(--text-2); }
+.aia-field { display: flex; flex-direction: column; gap: 6px; font-size: .875rem; font-weight: 600; }
+.aia-keyrow { display: flex; gap: 8px; align-items: stretch; }
+.aia-keyrow input { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2, rgba(255, 255, 255, .22)); background: var(--bg-1); }
+.aia-show { min-height: 48px; flex-shrink: 0; }
+.aia-err { color: var(--danger); font-size: .875rem; overflow-wrap: anywhere; }
+.aia-save { min-height: 48px; width: 100%; height: auto; white-space: normal; }
+.aia-rmbtn { align-self: flex-start; min-height: 48px; height: auto; color: var(--danger); }
+.aia-rm { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--danger); font-size: .875rem; }
+.aia-rm-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.aia-rm-b .mb-btn { min-height: 48px; height: auto; }
+.aia-plan { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--bg-1); }
+.aia-plan-h { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.aia-st { font-size: .875rem; font-weight: 600; color: var(--text-2); }
+.aia-st.ok { color: var(--ok); }
+.aia-cmd { display: block; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); font: 600 .9375rem ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.aia-msg { font-size: .875rem; color: var(--text-2); overflow-wrap: anywhere; }
+.aia-msg:empty { display: none; }
+.aia-modal .modal-foot .mb-btn { min-height: 48px; height: auto; }
+@media (max-width: 760px) { .aia-modal { width: 100vw; } .aia-body { padding: 16px; } }
+#aia-close, #aia-done { min-height: 48px; min-width: 48px; height: 48px; }

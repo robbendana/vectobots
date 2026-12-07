@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe: landing page</title>
+<link rel="stylesheet" href="/kit/inter.css">
+<script src="/kit/tailwind-3.4.17.js"></script>
+<script>
+  /* A wireframe is a layout sketch: grey boxes, real headings and labels, no colors, no photos.
+     Publish it first with --stage wireframe. After it is approved, build the polished version with --stage final. */
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] } } } };
+</script>
+<style>
+  body { background: #fff; color: #222; }
+  .box { background: #ececec; border: 1.5px dashed #b4b4b4; border-radius: 6px; display: grid; place-items: center; color: #777; font-size: 13px; }
+  .line { height: 10px; border-radius: 5px; background: #d9d9d9; }
+  .btn { border: 2px solid #222; border-radius: 6px; padding: 10px 18px; font-weight: 600; font-size: 14px; display: inline-block; }
+  .note { font-size: 12px; color: #777; border-left: 3px solid #bbb; padding-left: 8px; }
+  .sec { border-top: 1.5px solid #ddd; padding: 48px 0; }
+</style>
+</head>
+<body class="font-sans antialiased">
+<div class="mx-auto max-w-5xl px-5">
+
+  <header class="flex items-center justify-between py-5">
+    <div class="font-bold">[Logo]</div>
+    <nav class="hidden gap-6 text-sm sm:flex"><span>Approach</span><span>Programs</span><span>About</span><span>Questions</span></nav>
+    <div class="flex items-center gap-3"><span class="text-sm font-medium">EN | ES</span><span class="btn">Book a call</span></div>
+  </header>
+
+  <section class="sec grid gap-8 md:grid-cols-2">
+    <div>
+      <h1 class="text-4xl font-bold leading-tight sm:text-5xl">Headline: who it is for and what changes</h1>
+      <div class="mt-5 space-y-2"><div class="line w-full"></div><div class="line w-5/6"></div></div>
+      <div class="mt-7 flex gap-3"><span class="btn">Primary action</span><span class="self-center text-sm underline">Secondary link</span></div>
+      <p class="note mt-6">Section 1: one promise, one action. Proof (a number or a name) goes right under the buttons.</p>
+    </div>
+    <div class="box h-64 md:h-80">Photo or illustration</div>
+  </section>
+
+  <section class="sec">
+    <h2 class="text-2xl font-bold">Who this is for</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-3"><div class="box h-28">Situation 1</div><div class="box h-28">Situation 2</div><div class="box h-28">Situation 3</div></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="text-2xl font-bold">How it works</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      <div><div class="box h-20">1</div><h3 class="mt-3 font-semibold">Step one</h3><div class="mt-2 space-y-2"><div class="line"></div><div class="line w-4/5"></div></div></div>
+      <div><div class="box h-20">2</div><h3 class="mt-3 font-semibold">Step two</h3><div class="mt-2 space-y-2"><div class="line"></div><div class="line w-4/5"></div></div></div>
+      <div><div class="box h-20">3</div><h3 class="mt-3 font-semibold">Step three</h3><div class="mt-2 space-y-2"><div class="line"></div><div class="line w-4/5"></div></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="text-2xl font-bold">Programs and prices</h2>
+    <div class="mt-6 grid gap-4 md:grid-cols-3"><div class="box h-48">Program A, price</div><div class="box h-48">Program B, price (highlight)</div><div class="box h-48">Program C, price</div></div>
+    <p class="note mt-4">Open question: show prices, or "from" prices only?</p>
+  </section>
+
+  <section class="sec grid gap-6 md:grid-cols-2">
+    <div><h2 class="text-2xl font-bold">What clients say</h2><div class="box mt-5 h-32">Quote 1</div><div class="box mt-3 h-32">Quote 2</div></div>
+    <div><h2 class="text-2xl font-bold">About the coach</h2><div class="mt-5 flex gap-4"><div class="box h-32 w-28 shrink-0">Portrait</div><div class="w-full space-y-2 pt-1"><div class="line"></div><div class="line"></div><div class="line w-2/3"></div></div></div></div>
+  </section>
+
+  <section class="sec">
+    <h2 class="text-2xl font-bold">Questions</h2>
+    <div class="mt-5 space-y-2"><div class="box h-12 justify-items-start px-4">Question 1</div><div class="box h-12 justify-items-start px-4">Question 2</div><div class="box h-12 justify-items-start px-4">Question 3</div></div>
+  </section>
+  <section class="sec text-center"><h2 class="text-3xl font-bold">Final call to action</h2><div class="mt-6"><span class="btn">Primary action</span></div></section>
+  <footer class="border-t py-6 text-sm text-neutral-500">Footer: location, email, languages</footer>
+</div>
+</body>
+</html>

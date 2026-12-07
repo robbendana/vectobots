@@ -1,0 +1,26 @@
+/* MegaBots feature: drafts. Draft cards for emails and messages, inside the shared card shell
+   (.bubble.question.mb-card: padding 14px 16px, --bg-2, --line-2, radius 16). */
+.mb-draft { display: flex; flex-direction: column; gap: 8px; }
+.mb-draft .dr-tag { font: 600 .8125rem/1 var(--mono); letter-spacing: 0; text-transform: none; color: var(--text-3); }
+.mb-draft .dr-head { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 8px; padding: 10px 12px; background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-md); }
+.mb-draft .dr-row { display: contents; font-size: .8125rem; }
+.mb-draft .dr-k { color: var(--text-3); font-size: .8125rem; }
+.mb-draft .dr-v { min-width: 0; overflow-wrap: anywhere; color: var(--text); font-weight: 600; }
+.mb-draft .dr-body {
+  padding: 10px 12px; border-radius: var(--r-md); background: var(--bg-1); border: 1px solid var(--line); color: var(--text-2);
+  font-size: .875rem; line-height: 1.55; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto;
+}
+.mb-draft .dr-head + .dr-body { margin-top: -8px; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.mb-draft .dr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.mb-draft .dr-f { margin: 0 0 4px; }
+.mb-draft .dr-f input, .mb-draft .dr-f textarea { width: 100%; }
+.mb-draft .dr-error { color: var(--danger); font-size: .8125rem; }
+.mb-draft .dr-state { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: .8125rem; color: var(--text-2); }
+.mb-draft .dr-state.ok { color: var(--ok); }
+.mb-draft .dr-state.ok svg { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 2; }
+.mb-draft .dr-state.warn { color: var(--signal); }
+.mb-draft.dr-discarded { opacity: .5; }
+.mb-draft.dr-discarded .dr-body { text-decoration: line-through; text-decoration-color: var(--text-3); }
+@media (max-width: 760px) {
+  .mb-draft .dr-actions .mb-btn { flex: 1; min-height: 40px; }
+}

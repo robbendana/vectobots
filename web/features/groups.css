@@ -1,0 +1,131 @@
+/* MegaBots feature: Group chats. Same shell as Huddle (shared top bar and fade); sober tokens only: no colour fills, status as text. */
+.gc-side { padding-bottom: 8px; }
+/* the GROUP CHATS label: same size as HUDDLES, with air above it and its own + */
+#gc-side .rm-label, .sb-lower #gc-side .rm-label { font-size: max(12px, .75rem); padding: 14px 8px 6px; }
+.gc-row .meta .preview { min-width: 0; }
+.gc-row .preview .ell { display: block; min-width: 0; }
+.gc-unread { width: 8px; height: 8px; }
+.gc-noface { display: inline-block; border-radius: 50%; background: var(--bg-4); }
+
+/* ---------- Top bar: the shared strip (plain, hairline, fade below). Faces and the name on the left, one button on the right. ---------- */
+.gc-faces { display: inline-flex; align-items: center; flex-shrink: 0; }
+.gc-faces > * + * { margin-left: -8px; }
+.gc-faces .fw { flex-shrink: 0; }
+.gc-small { display: none; }
+.gc-sub { display: flex; align-items: center; gap: 8px; font-size: .875rem; line-height: 1.3; color: var(--text-3); }
+.hd-page .hd-title { gap: 2px; }
+.hd-page .hd-title h1 { font-size: 1.125rem; font-weight: 600; letter-spacing: 0; }
+.gc-turn { position: relative; flex-shrink: 0; }
+.gc-turnbtn { gap: 6px; }
+.gc-turnbtn svg { width: 16px; height: 16px; }
+.gc-td { display: inline-flex; }
+.gc-tm { display: none; }
+.gc-menu { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; min-width: 248px; }
+.gc-menu .mm-row { display: flex; align-items: center; gap: 14px; min-height: 38px; padding: 0 9px; font-size: 1rem; color: var(--text-2); }
+.gc-menu .mm-v { margin-left: auto; font-variant-numeric: tabular-nums; }
+.gc-mrow { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; }
+.gc-mrow .end { margin-left: auto; color: var(--text-3); font-size: .875rem; }
+.gc-mrow:disabled { opacity: 1; color: var(--text-4); }
+.gc-mrow:disabled .end { color: var(--text-4); }
+.gc-page .hd-skirt { display: block; height: 0; flex: none; padding: 0; margin: 0; border: 0; }
+.gc-page .hd-scroll { position: relative; }
+#view:has(.gc-page) .view-header { display: none; }
+.gc-stop { flex-shrink: 0; min-height: 44px; }
+
+/* ---------- Thread: Bots have no bubble, Rob's lines are a quiet pill, mentions are chips ---------- */
+.gc-colwrap { max-width: 760px; }
+.gc-thread { display: flex; flex-direction: column; gap: 16px; margin-top: auto; }
+.gc-thread > * { flex-shrink: 0; }
+.gc-col1 { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: min(640px, calc(100% - 44px)); }
+.msg-row.user .gc-col1 { align-items: flex-end; max-width: min(640px, 100%); }
+.msg-row.bot.gc-msg { gap: 12px; }
+.gc-msg .bubble { max-width: 100%; width: max-content; overflow-wrap: break-word; }
+.msg-row.bot.gc-msg .bubble { background: none; border: 0; box-shadow: none; padding: 0; color: var(--text); }
+.msg-row.bot.gc-msg .bubble .from { font-size: 1rem; font-weight: 600; color: var(--text); letter-spacing: 0; text-transform: none; margin: 0 0 2px; }
+.msg-row.user.gc-msg .bubble { background: var(--bg-3); border: 0; border-radius: var(--r-p) var(--r-p) 6px var(--r-p); padding: 10px 14px; }
+.gc-tag { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-3); }
+.at { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px 1px 3px; border-radius: 6px; background: var(--active); font-weight: 600; vertical-align: -3px; line-height: 1.4; }
+.at .fw { flex-shrink: 0; }
+.gc-acts { display: flex; gap: 4px; min-height: 0; }
+.gc-link { min-height: 44px; padding: 0 8px; margin: -8px 0; font-size: .8125rem; color: var(--text-3); text-decoration: underline; text-underline-offset: 3px; }
+.gc-link:hover { color: var(--text); }
+.gc-pass, .gc-system { font: 400 .8125rem/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-3); margin: 0; }
+.gc-react { padding-left: 44px; font-size: .8125rem; color: var(--text-3); max-width: 760px; width: 100%; margin: -6px auto 0; }
+.gc-summary { display: flex; flex-direction: column; gap: 2px; align-self: stretch; max-width: 640px; margin: 4px 0; width: 100%; padding: 12px 14px; border: 0; border-radius: var(--r-lg); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); }
+.gc-sumcap { color: var(--text-3); font-size: .8125rem; letter-spacing: 0; text-transform: none; }
+.gc-summary .gc-link { align-self: flex-start; margin: -8px 0 -8px -8px; }
+
+/* ---------- Pins and the paused notice: plain rows, a hairline, no fill ---------- */
+.gc-pinwrap { flex-shrink: 0; max-width: 760px; width: 100%; margin: 0 auto; padding: 8px 20px 0; }
+.gc-pinwrap:empty { display: none; }
+.gc-pinbox { border: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--r-lg); background: var(--bg-2); padding: 8px 12px; max-height: 26vh; overflow-y: auto; }
+.gc-pinhead { color: var(--text-3); font-size: .8125rem; letter-spacing: 0; text-transform: none; }
+.gc-pinlist { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+.gc-pinlist li { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; }
+.gc-pinwho { flex-shrink: 0; font-weight: 600; color: var(--text-2); }
+.gc-pintext { flex: 1; min-width: 0; color: var(--text); }
+.gc-banner { flex-shrink: 0; max-width: 760px; width: calc(100% - 40px); margin: 8px auto 0; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-lg); background: var(--bg-2); color: var(--signal); font-size: 1rem; }
+.gc-bantext { flex: 1; min-width: 0; }
+#gc-banner:empty { display: none; }
+
+/* ---------- Message box and what sits above it ---------- */
+.gc-compose { max-width: 760px; width: 100%; margin: 0 auto; }
+.gc-compose .composer { max-width: none; }
+.gc-strip { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+.gc-ask { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 8px; border: 0; background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font-size: .875rem; max-width: 100%; }
+.gc-ask:hover { background: var(--hover); }
+.gc-ask.on { background: var(--active); box-shadow: inset 0 0 0 1px var(--line-3); font-weight: 600; }
+.gc-hint { margin: 0 0 6px; padding: 0 4px; font-size: .8125rem; color: var(--text-3); }
+.gc-hint.warn { color: var(--signal); }
+.gc-leads { display: flex; flex-wrap: wrap; gap: 6px; }
+.gc-burst { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 4px 4px 4px 12px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-md); background: var(--bg-2); font-size: .875rem; }
+.gc-bline { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gc-bstop { flex-shrink: 0; min-height: 44px; }
+/* Anchor's card: one object, one raised button */
+.gc-flownote.gc-made { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; padding: 12px 12px 12px 14px; max-width: 440px; border-radius: var(--r-lg); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 1rem; color: var(--text); }
+.gc-mt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gc-mt b { font-weight: 600; }
+.gc-mt small { font-size: .875rem; color: var(--text-3); }
+.gc-made .mb-btn { flex-shrink: 0; }
+
+@media (max-width: 760px) {
+  .gc-big { display: none; }
+  .gc-small { display: inline-flex; }
+  .gc-small > * + * { margin-left: -6px; }
+  .gc-sub { font-size: 1rem; }
+  .gc-pinwrap { padding: 8px 12px 0; }
+  .gc-banner { width: calc(100% - 24px); }
+  .gc-compose { padding: 6px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .gc-thread { gap: 14px; }
+  .gc-menu { min-width: 248px; }
+  .gc-mrow, .gc-menu .mm-row { min-height: 48px; }
+  .gc-flownote.gc-made { max-width: none; flex-wrap: wrap; }
+  html[data-text="larger"] .gc-flownote.gc-made .mb-btn { flex-basis: 100%; }
+  html[data-text="larger"] .gc-tl, html[data-text="larger"] .gc-td { display: none; }
+  html[data-text="larger"] .gc-tm { display: inline-flex; }
+  html[data-text="larger"] .gc-turnbtn { width: 44px; padding: 0; justify-content: center; border-radius: var(--r-c); }
+}
+.gc-mrow span { white-space: nowrap; }
+.gc-menu { width: max-content; max-width: calc(100vw - 24px); }
+/* Message options: Pin lives in this small menu, not as a link under every message */
+.gc-mwrap { position: relative; display: inline-flex; }
+.gc-mm { width: 44px; height: 44px; margin: -8px 0; color: var(--text-3); }
+.gc-mm svg { width: 18px; height: 18px; }
+.gc-mmenu { position: absolute; z-index: 30; top: 36px; left: 0; min-width: 140px; }
+.msg-row.user .gc-mmenu { left: auto; right: 0; }
+@media (hover: hover) { .gc-msg .gc-mm { opacity: 0; } .gc-msg:hover .gc-mm, .gc-msg .gc-mm:focus-visible, .gc-msg .gc-mm[aria-expanded="true"] { opacity: 1; } }
+/* Archived page rows: a long name must not push the buttons off a narrow screen. */
+.ar-row { flex-wrap: wrap; gap: 8px; }
+.ar-row .grow { min-width: 0; flex: 1 1 12rem; }
+.ar-acts { display: flex; gap: 8px; margin-left: auto; }
+
+/* ---------- @ list and the @all chip in the message box ---------- */
+.gc-atwrap { position: relative; max-width: 720px; margin: 0 auto; }
+.gc-atwrap:empty { display: none; }
+.gc-at { position: absolute; z-index: 35; left: 0; bottom: 6px; min-width: 240px; max-width: 100%; display: flex; flex-direction: column; padding: 4px; border-radius: var(--r-lg); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-3), 0 8px 24px rgba(0,0,0,.18); }
+.gc-at-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 1rem; text-align: left; }
+.gc-at-row:hover, .gc-at-row.on { background: var(--active); }
+.gc-at-row small { margin-left: auto; color: var(--text-3); font-size: .8125rem; max-width: 55%; }
+.gc-at-all { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--r-c); background: var(--bg-4); font-weight: 600; font-size: .8125rem; }
+.gc-all { padding-left: 12px; }
+@media (max-width: 640px) { .gc-at { right: 0; } .gc-at-row small { display: none; } }

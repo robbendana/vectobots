@@ -1,0 +1,53 @@
+/* MegaBots feature: approval rules. Uses the shared components in styles.css. */
+.rl { min-width: 0; }
+.rl-never { padding-bottom: 0; }
+.rl-chips { list-style: none; margin: 0; padding: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.rl-chips .mb-chip { height: 28px; padding: 0 11px; font-size: .8125rem; }
+.rl-never-hints { margin: 0; padding: 0 14px 14px 34px; line-height: 1.55; color: var(--text-3); }
+.rl-never-hints li { margin: 3px 0; }
+.rl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rl-head .mb-section-title { margin: 0 0 10px; }
+.rl-head .mb-btn { margin-bottom: 10px; }
+.rl-head .mb-btn svg.i { width: 14px; height: 14px; }
+.rl-off .s-t { opacity: .55; }
+.rl-list { overflow: hidden; }
+.rl-row { flex-wrap: nowrap; }
+.rl-row.off .rl-sentence { opacity: .55; }
+.rl-sentence { font-size: .875rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.rl-meta { margin-top: 2px; overflow-wrap: anywhere; }
+.rl-bot { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+.rl-sw { background: none; border: 0; padding: 8px 4px; min-width: 36px; min-height: 36px; display: grid; place-items: center; cursor: pointer; }
+.rl-sw .switch { display: block; }
+.rl-main { position: relative; }
+.rl-sw { flex: none; }
+/* Edit and Delete sit on top of the row's right edge on hover, so they take no room when hidden. */
+.rl-actions { position: absolute; top: 50%; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; padding: 2px 0 2px 28px; background: linear-gradient(to right, transparent, var(--bg-2) 24px); pointer-events: none; }
+.mb-row:hover .rl-actions, .mb-row:focus-within .rl-actions { pointer-events: auto; }
+/* Asking "Delete this rule?" and touch screens: in the flow, under the text. */
+.rl-actions.show { position: static; transform: none; margin-top: 8px; padding: 0; background: none; flex-wrap: wrap; pointer-events: auto; }
+@media (hover: none) { .rl-actions { position: static; transform: none; margin: 8px 0 0 -8px; padding: 0; background: none; pointer-events: auto; } }
+.rl-empty { padding: 40px 16px; }
+.rl-form { margin: 0 0 24px; padding-bottom: 0; }
+.rl-form-body { padding: 14px; }
+.rl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; max-width: 640px; }
+.rl-grid .mb-field select, .rl-grid .mb-field input, .rl-form .mb-field input { width: 100%; box-sizing: border-box; }
+.rl-form-body > .mb-field { max-width: 420px; }
+.rl-hint { color: var(--text-3); font-size: .8125rem; margin: -6px 0 14px; line-height: 1.45; }
+.rl-preview { background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px; margin: 0 0 12px; }
+.rl-preview #rl-sentence { font-size: .875rem; font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+.rl-error { color: var(--danger); font-size: .8125rem; margin-bottom: 8px; }
+.rl-error:empty { display: none; }
+.rl-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* Batch options on the approval card: Approve and Deny stay big, the rest are quieter. */
+.question .approval-rule { font-size: .8125rem; }
+
+@media (max-width: 760px) {
+  .rl-grid { grid-template-columns: 1fr; }
+  .rl-list .rl-row.mb-row { flex-wrap: nowrap; align-items: flex-start; }
+  .rl-row > .mb-chip { margin-top: 4px; }
+  .rl-actions { position: static; transform: none; margin: 8px 0 0 -8px; padding: 0; background: none; pointer-events: auto; opacity: 1; justify-content: flex-start; }
+  .rl-actions .mb-btn { height: 40px; }
+  .rl-sw { min-width: 40px; min-height: 40px; }
+  .rl-buttons .mb-btn { flex: 1; }
+}

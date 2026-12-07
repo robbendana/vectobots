@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "dir": "down",
+  "nodes": [
+    { "id": "ask", "type": "box", "text": "Someone asks about coaching" },
+    { "id": "call", "type": "box", "text": "Free 20 minute call" },
+    { "id": "fit", "type": "diamond", "text": "Is it a good fit?" },
+    { "id": "offer", "type": "box", "text": "Send the 3 month offer", "status": "waiting" },
+    { "id": "refer", "type": "box", "text": "Suggest another coach", "status": "done" },
+    { "id": "sign", "type": "box", "text": "Client signs and pays" },
+    { "id": "note", "type": "note", "text": "Reply to every ask within 1 day" }
+  ],
+  "edges": [
+    { "from": "ask", "to": "call" },
+    { "from": "call", "to": "fit" },
+    { "from": "fit", "to": "offer", "text": "yes" },
+    { "from": "fit", "to": "refer", "text": "no" },
+    { "from": "offer", "to": "sign" }
+  ]
+}

@@ -1,0 +1,39 @@
+/* Whiteboard: the Boards tile, a board's small picture, and the Edit part of the review bar.
+   Sober: 1 px line, 6 px corners, no shadow, no gradient. Tokens only. */
+
+/* The Boards tile: a tiny diagram in the same ink as the rest */
+.mk-wb svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--text-3); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.mk-wb rect { fill: var(--bg-3); }
+.mk-tile[data-mk-new="whiteboard"] .mk-wb { stroke-dasharray: none; }
+
+/* A board's card: the diagram, drawn small by the kit, on the card's own surface */
+.mk-shot .wb-thumb { position: absolute; inset: 0; display: block; padding: 8px 12px; }
+.mk-shot .wb-thumb .mk-lines { margin-top: 30px; }
+.mk-shot .wb-thumb .wb-mini { display: block; width: 100%; height: 100%; overflow: hidden; }
+.wb-mini .wbs { fill: var(--bg-2); stroke: var(--text-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.wb-mini .wbn.note .wbs { fill: var(--bg-4); }
+.wb-mini .wbn.text .wbs { fill: none; stroke-dasharray: 3 3; }
+.wb-mini .wbm { stroke: var(--text-4); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.wb-mini .wbl { stroke: var(--text-3); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
+.wb-mini .wbh { fill: var(--text-3); }
+/* the "Ready to review" tag sits over the picture, so the picture starts under it */
+.mk-shot:has(.wb-thumb) { background: var(--bg-3); }
+.mk-shot .wb-thumb .wb-mini { padding-top: 22px; box-sizing: border-box; }
+
+/* The review bar: Edit is work, not a verdict, so it sits apart (a gap) and is never the main button.
+   Save is the only main button while editing. */
+.bv-bar .wb-gap { flex: none; width: 1rem; align-self: stretch; }
+.bv-bar [data-wb] { flex: none; }
+@media (max-width: 760px) { .bv-bar .wb-gap { width: .25rem; } }
+/* While editing, the pins are away and the frame takes the width it has */
+.bv[data-wb-edit] .rv-pins { display: none; }
+.bv[data-wb-edit] .bv-decide { display: none; } /* no Approve while editing: Save is the one main button */
+.bv .rv-stage.wb { border-radius: var(--r-f); box-shadow: inset 0 0 0 1px var(--line-2); border: 0; background: var(--bg-1); } /* --bg-1 is the kit's own paper in both themes (no light flash in dark) */
+.bv .rv-stage.wb .rv-frame iframe { background: var(--bg-1); }
+.bv[data-wb-edit] .rv-stage.wb { box-shadow: inset 0 0 0 1px var(--line-3); }
+
+/* Phone tap area: the buttons you see keep their size; an unseen strip, centred, reaches 44 px (as the head's .mb-btn does). */
+@media (max-width: 760px) {
+  .bv:has(.rv-stage.wb) :is(.bv-bar, .bv-decide) .k-btn { position: relative; }
+  .bv:has(.rv-stage.wb) :is(.bv-bar, .bv-decide) .k-btn::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+}

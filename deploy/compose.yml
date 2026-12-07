@@ -1,0 +1,32 @@
+# Pure self-hosted personal SuperBot (VectoBots & VectoCode) stack.
+# Publishes ONLY on host loopback 127.0.0.1:3000 — terminate TLS with Caddy or Tailscale Serve.
+services:
+  superbot:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.selfhost
+    container_name: superbot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      DATA_DIR: "/home/superbot/data"
+      WORKSPACE_DIR: "/home/superbot/workspace"
+      AUTH_PASSWORD: "${AUTH_PASSWORD:-}"
+      PLUGINS_KEY: "${PLUGINS_KEY:-}"
+      BOT_WORKER_USER: "bot-worker"
+      PUBLIC_URL: "${PUBLIC_URL:-}"
+      TZ: "${TZ:-UTC}"
+    cap_add:
+      - SETUID
+      - SETGID
+      - KILL
+    volumes:
+      - superbot_data:/home/superbot/data
+      - superbot_workspace:/home/superbot/workspace
+
+volumes:
+  superbot_data:
+  superbot_workspace:

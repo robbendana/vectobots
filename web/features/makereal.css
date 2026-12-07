@@ -1,0 +1,4 @@
+/* Make it real sheet. Buttons keep their size; three kinds wrap on a phone. */
+.mr-kinds { height: auto; flex-wrap: wrap; width: 100%; }
+.mr-kinds button { height: var(--c-h); flex: 1 1 auto; }
+.mr-sheet select.k-field { appearance: auto; }

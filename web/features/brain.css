@@ -1,0 +1,20 @@
+/* MegaBots feature: the Vault (read-only notes the Bots keep). Uses the shared components in styles.css. */
+.brain { display: flex; flex-direction: column; gap: 10px; }
+.brain-intro { margin: 0; }
+.brain-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.brain-acts .mb-btn { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.brain-group { padding: 0; margin: 0 0 10px; }
+.brain-group summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; font-weight: 600; }
+.brain-row { width: 100%; text-align: left; min-height: 44px; align-items: center; overflow-wrap: anywhere; }
+.brain-more { padding: 8px 14px 12px; }
+.brain-back { align-self: flex-start; min-height: 44px; }
+.brain-path { font: 400 .75rem/1.3 var(--mono); color: var(--text-2); overflow-wrap: anywhere; margin: 6px 0 2px; }
+.brain-meta { margin-bottom: 8px; }
+.brain-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 1rem; line-height: 1.55; margin: 0; }
+.brain-link { color: var(--accent-ink, var(--text)); text-decoration: underline; text-underline-offset: 2px; }
+.brain-missing { color: var(--text-2); border-bottom: 1px dotted var(--text-2); }
+.brain-text p { margin: 0 0 10px; }
+.brain-text h1, .brain-text h2, .brain-text h3 { margin: 14px 0 6px; }
+.brain .mb-btn.sm, .brain .mb-btn.sm.brain-back { height: auto; min-height: 44px !important; }
+.brain-idea { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.brain-keep { height: auto; min-height: 44px !important; }

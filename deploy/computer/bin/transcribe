@@ -1,0 +1,26 @@
+#!/bin/sh
+# Speech to text on the CPU with faster-whisper.
+#   transcribe <audio or video file> [language, e.g. es or en] [model: small (default), base, medium]
+# Prints the text and writes <file>.txt and <file>.srt (subtitles) next to it.
+[ $# -ge 1 ] || { echo "usage: transcribe <audio or video file> [language] [model]" >&2; exit 2; }
+exec /opt/computer/whisper/bin/python - "$@" <<'PY'
+import sys
+from faster_whisper import WhisperModel
+path = sys.argv[1]
+lang = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] not in ("", "auto") else None
+model = WhisperModel(sys.argv[3] if len(sys.argv) > 3 else "small", device="cpu", compute_type="int8", cpu_threads=2)
+segments, info = model.transcribe(path, language=lang, vad_filter=True)
+def ts(t):
+    h, r = divmod(t, 3600); m, s = divmod(r, 60)
+    return f"{int(h):02}:{int(m):02}:{int(s):02},{int((s % 1) * 1000):03}"
+lines, srt = [], []
+for i, s in enumerate(segments, 1):
+    text = s.text.strip()
+    lines.append(text)
+    srt.append(f"{i}\n{ts(s.start)} --> {ts(s.end)}\n{text}\n")
+base = path.rsplit(".", 1)[0]
+open(base + ".txt", "w").write("\n".join(lines) + "\n")
+open(base + ".srt", "w").write("\n".join(srt))
+print("\n".join(lines))
+print(f"\n(Language: {info.language}. Saved {base}.txt and {base}.srt)", file=sys.stderr)
+PY

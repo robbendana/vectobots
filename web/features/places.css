@@ -1,0 +1,116 @@
+/* The places menu: the phone's bottom bar and the laptop's side tiles, plus the phone's More page.
+   One look for both: each place has its colour (--pc, set inline). Every size is in rem, so text size moves it all together.
+   Two looks are drawn, picked by <html data-nav="a|b"> (index.html):
+     a = "Bright block": every place is quiet except the one you are in, which is a bright solid block in its colour.
+     b = "Colour tiles": every place keeps its own colour tile; the one you are in fills solid and its name goes bold. */
+
+/* ---------- Shared ---------- */
+.mb-nav-icon svg, .pt-ico svg, .mt-ico svg { stroke-width: 1.8; }
+.pt-lab, .mb-nav-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+:root { --on-pc: #10131a; }
+
+/* ---------- Laptop: full-width rows for Today, Library, Boards and Costs; Apps, Vault and Settings in the strip by the owner's name ---------- */
+@media (min-width: 761px) {
+  .nav-group { grid-template-columns: 1fr; gap: 1px; padding: 0 4px 8px; }
+  .mb-nav-item { flex-direction: row; justify-content: flex-start; height: auto; min-height: 40px; padding: 4px 10px 4px 10px; gap: 11px; border-radius: var(--r-md); font-size: 1rem; font-weight: 600; line-height: 1.15; background: transparent; color: var(--text-2); border-color: transparent; }
+  .mb-nav-icon { display: inline-flex; width: 20px; height: 20px; flex: none; align-items: center; justify-content: center; background: none; color: var(--text-3); }
+  .mb-nav-icon svg { width: 1.125rem; height: 1.125rem; }
+  .mb-nav-title { flex: 1; text-align: left; }
+  .mb-nav-badge { position: static; margin-left: auto; }
+  .mb-nav-item:hover { color: var(--text); background: var(--hover); }
+  .mb-nav-item:hover .mb-nav-icon { color: var(--text-2); }
+  /* The place you are in is one surface step up, the same weight. No colour block. */
+  .mb-nav-item.active { background: var(--bg-3); color: var(--text); font-weight: 600; border-color: transparent; box-shadow: none; }
+  .mb-nav-item.active .mb-nav-icon { background: none; color: var(--text); }
+  .mb-nav-item.active .mb-nav-badge { background: transparent; color: var(--text-3); }
+  .mb-nav-item.active .mb-nav-badge.signal { color: var(--signal); }
+
+  .sb-foot { height: auto; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 4px 6px 6px; container-type: inline-size; }
+  .sb-foot .who { display: none; } /* the R stays; the name goes when the three labelled tiles need the room */
+  .foot-places { flex: 1 1 0; min-width: 0; display: flex; gap: 5px; }
+  .foot-tile { flex: 1 1 0; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 2px 6px; line-height: 1.15; text-align: center; border-radius: var(--r-md); font-size: .875rem; font-weight: 600; color: var(--text-2); background: transparent; transition: background .12s ease, color .12s ease; }
+  .foot-tile[hidden] { display: none; }
+  .foot-tile .ft-ico { width: 16px; height: 16px; flex: none; display: grid; place-items: center; background: none; color: var(--text-3); }
+  .foot-tile .ft-ico svg { width: 1rem; height: 1rem; }
+  .foot-tile:hover { color: var(--text); background: var(--hover); }
+  .foot-tile.active { background: var(--bg-3); color: var(--text); }
+  .foot-tile.active .ft-ico { background: none; color: var(--text); }
+
+  /* The narrow column (icons only): one 40 px square for each place. */
+  .app.rail .nav-group { grid-template-columns: 1fr; }
+  .app.rail .mb-nav-item { width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: var(--r-md); justify-content: center; }
+  .app.rail .mb-nav-icon { width: 100%; height: 100%; border-radius: var(--r-md); }
+  .app.rail .mb-nav-badge { position: absolute; top: -4px; right: -6px; }
+  .app.rail .foot-places { flex-direction: column; align-items: center; }
+  .app.rail .foot-tile { flex: none; min-width: 0; width: 40px; min-height: 40px; padding: 4px; }
+  .app.rail .ft-lab { display: none; }
+}
+
+/* ---------- Phone: the bottom bar ---------- */
+.tabbar { padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 2px; border-top: 1px solid var(--line); background: var(--frame); }
+.tabbar button { flex: 1 1 0; min-height: 4.25rem; padding: 6px 2px 4px; gap: 4px; border-radius: var(--r-md); font-size: .8125rem; font-weight: 600; color: var(--text-3); letter-spacing: 0; transition: background .12s ease, color .12s ease; }
+.tabbar svg.i, .tabbar .pt-ico svg { width: 1.5rem; height: 1.5rem; }
+.tabbar .pt-ico { display: inline-grid; place-items: center; }
+.tabbar .mb-nav-badge { position: absolute; top: 4px; left: calc(50% + .5rem); }
+
+html[data-nav="a"] .tabbar button.on { background: none; color: var(--text); font-weight: 600; box-shadow: none; }
+
+html[data-nav="b"] .tabbar .pt-ico { width: 3rem; height: 2rem; border-radius: var(--r-md); background: none; color: inherit; }
+html[data-nav="b"] .tabbar button.on { color: var(--text); font-weight: 600; }
+html[data-nav="b"] .tabbar button.on .pt-ico { background: none; color: var(--text); box-shadow: none; }
+
+/* ---------- Phone: the More page ---------- */
+.more-page { max-width: 36rem; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.more-me { display: flex; align-items: center; gap: 12px; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
+.more-me .me { width: 2.5rem; height: 2.5rem; border-radius: 50%; font-size: 1rem; }
+.more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.more-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; min-height: 9.5rem; padding: 16px 14px 14px; text-align: left; border-radius: var(--r-lg); min-width: 0;
+  border: 0; box-shadow: inset 0 0 0 1px var(--line); background: var(--bg-2); color: var(--text); transition: background .12s ease; }
+.more-tile:hover { background: var(--bg-3); }
+.more-tile:active { background: var(--bg-4); }
+.more-tile .mt-ico { width: 2rem; height: 2rem; display: grid; place-items: center; background: none; color: var(--text-2); margin-bottom: auto; }
+.more-tile .mt-ico svg { width: 1.5rem; height: 1.5rem; }
+.more-tile b { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; margin-top: 14px; }
+.more-tile small { font-size: .8125rem; line-height: 1.3; color: var(--text-2); overflow-wrap: anywhere; }
+@media (min-width: 761px) { .more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+@media (prefers-reduced-motion: reduce) { .tabbar button, .more-tile, .mb-nav-item { transition: none !important; } .more-tile:active { transform: none; } }
+
+/* Laptop: Bot cells are about 100 px tall (faces keep their size; the height comes from padding), so Anchor and two more Bots show without scrolling. */
+@media (min-width: 761px) {
+  .cell:not(.wide):not(.rest):not(.lrow) { min-height: 100px; padding: 8px 10px 6px 12px; gap: 3px; }
+  .cell.wide { padding-top: 8px; padding-bottom: 8px; }
+}
+@media (min-width: 761px) {
+  #primary-bot { margin-bottom: 4px; }
+  .wall { gap: 6px; }
+  .nav-group { padding-bottom: 14px; }
+}
+
+/* Phone: Apps, Vault and Settings live under More in the bottom bar, so the strip by the owner's name is laptop only (one way to each place). */
+@media (max-width: 760px) { .foot-places { display: none; } .sidebar .sb-foot { display: none; } } /* rooms.css makes every .sb-foot flex (for its own sheet); the sidebar one is not shown on a phone (More holds Apps, Vault, Settings) */
+
+/* ---- Faces rule: no repeated faces ---- */
+.wt-card .poster { display: none; }
+.ck-faces:empty { display: none; }
+.rm-evface { display: none; }
+
+/* ---- The Chats list: plain rows. Only the open chat gets the card look. ---- */
+.sb-label { display: flex; }
+.wall-box .cell.lrow, .wall-box #primary-bot.cell, .sb-lower .cell.room-row {
+  background: transparent !important; box-shadow: none !important; border-radius: var(--r-c);
+}
+.wall-box .cell.lrow:hover, .wall-box #primary-bot.cell:hover, .sb-lower .cell.room-row:hover { background: var(--hover) !important; }
+.wall-box .cell.lrow.on, .wall-box #primary-bot.cell.on, .sb-lower .cell.room-row.on, .sb-lower .cell.room-row.active {
+  background: var(--bg-1) !important; box-shadow: inset 0 0 0 1px var(--line) !important;
+}
+.wall-box .cell .preview { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 761px) {
+  .wall-box .cell.lrow, .wall-box #primary-bot.cell { min-height: 42px !important; height: auto !important; padding-top: 4px !important; padding-bottom: 4px !important; border-color: transparent; }
+  .bot-list.wall { gap: 2px; }
+  .sb-lower .hd-row, .sb-lower .rm-row, .sb-lower .gc-row { min-height: 42px !important; padding-top: 3px !important; padding-bottom: 3px !important; border-color: transparent; }
+}
+.sb-spend .sp-one { display: flex; align-items: center; gap: 8px; width: 100%; white-space: nowrap; }
+.sb-spend .sp-one .sp-bar { flex: 1 1 auto; margin: 0; min-width: 24px; }
+.sb-spend .sp-one .sp-name { color: var(--text-3); }
+@media (max-width: 760px) { .sb-lower .hd-row, .sb-lower .rm-row, .sb-lower .gc-row { min-height: 56px !important; padding-top: 6px !important; padding-bottom: 6px !important; } }

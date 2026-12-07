@@ -1,0 +1,125 @@
+/* The finish pass (Nov 21 2026): small changes that make the app read as finished. Style and labels only; no page works differently.
+   Loaded last, so each rule below wins over the page's own sheet. Each block names its item on the list Rob picked from. */
+
+/* 3. Today: one gap everywhere. The empty right column took a row and its gap, and the feed added its own margin: 62 px instead of 22. */
+.wt-cols .wt-colR:not(:has(> :not(:empty))) { display: none; }
+.wt-today > .fd { margin-top: 0; }
+/* 3. Today, first run on a phone: shorter start tiles, so the brief's buttons are on the first screen. */
+@media (max-width: 760px) {
+  .wt-start { gap: 8px; }
+  .wt-stile { min-height: 4.25rem; padding: 10px 14px; gap: 12px; }
+  .wt-sico { width: 2.25rem; height: 2.25rem; }
+  .wt-sico .i { width: 1.25rem; height: 1.25rem; }
+}
+
+/* 4. Sprint page: its section labels in plain sentence case, like every other page (they were the only capital, wide-spaced ones). */
+.rm-home .rm-sec h2 { font: 600 .875rem/1.2 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+/* 4. On a Sprint's own page a card does not say which Sprint it is in. The chip stays everywhere else. */
+.rm-home .cd-job { display: none; }
+.rm-home .wt-ctx:not(:has(> :not(.cd-job))) { display: none; }
+
+/* 5. The left list: group chat, Sprint and Huddle rows no longer end in a dashed "New ..." box; the plus in each section's header does that. */
+.rm-side .hd-door { display: none; }
+/* 5. Phone Bots page: those rows carry the lead's face at the Bot rows' size, with "+2" as a small badge on its corner. Only the size a face
+   is drawn at in a list row changes; the faces and what they do are the same. */
+@media (max-width: 760px) {
+  .rm-side .room-row { padding: 8px 12px; gap: 12px; min-height: 0; }
+  .rm-side .room-row :is(.hd-stack, .rm-stack) { position: relative; flex: none; width: auto; min-width: 0; }
+  /* The face is drawn with its size written on it (35 px here); these two lines draw it at the Bot rows' 42 px tile instead. */
+  .rm-side .room-row :is(.hd-stack, .rm-stack) .fw { margin: -5.5px !important; }
+  .rm-side .room-row :is(.hd-stack, .rm-stack) svg.face { width: 53px !important; height: 53px !important; }
+  .rm-side .room-row :is(.hd-extra, .rm-extra) { position: absolute; right: -7px; bottom: -5px; margin: 0; padding: 1px 4px; min-width: 0; font: 600 .75rem/1.2 var(--font); border-radius: 7px; box-shadow: 0 0 0 2px var(--bg); }
+}
+
+/* 6. First run: a section with nothing in it is one quiet row ("New Group chat"), not a header with a zero. */
+.rm-side .sec-new-t { display: none; }
+.rm-side.is-empty .rm-wall, .rm-side.is-empty .rm-label .eyebrow, .rm-side.is-empty .rm-label::before { display: none; }
+.rm-side.is-empty { padding: 0 !important; }
+.rm-side.is-empty > .rm-label { padding: 0 !important; margin: 0 !important; min-height: 0; cursor: default; }
+.rm-side.is-empty .rm-label > button { display: flex; align-items: center; flex: 1; width: auto; margin: 0; height: auto; min-height: 36px; justify-content: flex-start; gap: 10px; padding: 0 12px; border-radius: var(--r-c); color: var(--text-3); font: 600 .875rem/1 var(--font); background: none; box-shadow: none; }
+.rm-side.is-empty .rm-label > button:hover { background: var(--hover); color: var(--text); }
+.rm-side.is-empty .rm-label > button .sec-new-t { display: inline; }
+@media (max-width: 760px) { .rm-side.is-empty .rm-label > button { min-height: 48px; font-size: 1rem; } }
+
+/* 9. Settings, AI accounts: the first dropdown is wide enough to say "Claude subscription". */
+@media (min-width: 1000px) { .ai-sels .s-select:first-child { width: 190px; max-width: none; } }
+/* 9. On a phone the three dropdowns share the row and the name was cut the same way: the AI takes the first line, Model and Effort share the next. */
+@media (max-width: 760px) { .ai-sels select.s-select:first-child { flex: 1 1 100%; } }
+
+/* 10. Apps: a solid hairline on every tile. Dashes read as an empty slot, and these are real apps. */
+.ap-tile.off, .ap-tile.sm, .ap-line.off { border-style: solid; border-color: var(--line); }
+.ap-tile.off:hover, .ap-tile.sm:hover { border-color: var(--line-2); }
+
+/* 11. Today's brief and topic cards: one scale. A 16 px title, 14.5 px text in the softer grey, and a 13 px quiet line for who and when. */
+.fd-title, .fd-empty .fd-h { font: 600 1rem/1.35 var(--font); color: var(--text); }
+.fd-text, .fd-v, .fd-sub { font-size: 1rem; line-height: 1.5; color: var(--text-2); }
+.fd-who, .fd-k, .fd-tag, .fd-wait, .fd-by, .fd-end, .fd-qt small { font: 400 .8125rem/1.4 var(--font); color: var(--text-3); }
+.fd-who b { font-weight: 600; color: var(--text-3); }
+.fd-qt b { font-size: 1rem; }
+
+/* 13. Boards: the same room above "Your boards" as above "New board". */
+.mk-tiles + .lv-lbl { margin-top: 18px; }
+
+/* 14. Phone chat top bar: Watch has no box, like the three dots beside it, so nothing boxes the faint eyes behind it. Same tap area. */
+@media (max-width: 760px) {
+  .chat-header > .watch, .chat-header > .watch:hover { box-shadow: none; }
+  .chat-header > .watch .tile { box-shadow: none !important; border: 0 !important; background: none !important; }
+}
+
+/* 7. Tables in a chat reply: words wrap, a column keeps a width it can be read at, and a table that is still too wide scrolls in its own box. */
+.bubble .md-table td { white-space: normal; min-width: 5.5rem; max-width: 20rem; overflow-wrap: break-word; vertical-align: middle; }
+
+/* 12. A run of a few seconds that made nothing ends on one quiet line: the small check and grey words, no green box. */
+/* It starts where the reply's words start (the reply sits 42 px in from the card's edge). */
+/* A card that is only "Done in 3 s" (no result line): the words sit level with the middle of the check, not above it. */
+.finish-card .fc-body:not(:has(.fc-result)) { min-height: 28px; justify-content: center; }
+/* When those words wrap to two lines (Spanish on a phone) the check sits level with the middle of the whole block. */
+.finish-card:not(:has(.fc-result)) { align-items: center; }
+.finish-card.quiet .fc-body { min-height: 0; }
+.finish-card.quiet { background: none; border: 0; padding: 0 2px 0 42px; margin-top: -2px; gap: 8px; align-items: center; }
+.finish-card.quiet .fc-badge { width: 18px; height: 18px; box-shadow: none; }
+.finish-card.quiet .fc-badge svg { width: 14px; height: 14px; }
+.finish-card.quiet .fc-meta { font: 400 .8125rem/1.4 var(--font); color: var(--text-3); }
+
+/* 8. Library while its files load: grey cards in the shape of the grid (or rows, in the list look), in place of the words on a blank page. */
+.mbf-ghost { pointer-events: none; }
+.mbf-ghost .gh-l { display: block; height: .75rem; width: 70%; margin: 4px 4px 0; border-radius: 6px; background: var(--bg-3); }
+.mbf-ghost .gh-l.s { width: 40%; margin-bottom: 4px; }
+.mbf-ghost.row { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.mbf-ghost.row:last-child { border-bottom: 0; }
+.mbf-ghosts { animation: gh-breathe 1.6s ease-in-out infinite alternate; }
+@keyframes gh-breathe { from { opacity: 1; } to { opacity: .55; } }
+html[data-motion="calm"] .mbf-ghosts { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mbf-ghosts { animation: none; } }
+
+/* 2. A calm first second on a phone: the bottom bar is in place before app.js has run (index.html writes its five places and marks a cold
+   start with data-cold). Once app.js sets data-tab on .app, the usual rules decide. The paper colour is set in the page head. */
+@media (max-width: 760px) {
+  html[data-cold] .app:not([data-tab]) .tabbar { display: flex; }
+  /* When a page is about to cover the Bots list, its "Chats" header is not shown for that second. */
+  html[data-cold="view"] .app:not([data-tab]) .sb-scroll { visibility: hidden; }
+}
+
+/* 1. Phone: a 48 px tap area for the small controls. Nothing looks different: each gets an invisible area centred on it. Segments sit side
+   by side, so theirs only grows taller. Kept as the last block, in its own commit, so it can be taken out on its own. */
+@media (max-width: 760px) {
+  :where(.mb-btn.sm, .mk-arch, .mbf-filter-btn, .fd-more, .fd-fold, .mb-seg > button) { position: relative; }
+  :is(.mb-btn.sm, .mk-arch, .mbf-filter-btn, .fd-more, .fd-fold, .mbf-more)::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 48px); height: max(100%, 48px); transform: translate(-50%, -50%); }
+  .mb-seg > button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 48px); transform: translateY(-50%); }
+  /* The 30 x 18 switch: 48 x 48 around it (its tap area was 42 x 36 on the Routines page). */
+  .switch::before, .rt-side .switch::before, .rt-switchrow .switch::before { inset: -15px -9px; }
+  /* A strip of tabs scrolls sideways, which cuts off anything outside it, so its tabs are really 48 tall. Settings rows were 46. */
+  .mb-tabs > button { height: 48px; }
+  .orow.sub { min-height: 48px; }
+}
+
+/* Leftover limits: phone tap areas. The visible box keeps its size; an unseen strip makes the area 44 px (see BUTTON-STYLE.md). Fields: controls.css. */
+@media (max-width: 760px) {
+  :where(.mb-btn:not(.sm), .option.link, .wt-tog, .icon-btn:not(.sm), .react-chip) { position: relative; } /* :where weighs nothing, so an existing position wins */
+  :is(.mb-btn:not(.sm), .option.link, .wt-tog)::after, :is(.icon-btn:not(.sm), .react-chip)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+  .tg-chip { box-sizing: content-box; border-block: 10px solid transparent; background-clip: padding-box; } /* its text is clipped, so the strip is a transparent border */
+  .mb-seg > button, .mb-tabs > button { min-width: 44px; }
+  .rl-sw { min-width: 44px; min-height: 44px; }
+  html .mbf-tile a.mbf-tile-name { min-height: 44px; box-sizing: border-box; }
+  .mbf-lib-row .mbf-name { line-height: 44px; }
+}

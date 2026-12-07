@@ -1,0 +1,116 @@
+/* The tidy pass (Nov 21 2026, Rob: "neat and tidy like professional apps"). One grid for every screen. Style only: nothing works differently.
+   Loaded after finish.css, so a rule here wins over a page's own sheet.
+
+   THE RULES (every screen, phone and laptop, at all three text sizes)
+   1. Two left edges per page, no more. EDGE 1 is where the words inside a card start. EDGE 2 is where the words beside a face or an icon
+      start (edge 1 + the face box + 12 px). Section labels, loose lines of text, faces, icons and plain rows start on edge 1. Names, titles
+      beside a face, and a button under such a title start on edge 2. On a phone: cards sit 14 px from the screen side, edge 1 = 28, edge 2 = 76.
+   2. One right edge: the mirror of edge 1. Status words, counts, chevrons and switches end on it. A block (a table, a card, a picture) has
+      the same room on its left and on its right.
+   3. One face size per list (36 px box on a phone list, the face drawn at 45). Never two sizes on one screen, except a page's header.
+   4. One label style for section labels, one grey for second lines. No label that is lighter, smaller or wider-spaced than its neighbours.
+   5. Buttons: on a phone a lone button fills its column, two share it evenly. No half-width box floating in a card. On a laptop buttons keep
+      their own width and sit on an edge.
+   6. The same gap between sections (24), from a label to its card (10), and between rows of one kind. No one-off gaps.
+   7. Nothing is cut: a status dot, a ring, the last row of a list, the last column that could fit. A list that scrolls ends in a soft fade.
+   8. Not touched: what anything does, the faces and their animations (only the size a face is drawn at in a list), the light theme, the
+      48 px tap areas on a phone, and any wording except where a line says so. */
+
+/* ---- Sprint page and a chat with one Bot, on a phone (the two screens Rob marked first) ---- */
+@media (max-width: 760px) {
+  /* ---- Sprint page ---- */
+  .rm-home { padding: 20px 14px 20px; gap: 24px; }
+  /* The bar's fade is for words that scroll under it. Here it is only as tall as the room above the first label, so "Goal" is not washed out. */
+  .rm-bar.fade-below::after { height: 14px; bottom: -14px; }
+  /* The page's name starts on the second edge, over the names in the rows below. */
+  .rm-bar .who-btn.static { padding-left: 3px; }
+  /* Labels, the goal and its progress line start where a card's words start. */
+  .rm-home .rm-sec, .rm-home .rm-goal-t, .rm-home .rm-prog { margin-left: 14px; margin-right: 14px; }
+  .rm-home .rm-sec { margin-bottom: 10px; }
+  /* Progress: the bar runs the full width, its words sit under it. */
+  .rm-home .rm-prog { flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .rm-home .rm-prog i { flex: 0 0 100%; height: 6px; }
+  /* Needs you: the same face size and the same two edges as the rows of "Right now"; the button fills the words' column. */
+  .rm-home .rm-need { padding: 12px 14px 14px; }
+  .rm-home .rm-need .wt-qmain { padding: 0; gap: 12px; align-items: center; }
+  .rm-home .rm-need .wt-qmain > .still { flex: none; width: 36px; height: 36px; display: block; }
+  .rm-home .rm-need .wt-qmain > .still .fw { width: 45px; height: 45px; margin: -4.5px !important; }
+  .rm-home .rm-need .wt-qmain > .still svg.face { width: 45px !important; height: 45px !important; }
+  .rm-home .rm-need .wt-qacts { padding: 0 0 0 48px; margin-top: 12px; }
+  .rm-home .rm-need .wt-qacts .mb-btn { flex: 1; max-width: none; height: 44px; }
+  .rm-home .rm-need .cd-jobline:not(:has(> :not(.cd-job))) { display: none; }
+
+  /* ---- A chat with one Bot ---- */
+  /* A plain reply has no face beside it, so its words start at the page edge, in line with your own bubble and the text box. A question or
+     an error keeps its face and its column. */
+  .msg-row.bot:not(.gc-msg):not(:has(> .mface)) { padding-left: 4px; padding-right: 4px; }
+  .msg-row.bot:not(.gc-msg):not(:has(> .mface)) > .actions { margin-left: -16px; }
+  .finish-card.quiet { padding-left: 4px; }
+  /* The small buttons show under the newest reply only. An older reply is words alone (plus any reaction it already has) until you tap it. */
+  #messages .msg-row.bot:has(~ .msg-row.bot):not(.acts-open) > .actions > :not(.react-row) { display: none; }
+  #messages .msg-row.bot:has(~ .msg-row.bot):not(.acts-open) > .actions:not(:has(.react-chip)) { display: none; }
+  /* A routine's line is one line: its name, then as much of the instruction as fits. */
+  .timestamp.routine { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; flex-shrink: 0; text-align: left; }
+}
+
+/* A one-line confirmation ("Added to ...") is one quiet grey line that wraps rather than cuts, left-aligned with the words of a reply, on any screen. */
+.timestamp.routine.quiet-note { text-align: left; padding: 0 4px; white-space: normal; overflow-wrap: anywhere; }
+
+/* ---- The left list: the Chats title folds like the three sections under it (same chevron, same count, a dot when a folded list needs you) ---- */
+.sb-label.is-foldable { cursor: pointer; justify-content: flex-start; gap: 6px; border-radius: 8px; }
+.sb-label.is-foldable:hover { background: var(--hover); }
+.sb-label.is-foldable::before { content: ""; width: 7px; height: 7px; border-right: 1.6px solid var(--text-3); border-bottom: 1.6px solid var(--text-3); transform: rotate(45deg) translate(-2px, -2px); flex: none; }
+.sb-label.folded::before { transform: rotate(-45deg); }
+.sb-label.is-foldable .eyebrow { white-space: nowrap; }
+.sb-label.is-foldable .eyebrow::after { content: " " attr(data-n); color: var(--text-4); font-weight: 600; }
+.sb-label[data-need]::after { content: ""; order: 1; width: 8px; height: 8px; border-radius: 50%; background: var(--bone); flex: none; }
+.sb-label.is-foldable > .wall-signs { order: 2; }
+.sb-label.is-foldable > #new-btn { order: 3; margin-left: auto; }
+.sb-label.is-foldable > .wall-signs:not(:empty) ~ #new-btn { margin-left: 0; }
+.app:not(.rail) .sb-label.folded ~ #wall-box, .app:not(.rail) .sb-label.folded ~ #bots-all { display: none; }
+
+/* ---- LAPTOP PAGE EDGES (Library, Costs, Settings, Notes, Memory, Routines; Today and Boards already sit on these edges) ----
+   Cards and their hairlines sit 28 px from the pane's side. The words inside them, and the page's title, start 14 px further in (edge 1). Each page keeps its own width cap and sits against the left edge. */
+@media (min-width: 761px) {
+  html .app .view-header:has(+ .view-body > :is(.act, .mbf-lib, .settings.is-page, .brain, .mem, .rt-group)) { padding-left: 42px; padding-right: 28px; }
+  html .app .view-body:has(> :is(.act, .mbf-lib, .settings.is-page, .brain, .mem, .rt-group)) { padding-left: 28px; padding-right: 28px; }
+  html .app .view-body > :is(.act, .mbf-lib, .settings.is-page, .brain, .mem) { margin-left: 0; margin-right: auto; width: 100%; box-sizing: border-box; }
+}
+
+/* Native drop-down lists (Windows/Chrome paint their own white list unless the options have a colour of their own).
+   Without this, dark mode showed pale text on a white list. Every select, every theme. */
+select, select option, select optgroup { background-color: var(--bg-2); color: var(--text); }
+select option:checked, select option:hover { background-color: var(--bg-4); color: var(--text); }
+select:disabled, select option:disabled { color: var(--text-3, var(--text)); }
+
+/* The small grey lines between messages ("Routine · ...", "Group chat message · ...", "Huddle question · ...") all stand on the message edge, never centred. */
+.timestamp.routine, .timestamp.routine.quiet-note, .timestamp.routine.card-answer, .timestamp.routine.call-line { text-align: left; padding: 0 4px; }
+@media (min-width: 761px) { .timestamp.routine, .timestamp.routine.quiet-note, .timestamp.routine.card-answer, .timestamp.routine.call-line { padding-left: 16px; } }
+
+/* Phone tap area (Rob: 47px on a phone, nothing tappable under 44px). The picture of the button stays as drawn; an unseen box around it is what a finger hits.
+   Sizes: Send and Talk in a message box are 47px. Small icon buttons, switches, chips and link rows get an unseen box to 44px or more. Phone only. */
+@media (max-width: 760px) {
+  :where(.icon-btn, .switch, .rn-toggle, .fd-chip, .bots-all, .lic-strip, .fr-why, .wd-toggle, .s-q, .k-learn) { position: relative; }
+  html .icon-btn:not(.sm)::after, html .icon-btn.sm::after { content: ""; position: absolute; inset: -4px 0 -4px -8px; min-width: 100%; } /* grows left, up and down only: an unseen box past the right edge would count as overflow of the button */
+  html .switch::before { content: ""; position: absolute; inset: -14px -8px; }
+  html .rt-side .switch { z-index: 1; } /* the pause switch beside the menu button: its tap area stays on top of the menu button's unseen box */
+  html .rn-toggle::after, html .fd-chip::after, html .bots-all::after, html .lic-strip::after, html .fr-why::after, html .wd-toggle::after { content: ""; position: absolute; inset: -7px 0; }
+  html .s-q::after { content: ""; position: absolute; inset: -12px; }
+  html .k-learn::after { content: ""; position: absolute; inset: -14px -4px; }
+  html .composer .send, html .composer .vt-btn { width: max(47px, var(--c-h, 47px)); height: max(47px, var(--c-h, 47px)); }
+  html .gc-ask { min-width: 44px; }
+  html .k-pop.sheet .k-mcancel { min-height: 47px; }
+  html .hd-modal .mb-field input, html .gc-modal .mb-field input, html .mb-field input.pick-search, html input.pick-search, html #gc-name { height: 47px; min-height: 47px; }
+  html .vs-pick { min-height: 44px; align-items: center; } html .vs-pick input { margin-top: 0; }
+  :where(.ap-learn a) { position: relative; }
+  html .ap-learn a::after { content: ""; position: absolute; inset: -14px -4px; }
+  :where(.apk-learn a) { position: relative; }
+  html .apk-learn a::after { content: ""; position: absolute; inset: -14px 0 -14px -4px; }
+  html .md-form input.mb-input.mb-input.mb-input.mb-input.mb-input { height: 47px; min-height: 47px; }
+  :where(.rm-link, .mbf-tile-name, .mk-more) { position: relative; }
+  html .rm-link::after { content: ""; position: absolute; inset: -15px -4px; }
+  html .mbf-tile-name::after, html .mk-more::after { content: ""; position: absolute; inset: -4px; }
+  /* a line of words alone in a button row (a note where the buttons would be) wraps instead of running off the screen; Spanish is longer */
+  .s-acts:has(> .mb-sub:only-child) { flex-shrink: 1; min-width: 0; }
+  .s-acts > .mb-sub:only-child { white-space: normal; text-align: right; }
+}

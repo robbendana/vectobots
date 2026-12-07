@@ -1,0 +1,19 @@
+/* The shared chat top bar (see chatkit.js): the Bot chat's .chat-header with faces, a name and one status line. */
+.chat-header .who-btn.static { cursor: default; pointer-events: none; }
+.chat-header .who-btn.static:hover { background: none; }
+.chat-header .who-btn.static .wb { min-width: 0; }
+.ck-faces { display: inline-flex; align-items: center; flex-shrink: 0; }
+.ck-faces > .fw, .ck-faces > * { flex-shrink: 0; }
+.ck-faces > * + * { margin-left: -12px; }
+.ck-grow { flex: 1 1 0; min-width: 0; }
+.chat-header .who-btn.static .s .hstat { font: inherit; color: inherit; padding: 0; background: none; }
+.chat-header .who-btn.static .s .st + .hstat::before { content: "·"; margin: 0 6px; }
+.chat-header .gc-turnbtn, .chat-header .mb-btn { flex-shrink: 0; }
+.chat-header > .icon-btn { flex-shrink: 0; }
+@media (max-width: 760px) { .chat-header .who-btn.static { pointer-events: none; flex: 1 1 0; } }
+@media (max-width: 760px) {
+  .ck-grow { display: none; }
+  .chat-header .gc-tl, .chat-header .gc-td { display: none; }
+  .chat-header .gc-tm { display: inline-flex; }
+  .chat-header .who-btn.static { gap: 10px; }
+}

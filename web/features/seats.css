@@ -1,0 +1,39 @@
+/* Team seats (owner side). Uses the shared Settings parts; only what they do not have. Buttons stay at the one control size. */
+.sa-seat, .sa-form, .sa-link { margin-top: 12px; }
+.sa-checks { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.sa-chk { position: relative; display: flex; align-items: center; gap: 8px; min-height: 2rem; cursor: pointer; }
+
+.sa-chk input { appearance: none; -webkit-appearance: none; position: relative; width: 1rem; height: 1rem; margin: 0; flex: none; border-radius: 4px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line-fld); cursor: pointer; }
+.sa-chk input:checked { background: var(--bone); box-shadow: none; }
+.sa-chk input:checked::before { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid var(--bg-1, #faf9f6); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.sa-chk input::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); } /* unseen tap area */
+.sa-chk input:disabled { opacity: .45; cursor: default; }
+.sa-chk input:focus-visible { box-shadow: var(--focus); }
+.sa-cap { width: 6rem; text-align: right; }
+.sa-url { width: 100%; margin-top: 8px; font-family: var(--code); font-size: .8125rem; }
+.sa-add { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.sa-note { margin-top: 12px; }
+.sa-reason { color: var(--signal); }
+.sa-b { position: relative; }
+.sa-b::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+.sa-acts .s-acts { flex-wrap: wrap; justify-content: flex-end; }
+.sa-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.sa-read { padding: 12px 16px 14px; border-top: 1px solid var(--line); }
+.sa-log { max-height: 16rem; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.sa-m { color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sa-m b { color: var(--text); font-weight: 600; }
+.sa-asked { color: var(--text-3); font-weight: 600; }
+@media (max-width: 760px) { .sa-cap { width: 5rem; } }
+/* Round 2: own Bots, "New Bot for", and the Team page */
+.sa-own { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 2rem; margin-top: 6px; }
+.sa-newbot { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.sa-nb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sa-nb-row .mb-input { flex: 1 1 10rem; min-width: 0; }
+.sa-owns .sa-add { margin-top: 8px; flex-wrap: wrap; }
+.sa-thead { padding: 4px 2px 0; }
+.sa-tb + .sa-read { border-top: 0; }
+.sa-card { margin-top: 2px; overflow-wrap: anywhere; }
+.sa-card b { color: var(--text); font-weight: 600; }
+.sa-st-waiting { color: var(--signal); }
+.sa-st-busy { color: var(--text); }
+.sa-st-free { color: var(--text-3); }

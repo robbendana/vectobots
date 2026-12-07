@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=Browse this Bot's folders
+Icon=system-file-manager
+Exec=bot-desktop-open files %F
+Categories=System;FileManager;Utility;

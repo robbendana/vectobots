@@ -1,0 +1,176 @@
+/* Tidy pass, home area: the left list, Today, the Sprint page and the "new" windows. Rules: see the top of tidy.css. */
+
+/* ---- The left list (laptop and phone) ---- */
+/* One label style: the Chats title, Group chats, Huddles and Sprints are the same size, weight and grey. */
+.sb-label, .rm-label, #gc-side .rm-label, #hd-side .rm-label, .sb-lower #gc-side .rm-label, .sb-lower .rm-label { font-size: .875rem; font-weight: 600; line-height: 1.3; }
+/* Nothing is cut: a status dot or a working ring sits inside its row and the list leaves room for it at the side. */
+@media (min-width: 761px) { .sb-scroll { padding-left: 8px; padding-right: 8px; } .app:not(.rail) .sb-scroll .sb-label .icon-btn { margin-right: 0; } }
+.app:not(.rail) .cell.lrow, .app:not(.rail) .cell.room-row, .cell.lrow { overflow: visible; }
+.cell.lrow .fw .dot { right: -1px; bottom: -1px; }
+
+/* ---- The left list on a laptop: two left edges. Edge 1 = 24 (logo, faces, icons, labels). Edge 2 = 70 (every name and title). ---- */
+@media (min-width: 761px) {
+  .app:not(.rail) .sb-brand { padding-left: 16px; }
+  /* Today, Library, Boards, Costs: the icon sits in the same 34 px column as a face, the words start on edge 2. */
+  .app:not(.rail) .mb-nav-item { padding-left: 12px; gap: 12px; }
+  .app:not(.rail) .mb-nav-item > .mb-nav-icon { width: 34px; display: flex; justify-content: center; flex: none; margin: 0; }
+  /* Section labels: the words start on edge 1; the fold arrow hangs in the gutter to their left. */
+  .app:not(.rail) .sb-scroll .sb-label, .app:not(.rail) .sb-scroll .rm-label { padding-left: 8px; padding-right: 0; }
+  .app:not(.rail) .sb-scroll .sb-label.is-foldable::before, .app:not(.rail) .sb-scroll .rm-side > .rm-label.is-foldable::before { margin-left: -13px; }
+  /* Rows: a Bot, a group chat, a Huddle and a Sprint all have the same face box (34), the same side room (8) and the same gap (12). */
+  .app:not(.rail) .sb-scroll .cell.lrow, .app:not(.rail) .sb-scroll .cell.room-row { padding-left: 8px; padding-right: 8px; gap: 12px; }
+  .app:not(.rail) .room-row :is(.rm-stack, .hd-stack) { position: relative; width: 34px; min-width: 0; flex: none; --s: 34px; }
+  .app:not(.rail) .room-row :is(.rm-stack, .hd-stack) .still { width: 34px; height: 34px; display: block; }
+  .app:not(.rail) .room-row :is(.rm-stack, .hd-stack) .fw { margin: -4.5px !important; }
+  .app:not(.rail) .room-row :is(.rm-stack, .hd-stack) svg.face { width: 43px !important; height: 43px !important; }
+  .app:not(.rail) .room-row :is(.rm-stack, .hd-stack) :is(.rm-extra, .hd-extra) { position: absolute; right: -8px; bottom: -6px; margin: 0; padding: 1px 5px; border-radius: 8px; background: var(--bg-4); line-height: 1.2; }
+  /* "New Group chat" and "New Huddle": the plus sits in the face column, the words on edge 2. */
+  .app:not(.rail) .rm-side.is-empty .rm-label > button { padding: 0 8px; gap: 12px; }
+  .app:not(.rail) .rm-side.is-empty .rm-label > button > svg.i { margin: 0 9px; flex: none; }
+}
+
+/* "Needs you" dots in the left list use the same amber as the words "1 needs you". */
+.sb-label[data-need]::after, .rm-side > .rm-label[data-need]::after { background: var(--signal); }
+/* A list that scrolls under the footer ends in a soft fade, not a hard cut (rule 7). */
+@media (min-width: 761px) {
+  .app:not(.rail) .sb-foot { position: relative; }
+  .app:not(.rail) .sb-foot::before { content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 22px; background: linear-gradient(to bottom, transparent, var(--frame)); pointer-events: none; }
+}
+
+/* ---- The left list on a phone (the Bots page): edge 1 = 28, edge 2 = 76, right edge = 28 from the right side. ---- */
+@media (max-width: 760px) {
+  .sb-brand { padding-left: 28px; padding-right: 16px; }
+  .sb-scroll .sb-label, .sb-scroll .rm-label { padding-left: 16px; padding-right: 16px; }
+  .sb-scroll .sb-label.is-foldable::before, .sb-scroll .rm-side > .rm-label.is-foldable::before { margin-left: -13px; }
+  .sb-label.is-foldable > #new-btn { margin-left: auto !important; }
+  .sb-scroll .rm-label .icon-btn, .sb-scroll .sb-label .icon-btn { margin-right: -14px; }
+  /* Rows: one face box (36), faces drawn at 45 inside it, the same room at both sides. */
+  .sb-scroll .cell.lrow, .sb-scroll .rm-side .room-row { padding-left: 16px; padding-right: 16px; gap: 12px; }
+  .cell.lrow > .fw, .cell.lrow > .fw.in-list { margin: -4.5px !important; }
+  .cell.lrow > .fw svg.face { width: 45px !important; height: 45px !important; }
+  .rm-side .room-row :is(.hd-stack, .rm-stack) { width: 36px; min-width: 0; flex: none; }
+  .rm-side .room-row :is(.hd-stack, .rm-stack) .still { width: 36px; height: 36px; display: block; }
+  .rm-side .room-row :is(.hd-stack, .rm-stack) .fw { margin: -4.5px !important; }
+  .rm-side .room-row :is(.hd-stack, .rm-stack) svg.face { width: 45px !important; height: 45px !important; }
+  .rm-side.is-empty .rm-label > button { padding: 0 16px; gap: 12px; }
+  .rm-side.is-empty .rm-label > button > svg.i { margin: 0 7.5px; flex: none; }
+}
+
+/* ---- Today: the greeting, its date and every section label start where the words inside the cards start; the hint at the right of a label ends where the cards' words end. ---- */
+.wt-today { --edge: 16px; }
+.wt-today .wt-line { padding-left: var(--edge); padding-right: var(--edge); }
+.wt-today .wt-head { padding-left: var(--edge); padding-right: var(--edge); }
+.wt-today .wt-card { padding-left: var(--edge); padding-right: var(--edge); }
+@media (max-width: 760px) {
+  .wt-today { --edge: 14px; padding-left: 14px; padding-right: 14px; }
+}
+
+/* ---- Sprint page: the same grid on a laptop as on a phone (Fable's phone rules in tidy.css), and the "You:" line joins it on both. ---- */
+.rm-home .rm-said { margin-left: 14px; margin-right: 14px; }
+@media (min-width: 761px) {
+  .rm-home { gap: 24px; }
+  .rm-home .rm-sec, .rm-home .rm-goal-t, .rm-home .rm-prog { margin-left: 14px; margin-right: 14px; }
+  .rm-home .rm-sec { margin-bottom: 10px; }
+  .rm-home .rm-prog { flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .rm-home .rm-prog i { flex: 0 0 100%; height: 6px; }
+  .rm-home .rm-need { padding: 12px 14px 14px; }
+  .rm-home .rm-need .wt-qmain { padding: 0; gap: 12px; align-items: center; }
+  .rm-home .rm-need .wt-qmain > .still { flex: none; width: 36px; height: 36px; display: block; }
+  .rm-home .rm-need .wt-qmain > .still .fw { width: 45px; height: 45px; margin: -4.5px !important; }
+  .rm-home .rm-need .wt-qmain > .still svg.face { width: 45px !important; height: 45px !important; }
+}
+
+/* The Group chat and Huddle pickers: "Leads" has its own line above the face, so it never covers it. */
+.hd-tile { padding-top: 24px; min-width: 0; }
+/* With 30 or more Bots the picker scrolls inside its window (head and buttons stay). A long name ends in dots; it never widens its column, so no tile is cut at the side. */
+.hd-tile .hd-tn { max-width: 100%; }
+@media (max-width: 760px) { .hd-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Section labels in the left list: the Group chats and Huddles labels have their own id rules, so they are named here as well. */
+@media (max-width: 760px) {
+  #gc-side .rm-label, #hd-side .rm-label, .sb-lower #gc-side .rm-label { padding-left: 16px; padding-right: 16px; }
+  #gc-side .rm-label.is-foldable::before, #hd-side .rm-label.is-foldable::before { margin-left: -13px; }
+}
+@media (min-width: 761px) {
+  .app:not(.rail) #gc-side .rm-label, .app:not(.rail) #hd-side .rm-label { padding-left: 8px; padding-right: 0; }
+  .app:not(.rail) #gc-side .rm-label.is-foldable::before, .app:not(.rail) #hd-side .rm-label.is-foldable::before { margin-left: -13px; }
+}
+
+/* Largest text on a laptop: the three footer buttons lose their little pictures so the words are never squeezed together. */
+@media (min-width: 761px) { html[data-text="larger"] .app:not(.rail) .foot-tile .ft-ico { display: none; } }
+
+/* ---- Today cards: the answer buttons are equal columns across the card, one line each, side padding 12. When a label does not fit its column, cards.js measures it and sets class "long": one full-width column. ---- */
+.wt-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.wt-btns .mb-btn { flex: none; width: 100%; min-width: 0; padding: 8px 12px; white-space: nowrap; overflow: visible; position: relative; overflow-wrap: normal; }
+@media (max-width: 760px) { html .app .wt-card .wt-btns .mb-btn { min-height: 47px !important; } } /* Rob, Nov 23: the buttons on a phone Today card are taller */
+@media (max-width: 760px) { .wt-btns .mb-btn::after { content: ""; position: absolute; inset: -6px -4px; } } /* on a phone an unseen strip makes the tap area at least 44px (a laptop pointer needs none) */
+.wt-btns.long { grid-auto-flow: row; grid-auto-columns: auto; }
+@media (max-width: 760px) { .wt-btns.long { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wt-btns.long > :only-child, .wt-btns.long > :nth-child(3):last-child { grid-column: 1 / -1; } }
+
+/* One title size in the left list: a Bot, a group chat, a Huddle and a Sprint share one size and weight; the line under it is .8125. Phone 1 rem; laptop .875 rem (the list stays compact), the nav rows too. */
+html .app .sb-scroll .cell.lrow .name, html .app .sb-scroll .room-row .name { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+html .app .sb-scroll .cell.lrow .preview, html .app .sb-scroll .room-row .preview { font-size: .8125rem; }
+@media (min-width: 761px) {
+  html .app:not(.rail) .sb-scroll .cell.lrow .name, html .app:not(.rail) .sb-scroll .room-row .name { font-size: .875rem; }
+  html .app:not(.rail) .sb-scroll .cell.lrow, html .app:not(.rail) .sb-scroll .cell.room-row { min-height: 44px; }
+  html .app:not(.rail) .mb-nav-item { font-size: .875rem; }
+}
+
+/* A lone button under words in a card fills its column on a phone ("Raise the budget", "Ask Anchor to set it up"). Buttons at the end of a row keep their size. */
+@media (max-width: 760px) {
+  .rm-banner { flex-wrap: wrap; }
+  .rm-banner > .mb-btn { flex: 1 1 100%; width: 100%; }
+  .ap-warn { flex-direction: column; align-items: stretch; }
+  .ap-warn > .mb-btn { width: 100%; }
+  .rm-need .rm-fix, .rm-need > .mb-btn:only-of-type { width: 100%; }
+}
+
+/* More page on a phone: the spend card's words start on edge 1 (28), like the row icons below it. */
+@media (max-width: 760px) { html .more-page .sb-spend { padding-left: 14px; padding-right: 14px; } }
+
+/* Today on a laptop: the card buttons are .875 rem with side padding 10, so "Approve / Ask for changes / More" fits one row of thirds. A phone stays at 1 rem. */
+@media (min-width: 761px) { html .wt-btns .mb-btn { font-size: .875rem; padding-left: 10px; padding-right: 10px; } }
+
+/* Review 5: Today on a phone is on the page grid, cards 14 and words 28; on a laptop the button row of a card sits at the bottom, so cards side by side end on one line. */
+@media (max-width: 760px) { .wt-today { --edge: 14px; } html .view-body.full > .wt-today { padding-left: 14px; padding-right: 14px; } }
+@media (min-width: 761px) { html .wt-card { display: flex; flex-direction: column; } html .wt-card > .wt-btns, html .wt-card > :has(> .wt-btns) { margin-top: auto; } }
+
+/* ---- A Bot at work in the left list: the moving line of light sits in the gap under its row, on the row's own side edges, never on the words. ---- */
+.cell.lrow.s-working::after { left: var(--lrow-px, 8px); right: var(--lrow-px, 8px); bottom: -2px; height: 2px; }
+@media (max-width: 760px) { .cell.lrow { --lrow-px: 16px; } }
+/* The Bots list on a phone ends in a soft fade above the tab bar, not a hard cut (the list already keeps 24 px free at its end, so the last row is never faded). */
+@media (max-width: 760px) { .sb-scroll { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); } }
+/* ---- One menu per chat row (chatmenu.js): a pinned row carries a small pin after its name; the three dots follow the row on a laptop. ---- */
+.bot-row.pinned .meta .name::after { content: ""; flex: none; width: 16px; height: 16px; margin-left: 6px; background: var(--text-3);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6l-1 6 3 3v1.5H7V13l3-3zM12 14.5V21'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6l-1 6 3 3v1.5H7V13l3-3zM12 14.5V21'/%3E%3C/svg%3E") center / contain no-repeat; }
+.row-more { position: fixed; z-index: 40; width: 36px; height: 36px; background: var(--bg-3); color: var(--text-2); border: 0; box-shadow: inset 0 0 0 1px var(--line-2); }
+.row-more::after { content: ""; position: absolute; inset: -4px; }
+.row-more:hover { color: var(--text); }
+.row-more:focus-visible { outline: 0; box-shadow: var(--focus); }
+.row-more[hidden] { display: none; }
+/* The thin left list is faces only: the three dots would sit on a face, so they are not drawn there. The menu stays on right-click, the Menu key, Shift+F10 and a long press. */
+body:has(.app.rail) .row-more { display: none; }
+@media (max-width: 760px) { .row-more { display: none; } }
+
+/* ---- Package G: new taps on a phone are 48 px. The dream card's two buttons (Read it, Undo) share the row; the menu sheets of the plus and the chat rows end in a 48 px Cancel. ---- */
+@media (max-width: 760px) {
+  html .app .fd-dream .fd-btns .mb-btn { flex: 1 1 0; position: relative; } /* standard button height */
+  html .app .fd-dream .fd-btns .mb-btn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); } /* unseen 44 px tap area */
+  .k-pop.sheet.k-newmenu .k-mcancel, .k-pop.sheet.k-rowmenu .k-mcancel { min-height: 48px; height: auto; }
+  /* words on edge 1 (28), the Cancel button on the card edge (14), like every sheet on the grid */
+  .k-pop.sheet.k-newmenu .k-mi, .k-pop.sheet.k-rowmenu .k-mi { padding-left: 28px; padding-right: 28px; }
+  .k-pop.sheet.k-newmenu:has(.k-mi > svg) .k-mi:not(:has(> svg)), .k-pop.sheet.k-rowmenu:has(.k-mi > svg) .k-mi:not(:has(> svg)) { padding-left: calc(28px + 1.125rem + .625rem); }
+  .k-pop.sheet.k-newmenu .k-mcancel, .k-pop.sheet.k-rowmenu .k-mcancel { margin-left: 14px; margin-right: 14px; width: calc(100% - 28px); }
+}
+.fd-dream .fd-btns { margin-top: 10px; } /* air between the dream card's last line and its buttons */
+
+/* ---- Chats polish: the left list's fold arrows and + buttons (FIX-LOG rows 5, 6) ---- */
+/* The fade at the foot of the lower list is a mask on its box; the fold arrows hang in the 8 px gutter to the left of that box, so the mask cut them to a stroke that touched the "G". The box now reaches into the gutter (padding gives the room back), so the arrow shows whole in its own space. */
+@media (min-width: 761px) {
+  .app:not(.rail) .sb-lower { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; }
+  /* every section's + ends on the same right edge as the Chats +, and nothing shrinks it */
+  .app:not(.rail) .rm-side > .rm-label.is-foldable, .app:not(.rail) #gc-side .rm-label.is-foldable, .app:not(.rail) #hd-side .rm-label.is-foldable { padding-right: 4px; }
+}
+@media (max-width: 760px) {
+  .rm-side > .rm-label.is-foldable > button, .sb-label.is-foldable > #new-btn { flex: none; width: 48px; }
+}

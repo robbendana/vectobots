@@ -1,0 +1,46 @@
+# Slack app for talking to your Bots. Create it at https://api.slack.com/apps
+# ("Create New App" > "From a manifest"), pick your workspace, paste this file.
+display_information:
+  name: SuperBot
+  description: Your private team of Bots
+features:
+  app_home:
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: SuperBot
+    always_online: true
+oauth_config:
+  # Connected accounts > Slack signs in as you through Slack's MCP server. Replace the
+  # address with your app's PUBLIC_URL. Leave this out if you only chat with Bots in Slack.
+  redirect_urls:
+    - https://megabots.example.ts.net/oauth/callback
+  scopes:
+    user:
+      - search:read.public
+      - search:read.private
+      - search:read.im
+      - search:read.mpim
+      - channels:history
+      - groups:history
+      - im:history
+      - mpim:history
+      - chat:write
+      - users:read
+      - users:read.email
+      - canvases:read
+      - canvases:write
+    bot:
+      - chat:write
+      - im:history
+      - im:read
+      - im:write
+settings:
+  event_subscriptions:
+    bot_events:
+      - message.im
+  interactivity:
+    is_enabled: true
+  socket_mode_enabled: true
+  org_deploy_enabled: false
+  token_rotation_enabled: false

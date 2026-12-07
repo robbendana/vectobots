@@ -1,0 +1,82 @@
+/* Build my team (spec 0.22): the team card, in a chat and on Today */
+.tm-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mb-card .tm-card { padding: 2px 0; }
+.tm-head { display: flex; flex-direction: column; gap: 2px; }
+.tm-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+.tm-for { margin: 0; font-size: .8125rem; color: var(--text-2); line-height: 1.4; overflow-wrap: anywhere; }
+.tm-k { flex-shrink: 0; white-space: nowrap; font-size: .8125rem; font-weight: 600; letter-spacing: 0; color: var(--text-3); text-transform: none; }
+.tm-proj { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name lead" "goal goal"; gap: 2px 12px; padding: 8px 12px; background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-md); }
+.tm-pfield { grid-area: name; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tm-lead { grid-area: lead; display: flex; align-items: center; gap: 8px; }
+.tm-lead select { min-height: 32px; padding-top: 0; padding-bottom: 0; max-width: 160px; }
+.tm-goal { grid-area: goal; font-size: .8125rem; color: var(--text-2); }
+.tm-pname, .tm-name { min-width: 0; width: 100%; font: inherit; font-size: .875rem; font-weight: 600; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-sm); padding: 4px 6px; margin-left: -6px; }
+.tm-pname:hover, .tm-name:hover { border-color: var(--line-2); }
+.tm-pname:focus, .tm-name:focus { outline: none; border-color: var(--you); box-shadow: 0 0 0 3px var(--you-soft); background: var(--bg-1); }
+.tm-rows { display: flex; flex-direction: column; gap: 0; }
+.tm-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; align-items: center; column-gap: 10px; padding: 4px 4px 4px 6px; border-radius: var(--r-md); }
+.tm-row:hover { background: var(--bg-2); }
+.tm-face { width: 36px; height: 36px; display: grid; place-items: center; }
+.tm-face svg { width: 36px; height: 36px; }
+.tm-main { min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.tm-line1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.tm-line1 .tm-name { width: auto; flex: 0 1 auto; field-sizing: content; min-width: 3ch; max-width: 60%; }
+.tm-line1 .tm-role::before { content: "· "; color: var(--text-3); }
+.tm-role { font-size: .8125rem; color: var(--text-2); }
+.tm-lane { font-size: .8125rem; color: var(--text-3); }
+.tm-ai { max-width: 200px; height: var(--c-h-s); min-height: 0; font: inherit; font-size: .8125rem; color: var(--text-2); background-color: transparent; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-c); padding: 0 24px 0 10px; }
+.tm-aichip { font-size: .8125rem; }
+.tm-x { width: 32px; height: 32px; color: var(--text-3); }
+.tm-x:disabled { opacity: .35; cursor: default; }
+.tm-undo { align-self: flex-start; font-size: .8125rem; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+.tm-quiet { margin: 0; font-size: .8125rem; color: var(--text-3); }
+.tm-err { font-size: .8125rem; color: var(--danger); }
+.tm-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tm-what { font-size: .8125rem; color: var(--text-2); }
+.tm-done { font-size: .8125rem; color: var(--text-2); }
+.wt-card .tm-card { margin-top: 4px; }
+/* The sticky button bar needs a card that clips without becoming a scroll box. */
+.wt-card:has(.tm-card), .bubble.question:has(.tm-card) { overflow: clip; }
+
+@media (max-width: 760px) {
+  .tm-proj { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "goal" "lead"; }
+  .tm-lead select { max-width: none; flex: 1; min-height: 40px; }
+  .tm-row { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "face main x" "face ai ai"; row-gap: 4px; }
+  .tm-face { grid-area: face; align-self: start; }
+  .tm-main { grid-area: main; }
+  .tm-ai { grid-area: ai; justify-self: start; max-width: 100%; min-height: 0; margin-top: 2px; }
+  .tm-lane { font-size: .8125rem; } /* one clipped line: what each Bot looks after, on a phone too */
+  .tm-x { grid-area: x; width: 44px; height: 44px; }
+  .tm-name { font-size: 1rem; } /* no zoom on focus */
+  .tm-line1 { flex-direction: column; align-items: stretch; gap: 0; }
+  .tm-line1 .tm-name { max-width: 100%; }
+  .tm-line1 .tm-role::before { content: none; }
+  .tm-pname { font-size: 1rem; }
+  /* The buttons stay in view while the card scrolls. */
+  .tm-btns { position: sticky; bottom: 0; z-index: 1; margin: 0; padding: 10px 0; background: var(--bg-2); border-top: 1px solid var(--line); }
+  .tm-btns .mb-btn { min-height: 44px; flex: 1 1 0; }
+  .tm-btns .tm-what { flex: 1 1 100%; order: -1; }
+  .tm-btns .grow { display: none; }
+}
+
+/* The door of the New sprint window */
+.rm-door { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 14px; background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.rm-door-t { font-size: .875rem; font-weight: 600; color: var(--text); }
+.rm-door .hint { display: block; margin-top: 2px; }
+.rm-door-face { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; }
+@media (max-width: 760px) {
+  .rm-door { flex-wrap: wrap; }
+  .rm-door .mb-btn { flex: 1 1 100%; min-height: 44px; }
+}
+
+/* Why a new Bot: one line from the Bot that proposed it, shown under its lane. */
+.tm-why { margin-top: 2px; font-size: .8125rem; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
+.tm-why .tm-k { display: inline; }
+
+/* One drafted Bot: a short filled-in summary, edited in place. */
+.tm-bot { gap: 8px; }
+.tm-bf { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tm-f { width: 100%; min-width: 0; font: inherit; font-size: .875rem; color: var(--text); background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 8px; resize: vertical; overflow-wrap: anywhere; }
+.tm-f:focus { outline: none; border-color: var(--you); box-shadow: 0 0 0 3px var(--you-soft); }
+.tm-bot .tm-btns .ghost { background: transparent; color: var(--text-2); }
+@media (max-width: 760px) { .tm-f { font-size: 1rem; } }

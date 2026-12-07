@@ -1,0 +1,415 @@
+/* Code (VectoCode): the project list, and the three panes of one project: Team, Team chat, Artifacts.
+   Follows docs/TIDY-RULES: type sizes in rem from the scale (.75 .8125 .875 1 1.125 1.25 1.5), weights 400 600 700, two left edges
+   (cards 14 from the pane side, edge 1 = 28 where words start, edge 2 = edge 1 + face box + 12), taps 44 on a laptop and 48 on a phone,
+   tabs on one row (scroll with a soft fade), an empty, a loading and an error state for every list. Only the project colour is new. */
+.vx-host { --vtap: 44px; --vf: 34px; --tabx: calc(var(--vtap) - var(--c-h-s)); background: var(--bg-1); }
+@media (max-width: 760px) { .vx-host { --vtap: 48px; --vf: 36px; } }
+.vx { flex: 1; min-height: 0; display: flex; flex-direction: column; min-width: 0; color: var(--text); }
+.vx .spacer { flex: 1; }
+.vx button { font-family: inherit; }
+.vx :is(button, textarea, input, [tabindex]):focus-visible { outline: 2px solid var(--text-2); outline-offset: -2px; }
+/* Buttons follow BUTTON-STYLE: the box you see is --c-h (--c-h-s for a small one or a chip), the tap area (44 laptop, 48 phone) is an unseen strip,
+   and nothing grows or shrinks on hover or press. */
+.vx-host .mb-btn, .vx-host .icon-btn { min-height: var(--c-h) !important; }
+.vx-host .mb-btn.sm { min-height: var(--c-h-s) !important; }
+.vx-host .icon-btn { width: var(--c-h); }
+.vx-host :is(.mb-btn, .icon-btn, .vx-pname, .vx-maxbtn, .vx-tab, .vx-segb, .vx-link, .vx-chip, .vx-fold) { position: relative; }
+.vx-host :is(.mb-btn, .icon-btn, .vx-pname, .vx-maxbtn, .vx-segb, .vx-link, .vx-chip, .vx-fold)::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--vtap)); height: max(100%, var(--vtap)); transform: translate(-50%, -50%); }
+.vx-host :is(.mb-btn, .icon-btn, .vx-pname, .vx-maxbtn, .vx-segb, .vx-chip):active:not(:disabled) { background: var(--active); }
+/* A tab sits on the line under the row, so its strip grows upward only, into room the row keeps for it. */
+.vx-host .vx-tab::after { content: ""; position: absolute; left: 50%; bottom: 0; width: max(100%, var(--vtap)); height: max(100%, var(--vtap)); transform: translateX(-50%); }
+.vx-host .mb-btn svg.i, .vx-host .icon-btn svg.i, .vx-host .vx-maxbtn svg.i { width: 16px; height: 16px; stroke-width: 1.75; }
+.vx-host .mb-btn.sm { font-size: .875rem; }
+.vx-host svg.i { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; }
+
+/* ---- the pages: the project list, New project, Settings ---- */
+.vx-page { overflow-y: auto; }
+.vx-pagein { width: 100%; max-width: 880px; padding: 24px 28px 48px; display: flex; flex-direction: column; gap: 10px; }
+.vx-pagein.vx-wide { max-width: 1000px; }
+.vx-ph { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.vx-ph .vx-h1 { flex: 1; min-width: 0; }
+.vx-h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.vx-lead { margin: 0 0 14px 0; font-size: .875rem; }
+.vx-label { font-size: .8125rem; font-weight: 600; color: var(--text-3); margin: 14px 0 0 14px; }
+.vx-pagein .vx-label { margin-top: 14px; }
+.vx-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-p); padding: 14px; }
+.vx-rows { padding: 0; overflow: hidden; }
+.vx-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: calc(var(--vtap) + 12px); padding: 10px 14px; text-align: left; background: none; border: 0; color: inherit; border-top: 1px solid var(--line); }
+.vx-row:first-child { border-top: 0; }
+button.vx-row { cursor: pointer; }
+button.vx-row:hover { background: var(--hover); }
+.vx-rmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vx-rt { font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.vx-rs { font-size: .8125rem; overflow-wrap: anywhere; }
+.vx-ct { font-size: 1.125rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.vx-h2 { font-size: 1.125rem; font-weight: 700; margin: 0; line-height: 1.25; }
+.vx-h3 { font-size: 1.125rem; font-weight: 700; margin: 0 14px 12px 28px; line-height: 1.25; }
+.vx-h3b { margin-top: 24px; }
+.vx-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--pc, #7a7f8a); }
+.vx-chev { flex: none; display: inline-flex; color: var(--text-3); transition: transform .12s; }
+.vx-chev.open { transform: rotate(90deg); }
+.vx-count { flex: none; font-size: .8125rem; font-weight: 600; color: var(--text-2); }
+.vx-err { color: var(--danger); font-size: .875rem; font-weight: 600; margin: 10px 14px 0; overflow-wrap: anywhere; }
+.vx-fine { margin: 10px 14px 0; font-size: .8125rem; }
+.vx-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.vx-btns .mb-btn { flex: 1 1 auto; white-space: nowrap; }
+.vx-input, input.mb-input.vx-input { width: 100%; font-size: 1rem; }
+input.mb-input.vx-input { height: var(--vtap); min-height: var(--vtap); }
+.vx-newform { display: flex; flex-direction: column; gap: 10px; }
+.vx-newform .vx-btns { margin: 14px 0 0 0; }
+.vx-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.75px solid var(--line-fld); position: relative; }
+.vx-opt[aria-checked="true"] .vx-radio { border-color: var(--bone); }
+.vx-opt[aria-checked="true"] .vx-radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--bone); }
+
+/* ---- states: empty, loading, error (one look everywhere) ---- */
+.vx-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 32px 28px; }
+.vx-state b { font-size: 1rem; font-weight: 700; }
+.vx-state .mb-sub { font-size: .875rem; max-width: 34ch; }
+.vx-state .mb-btn { margin-top: 6px; }
+.vx-error b { color: var(--danger); }
+.vx-loading { padding: 24px 28px; }
+
+/* ---- one project: top bar ---- */
+.vx-top { overflow: hidden; flex: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px 6px 14px; border-bottom: 1px solid var(--line); background: var(--bg-1); }
+.vx-pname { display: inline-flex; align-items: center; gap: 10px; min-height: var(--c-h); padding: 0 8px 0 14px; background: none; border: 0; color: inherit; border-radius: var(--r-c); max-width: 100%; min-width: 0; cursor: pointer; }
+.vx-pname:hover { background: var(--hover); }
+.vx-pn { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vx-pname svg.i { flex: none; color: var(--text-3); }
+.vx-status { font-size: .875rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vx-tbtn { flex: none; white-space: nowrap; }
+
+/* ---- the three panes ---- */
+.vx-panes { flex: 1; min-height: 0; display: flex; }
+.vx-team { flex: none; width: 304px; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--bg-1); }
+.vx[data-team="shut"] .vx-team { width: 72px; }
+.vx-chat { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: var(--bg-1); }
+.vx-artifacts { flex: 0 0 440px; width: 440px; min-width: 300px; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--bg-1); }
+.vx-artifacts.pane-host[data-w] { flex: 0 0 var(--pw); width: var(--pw); }
+.vx-thead, .vx-chead { flex: none; display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 14px 6px 28px; }
+.vx-chead .vx-talk { margin-left: auto; }
+.vx[data-team="shut"] .vx-thead { padding: 6px 0; justify-content: center; }
+.vx-fold { color: var(--text-2); }
+.vx-thead [data-vc="autofill"] { margin-left: auto; }
+
+.vx-tbody { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 32px; -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+.vx-tbody > .vx-card, .vx-tbody > .vx-state { margin: 0 0 10px; }
+.vx-tbody .vx-label { margin: 24px 0 10px 14px; }
+.vx-faces-col { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 24px; }
+.vx-fcell { width: 52px; min-height: 52px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: var(--r-c); cursor: pointer; }
+.vx-fcell:hover { background: var(--hover); }
+.vx-noface { display: block; flex: none; width: var(--vf); height: var(--vf); border-radius: 50%; border: 1.75px dashed var(--line-3); box-sizing: border-box; }
+.vx-fcell .vx-noface { width: 34px; height: 34px; }
+.vx-look { border-color: var(--line-3); display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.vx-look .vx-btns { margin-top: 8px; }
+.vx-rule { color: var(--danger); font-size: .875rem; font-weight: 600; margin: 4px 14px 12px; overflow-wrap: anywhere; }
+.vx-rolelist { padding: 0; overflow: hidden; }
+.vx-role { display: grid; grid-template-columns: var(--vf) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); min-height: calc(var(--vtap) + 12px); }
+.vx-role:first-child { border-top: 0; }
+.vx-role.over { background: var(--active); box-shadow: inset 0 0 0 2px var(--line-3); }
+.vx-rfaces { position: relative; display: block; width: var(--vf); height: var(--vf); }
+.vx-plus { position: absolute; right: -6px; bottom: -4px; font-style: normal; font-size: .75rem; font-weight: 700; padding: 0 5px; line-height: 16px; border-radius: var(--r-c); background: var(--bg-4); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.vx-rstat { color: var(--text-3); white-space: nowrap; }   /* "Needs you" moves to the next line whole, never breaks inside */
+/* Artifacts tab: what the Bots made for this project. Face, title and plain facts, the state on the right. */
+.vx-art .vx-artface { flex: none; display: flex; }
+.vx-artst { flex: none; font-size: .8125rem; color: var(--text-3); white-space: nowrap; }
+.vx-artst.wait { color: var(--signal); font-weight: 600; }
+.vx-art .vx-chev { flex: none; color: var(--text-3); display: flex; }
+.vx-art .vx-st-in { display: none; }
+@media (max-width: 760px) {
+  /* On the phone the state moves under the title, so the title and facts keep the width */
+  .vx-art .vx-artst { display: none; }
+  .vx-art .vx-st-in { display: inline; }
+  .vx-art .vx-st-in.wait { color: var(--signal); font-weight: 600; }
+}
+.vx-rstat.need { color: var(--signal); font-weight: 600; }
+.vx-choose { flex: none; }
+.vx-tray { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 0 14px; }
+.vx-chip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--c-h-s); padding: 0 8px 0 4px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-c); background: transparent; font-size: .875rem; font-weight: 600; cursor: grab; user-select: none; }
+.vx-chip.drag { opacity: .5; }
+.vx-chipn { white-space: nowrap; }
+
+/* ---- the team chat ---- */
+.vx-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.vx-thread { padding: 8px 0 20px; min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.vx-m { display: flex; gap: 12px; padding: 8px 28px; align-items: flex-start; }
+.vx-mface { flex: none; width: 32px; height: 32px; display: block; }
+.vx-mmain { flex: 1; min-width: 0; }
+.vx-who { display: flex; align-items: baseline; gap: 8px; font-size: 1rem; margin-bottom: 2px; }
+.vx-who b { font-weight: 700; }
+.vx-who .mb-sub { font-size: .8125rem; }
+.vx-mtext { font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.vx-m.mine { justify-content: flex-end; padding-left: 56px; }
+.vx-bubble { max-width: 88%; background: var(--bg-3); border: 1px solid var(--line-2); border-radius: var(--r-p); padding: 10px 14px; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.vx-sys { text-align: center; font-size: .8125rem; color: var(--text-3); padding: 8px 28px; }
+.vx-thread > .vx-state { margin: auto; }
+.vx-compose { padding: 8px 14px 14px; }
+.vx-compose > * { max-width: none; }
+.vx-compose .composer-foot { gap: 8px; }
+.vx-maxbtn { display: inline-flex; align-items: center; gap: 6px; min-height: var(--c-h-s); padding: 0 12px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-c); background: none; color: var(--text); font-size: .875rem; font-weight: 600; cursor: pointer; }
+.vx-maxbtn:hover { background: var(--hover); }
+.vx .vt-btn { display: none; }
+.vx-compose .composer-foot .icon-btn, .vx-compose .composer-foot .send { min-height: var(--c-h); }
+#vx-sendnote .vx-err { margin: 0 0 8px; }
+
+/* ---- the Artifacts pane: tabs on one row ---- */
+.vx-tabwrap { position: relative; flex: none; border-bottom: 1px solid var(--line); }
+.vx-tabwrap::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--bg-1)); opacity: 0; }
+.vx-tabwrap.fade::after { opacity: 0; }   /* tabs wrap, nothing waits off to the right */
+.vx-tabs { display: flex; flex-wrap: wrap; overflow: visible; padding: var(--tabx) 14px 0; }   /* every tab always in view; a narrow pane wraps to a second line instead of hiding tabs (Rob, Nov 25) */
+.vx-tabs::-webkit-scrollbar { display: none; }
+.vx-tab { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--c-h-s); padding: 0 6px; background: none; border: 0; border-bottom: 2px solid transparent; font-size: .875rem; font-weight: 600; color: var(--text-3); white-space: nowrap; cursor: pointer; margin-bottom: -1px; }
+.vx-tab:first-child { padding-left: 14px; }
+.vx-tab:hover { color: var(--text); }
+.vx-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--bone); }
+/* Six tabs since Artifacts came first (Rob, Nov 23): a little less room around each word so the row fits a 1280 laptop and a 360 phone. */
+.vx-tabs { padding-left: 8px; padding-right: 8px; }
+.vx-tab { padding: 0 5px; }
+.vx-tab:first-child { padding-left: 6px; }
+@media (max-width: 760px) {
+  .vx-tabs { padding-left: 4px; padding-right: 4px; }
+  .vx-tab { padding: 0 3px; font-size: .75rem; gap: 3px; }
+  .vx-tab:first-child { padding-left: 6px; }
+}
+html[data-text="larger"] .vx-tabs { padding-left: 4px; padding-right: 4px; }
+html[data-text="larger"] .vx-tab { padding: 0 3px; gap: 3px; }
+/* Phone: the six tabs are a spread-out grid of finger-sized targets (47px tall, three across), none cut off, no sideways scrolling (Rob, Nov 24). The laptop row stays compact. */
+@media (max-width: 760px) {
+  .vx-tabs, html[data-text="larger"] .vx-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; padding: 4px 10px 0; gap: 0 4px; }
+  .vx-tab, html[data-text="larger"] .vx-tab { justify-content: center; min-height: 47px; padding: 0 4px; font-size: .875rem; gap: 5px; margin-bottom: 0; white-space: normal; text-align: center; line-height: 1.15; }
+  .vx-tab:first-child { padding-left: 4px; }
+  .vx-tabwrap.fade::after { opacity: 0; }
+}
+/* A count is a number, not a bubble: the signal colour says it needs you. */
+.vx-n { display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; color: var(--signal); font-size: .75rem; font-weight: 700; }
+.vx-abody { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 0 36px; -webkit-mask-image: linear-gradient(#000 calc(100% - 20px), transparent); mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+.vx-abody > .vx-state { padding-top: 40px; }
+.vx-dec { margin: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.vx-dhead { display: flex; align-items: center; gap: 12px; }
+.vx-dface { flex: none; width: var(--vf); height: var(--vf); display: block; }
+.vx-dsum { margin: 0; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.vx-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: var(--c-h-s); padding: 0; background: none; border: 0; color: var(--text-2); font-size: 1rem; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vx-link svg.i { width: 16px; height: 16px; }
+.vx-seefiles { margin-top: -8px; }
+.vx-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.vx-acts .mb-btn { flex: 1 1 auto; white-space: nowrap; font-size: .875rem; }
+.vx-reject, .vx-danger { color: var(--danger); }
+.vx-runacts .mb-btn { flex: 1 1 calc(50% - 8px); white-space: normal; }
+.vx-runhint { display: block; margin-top: 8px; }
+.vx-cmd { margin: 4px 0 0; padding: 10px 12px; border-radius: var(--r-f); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-3); font-family: var(--code); font-size: .875rem; font-weight: 400; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vx-cmd code { font: inherit; }
+.vx-dec .vx-err, .vx-dec .vx-label { margin-left: 0; margin-right: 0; }
+.vx-noteform { display: flex; flex-direction: column; gap: 8px; }
+.vx-noteform .vx-label { margin: 0; }
+.vx-note { width: 100%; font-size: 1rem; resize: vertical; }
+.vx-noteform .vx-btns { margin-top: 4px; }
+.vx-done { cursor: default; min-height: 0; }
+.vx-parts { display: flex; flex-direction: column; gap: 24px; }
+.vx-part { min-width: 0; }
+.vx-partbody { min-width: 0; padding: 0 14px; }
+
+/* ---- Changes: files and a readable diff (signs, never colour alone) ---- */
+.vx-sum { margin: -6px 14px 12px 28px; }
+.vx-changes > .vx-card, .vx-files { margin: 0 14px; padding: 0; overflow: hidden; }
+.vx-file { border-top: 1px solid var(--line); }
+.vx-file:first-child { border-top: 0; }
+.vx-frow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: calc(var(--vtap) + 8px); padding: 8px 14px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.vx-frow:hover { background: var(--hover); }
+.vx-fpath { font-family: var(--code); font-size: .875rem; font-weight: 400; overflow-wrap: anywhere; word-break: break-all; }
+.vx-pm { flex: none; display: inline-flex; gap: 8px; font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vx-pa { color: var(--ok); }
+.vx-pd { color: var(--danger); }
+.vx-diff { background: var(--bg-1); border-top: 1px solid var(--line); padding: 6px 0; }
+.vx-dl { display: grid; grid-template-columns: 28px minmax(0, 1fr); font-size: .8125rem; line-height: 1.5; }
+.vx-dl .vx-lt { font-family: var(--code); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; padding-right: 14px; }
+.vx-dl .vx-sg { font-family: var(--code); font-weight: 700; text-align: center; color: var(--text-3); user-select: none; }
+.vx-dl.add { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.vx-dl.add .vx-sg { color: var(--ok); }
+.vx-dl.del { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.vx-dl.del .vx-sg { color: var(--danger); }
+.vx-dl.hunk { color: var(--text-3); padding-top: 6px; }
+.vx-dl.hunk .vx-lt { font-family: inherit; }
+
+/* ---- Preview ---- */
+.vx-pvbar { display: flex; align-items: center; gap: 8px; padding: 0 14px 12px; }
+.vx-seg { display: inline-flex; gap: 2px; padding: 2px; border: 0; box-shadow: inset 0 0 0 1px var(--line-2); border-radius: var(--r-f); }
+.vx-segb { display: inline-flex; align-items: center; gap: 6px; min-height: var(--c-h-s); padding: 0 14px; border-radius: var(--r-c); background: none; border: 0; color: var(--text-3); font-size: .875rem; font-weight: 600; cursor: pointer; }
+.vx-segb[aria-pressed="true"] { background: var(--bg-4); color: var(--text); }
+.vx-segb svg.i { width: 16px; height: 16px; }
+.vx-pvbar .icon-btn { margin-left: auto; }
+.vx-frame { margin: 0 14px; border: 1px solid var(--line-2); border-radius: var(--r-p); overflow: hidden; background: var(--paper); height: min(62vh, 560px); min-height: 300px; display: flex; justify-content: center; }
+.vx-frame iframe { border: 0; width: 100%; height: 100%; background: #fff; }
+.vx-frame.phone iframe { width: min(100%, 360px); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+
+/* ---- Max dialog, parts ---- */
+
+/* ---- phone: one pane at a time with a bottom switch ---- */
+.vx-switch { display: none; }
+@media (max-width: 760px) {
+  .vx-pagein { padding: 16px 14px 32px; }
+  .vx-top { padding: 4px 8px 4px 0; min-height: 56px; gap: 4px; }
+  .vx-status, .vx-deploybtn, .vx-top .spacer { display: none; }
+  .vx-ph .mb-btn { flex: 1 1 auto; }
+  .vx-ph:has(.vx-only-wide) { flex-direction: column; align-items: stretch; }
+  .vx-pname { flex: 1; padding-left: 14px; }
+  .vx-tbtn { width: var(--c-h); padding: 0; }
+  .vx-tbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .vx-panes > * { display: none; }
+  .vx[data-pane="team"] .vx-team, .vx[data-pane="chat"] .vx-chat, .vx[data-pane="art"] .vx-artifacts { display: flex; }
+  .vx-team, .vx[data-team="shut"] .vx-team, .vx-artifacts { width: 100%; flex: 1 1 auto; border: 0; min-width: 0; }
+  .vx-fold { display: none; }
+  .vx-compose { padding: 6px 10px 10px; }
+  .vx-lead { margin-left: 14px; }
+  .vx-h1.vx-only-wide { display: none; }
+  .vx-switch { display: grid; grid-template-columns: repeat(3, 1fr); flex: none; border-top: 1px solid var(--line); background: var(--frame); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .vx-sw { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 56px; background: none; border: 0; border-top: 2px solid transparent; margin-top: -1px; color: var(--text-3); font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .vx-sw[aria-pressed="true"] { color: var(--text); border-top-color: var(--bone); }
+}
+@media (min-width: 761px) and (max-width: 1100px) { .vx-team { width: 264px; } .vx[data-team="shut"] .vx-team { width: 72px; } .vx-artifacts { flex-basis: 360px; width: 360px; } }
+@media (prefers-reduced-motion: reduce) { .vx-chev { transition: none; } }
+
+/* Round 2: a card from a Bot that asks for one exact action. "If you approve" says what the tap does; the confirm names it again. */
+.vx-will { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--r-f); background: var(--bg-3); box-shadow: inset 0 0 0 1px var(--line-3); }
+.vx-willl { font-size: .8125rem; font-weight: 600; color: var(--text-3); }
+.vx-willt { font-size: 1rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+/* The server's own facts for a card (GitHub's title, the branches, the files, the checks): label over value, one column. */
+.vx-facts { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.vx-fact { display: flex; flex-direction: column; }
+.vx-fact dt { font-size: .8125rem; font-weight: 600; color: var(--text-3); }
+.vx-fact dd { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.vx-factbad { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--danger); overflow-wrap: anywhere; }
+.vx-confirm { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: var(--r-f); background: var(--bg-3); box-shadow: inset 0 0 0 1.5px var(--text-2); }
+.vx-cft { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.vx-cfd { font-size: .875rem; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
+.vx-confirm .vx-btns { margin-top: 8px; }
+.vx-confirm .vx-btns .mb-btn { flex: 1 1 140px; }
+@media (max-width: 760px) { .vx-confirm .vx-btns .mb-btn { flex: 1 1 100%; } }
+
+/* Step line above the panes: Design, Build, Review, Deploy. Words and faces only; the dot is never the only sign (the word says Done, Now or Next). */
+.vx-steps { flex: none; display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 14px; list-style: none; border-bottom: 1px solid var(--line); background: var(--bg-1); overflow-x: auto; scrollbar-width: none; }
+.vx-steps::-webkit-scrollbar { display: none; }
+.vx-step { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.vx-step + .vx-step::before { content: ""; flex: 1 1 12px; min-width: 8px; max-width: 48px; height: 1px; background: var(--line); margin-right: 4px; }
+.vx-stdot { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; font-weight: 600; border: 1.5px solid var(--line); color: var(--text-2, var(--text)); }
+.vx-step.done .vx-stdot { background: var(--text); color: var(--bg-1); border-color: var(--text); }
+.vx-step.now .vx-stdot { border-color: var(--pc, var(--text)); color: var(--text); }
+.vx-stface { flex: none; display: inline-flex; }
+.vx-sttxt { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.vx-sttxt b { font-weight: 600; font-size: 13px; white-space: nowrap; }
+.vx-sttxt small { font-size: 12px; color: var(--text-2, var(--text)); white-space: nowrap; }
+.vx-step.next .vx-sttxt { opacity: .7; }
+@media (max-width: 760px) { .vx-steps { padding: 6px 10px; gap: 4px; } .vx-stface { display: none; } .vx-step + .vx-step::before { display: none; } .vx-sttxt small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .vx-sttxt b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; } .vx-sttxt { overflow: hidden; } .vx-step { position: relative; } }
+.vx-steps[hidden] { display: none; }
+.vx-stface { width: 26px; height: 26px; align-items: center; justify-content: center; }
+.vx-ahead { flex: none; display: flex; align-items: center; min-height: 56px; padding: 6px 14px; }
+@media (max-width: 760px) { .vx-ahead { display: none; } }
+
+/* The Artifacts pane folds to a thin edge (laptop); its width is remembered and comes back with a tap. */
+.vx-ahead .vx-afold { margin-left: auto; }
+@media (max-width: 760px) { .vx-afold { display: none; } }
+@media (min-width: 761px) {
+  .vx[data-art="shut"] .vx-artifacts, .vx[data-art="shut"] .vx-artifacts.pane-host[data-w] { flex: 0 0 44px; width: 44px; min-width: 44px; }
+  .vx[data-art="shut"] .vx-artifacts > :not(.vx-ahead) { display: none; }
+  .vx[data-art="shut"] .vx-artifacts .pane-grip { display: none; }
+  .vx[data-art="shut"] .vx-ahead { padding: 6px 0; justify-content: center; }
+  .vx[data-art="shut"] .vx-ahead .vx-h2 { display: none; }
+  .vx[data-art="shut"] .vx-ahead .vx-afold { margin-left: 0; }
+}
+.vx-atitle { all: unset; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; color: inherit; }
+.vx-atitle:hover { color: var(--text-2); }
+
+/* Laptop: the Team pane and the project pane can each go away completely; two buttons in the chat's header bring them back.
+   With both hidden and the left menu thin, only the chat is left. */
+@media (min-width: 761px) {
+  .vx[data-team="shut"] .vx-team { display: none; }
+  .vx[data-art="shut"] .vx-artifacts, .vx[data-art="shut"] .vx-artifacts.pane-host[data-w] { display: none; }
+}
+
+/* A pane that is hidden leaves a slim labelled strip that brings it back; the Team pane has its own width handle. */
+.vx-strip, .vx-tgrip { display: none; }
+@media (min-width: 761px) {
+  .vx[data-team="shut"] .vx-tstrip, .vx[data-art="shut"] .vx-astrip { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; width: 36px; padding: 12px 0; border: 0; background: var(--bg-1); color: var(--text-2); cursor: pointer; font: inherit; font-size: .8125rem; font-weight: 600; }
+  .vx-tstrip { border-right: 1px solid var(--line); }
+  .vx-astrip { border-left: 1px solid var(--line); }
+  .vx-strip:hover { background: var(--hover); color: var(--text); }
+  .vx-strip svg { width: 18px; height: 18px; }
+  .vx-strip span { writing-mode: vertical-rl; }
+  .vx-tstrip span { transform: rotate(180deg); }
+  .vx:not([data-team="shut"]) .vx-tgrip { display: block; flex: none; position: relative; width: 0; cursor: col-resize; z-index: 20; touch-action: none; }
+  .vx-tgrip::before { content: ""; position: absolute; top: 0; bottom: 0; left: -7px; width: 14px; }
+  .vx-tgrip::after { content: ""; position: absolute; top: 50%; left: -2px; width: 4px; height: 36px; margin-top: -18px; border-radius: 2px; background: var(--line-3, var(--line-2)); opacity: .7; transition: opacity .12s, background .12s; }
+  .vx-tgrip:hover::after, .vx-tgrip:focus-visible::after, .vx-tgrip.drag::after { opacity: 1; background: var(--text-3); }
+  .vx[style*="--tw"] .vx-team { width: var(--tw); }
+}
+
+/* The tab dropdown replaces the tab buttons on a phone (option C); a laptop keeps the tab row. */
+.vx-tabdd { display: none; }
+@media (max-width: 760px) { .vx-tabs { display: none; } .vx-tabdd { display: block; padding-bottom: 0; } }   /* phone: two dropdowns, picked by Rob Nov 25 */
+
+/* Phone: Settings has no arrow of its own. The top bar's arrow does the step back (code.js MB.codeBack). */
+@media (max-width: 760px) { #vx-sback { display: none; } }
+
+/* The row under each message: Reply, Copy, Read aloud, React (same icons and look as the normal chat). */
+.vx-mcol { display: flex; flex-direction: column; align-items: flex-end; max-width: 88%; min-width: 0; }
+.vx-mcol .vx-bubble { max-width: 100%; }
+.vx-acts { opacity: 1; margin: 2px 0 0 -6px; gap: 2px; align-items: center; flex-wrap: wrap; }
+.vx-m.mine .vx-acts { margin: 2px -6px 0 0; justify-content: flex-end; }
+
+/* Code blocks in the chat, with Copy; and a changed file's name as a tap. */
+.vx-codebox { position: relative; margin: 6px 0; }
+.vx-pre { margin: 0; padding: 10px 44px 10px 12px; border-radius: var(--r-f); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line-3); font-family: var(--code); font-size: .875rem; line-height: 1.45; overflow-x: auto; white-space: pre; }
+/* Three classes deep: `.vx-host :is(.icon-btn, ...) { position: relative }` above is two, and would put the button above the box. */
+.vx-host .vx-codebox .vx-copycode { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; display: grid; place-items: center; color: var(--text-3); background: var(--bg-2); border-radius: var(--r-f); }
+.vx-copycode svg { width: 18px; height: 18px; }
+.vx-host .vx-codebox .vx-copycode.copied { color: var(--ok, #4cc06a); }
+@media (hover: none) { .vx-host .vx-codebox .vx-copycode { width: 44px; height: 44px; } }
+.vx-flink { display: inline; padding: 0; background: none; border: 0; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; }
+.vx-flink code { font-family: var(--code); font-size: .9em; }
+.vx-flink { position: relative; }
+@media (hover: none) { .vx-flink::before { content: ""; position: absolute; inset: -14px -4px; } }
+
+/* Long code scrolls inside its box after about 15 lines; on a phone the right 47 px stay free for Copy. */
+.vx-host .vx-codebox .vx-pre { max-height: calc(15 * 1.45em + 20px); overflow-y: auto; }
+@media (hover: none) { .vx-host .vx-codebox .vx-pre { padding-right: 56px; } }
+
+/* Approvals from this project's Bots, right in the chat */
+.vx-wait-host:empty { display: none; }
+.vx-wait { margin: 0 14px 6px 28px; padding: 8px 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent, #d9692f); border-radius: 8px; background: var(--bg-1); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vx-wmain { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vx-wt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-wbtns { display: flex; gap: 8px; }
+.vx-wbtns .mb-btn { min-height: var(--vtap, 40px); }
+@media (max-width: 760px) { .vx-wait { margin-left: 14px; } .vx-wbtns { width: 100%; } .vx-wbtns .mb-btn { flex: 1; height: 48px !important; min-height: 48px !important; } }
+
+/* A board opened inside the project pane */
+.vx-vt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-vact { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.vx-vact textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-1); color: var(--text); padding: 8px 10px; font: inherit; }
+.vx-vbtns { display: flex; gap: 8px; }
+.vx-vbtns .mb-btn { flex: 1; min-height: var(--vtap, 40px); }
+.vx-vfull { margin: 4px 0 12px; min-height: var(--vtap, 40px); }
+@media (max-width: 760px) { .vx-vbtns .mb-btn, .vx-vfull { height: 48px !important; min-height: 48px !important; } }
+
+.vx-view { padding: 0 14px; }
+.vx-wait-host .wt-teach { margin: 0 14px 8px 28px; }
+.vx-wait-host .wt-teach .mb-btn { border-radius: 8px; }
+@media (max-width: 760px) {
+  .vx-wait-host .wt-teach { margin-left: 14px; }
+  .vx-wait-host .wt-teach .mb-btn { height: 48px !important; min-height: 48px !important; }
+  .vx-view .icon-btn { width: 48px; height: 48px; }
+  .vx-view .vx-segb { height: 48px; }
+}
+
+/* Autonomous VectoCode Studio (R9) single visual approval card */
+.vx-st-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.vx-st-shot { margin: 0; border: 1px solid var(--line); border-radius: var(--r-f); overflow: hidden; background: var(--bg-1); }
+.vx-st-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: var(--bg-2); }
+.vx-st-shot figcaption { padding: 6px 8px; font-size: .8125rem; color: var(--text-2); border-top: 1px solid var(--line); }
+.vx-st-find { margin: 0; padding-left: 18px; font-size: .875rem; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
+.vx-st-receipt { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-f); background: var(--bg-1); font-size: .875rem; overflow-wrap: anywhere; }
+.vx-st-btn, .vx-st-card .vx-st-btn { min-height: 44px; height: auto; padding-top: 10px; padding-bottom: 10px; }
+@media (max-width: 760px) {
+  .vx-st-card .vx-st-btn { height: auto !important; min-height: 48px !important; width: 100%; }
+}
+@media (max-width: 560px) {
+  .vx-st-shots { grid-template-columns: 1fr; }
+}

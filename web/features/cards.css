@@ -1,0 +1,9 @@
+/* One card for every question (cards.js). The sizes reuse Today's card (.wt-card) and the project row (.rm-need);
+   this file only adds the job chip and the line it sits on. */
+.cd-job { position: relative; cursor: pointer; }
+.cd-job::after { content: ""; position: absolute; inset: -12px -6px; } /* a 44 px tap zone, as on the project chip; the chip itself stays small */
+.ask-head .cd-job { margin-right: 6px; font-size: .8125rem; }
+.cd-job .t { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+.cd-row .cd-jobline { flex-basis: 100%; display: flex; padding: 0 0 2px 30px; }
+.cd-row .cd-jobline .mb-chip { font-size: .8125rem; }
+@media (max-width: 520px) { .cd-job .t { max-width: 16ch; } }

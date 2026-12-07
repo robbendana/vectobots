@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website relaunch board</title>
+<link rel="stylesheet" href="/kit/inter.css">
+<script src="/kit/tailwind-3.4.17.js"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"] },
+    colors: { ink: "#1b1f2a", paper: "#f4f5f7", line: "#e1e4ea", accent: "#2f5bd8", accentSoft: "#e4eafb", mute: "#667085" }
+  } } };
+</script>
+<style>
+  body { background: #f4f5f7; }
+  .board { scroll-snap-type: x mandatory; }
+  .col { scroll-snap-align: start; }
+  .num { font-variant-numeric: tabular-nums; }
+  .gantt { display: grid; grid-template-columns: 200px repeat(12, minmax(56px, 1fr)); }
+  .gantt > * { min-width: 0; }
+  .today-line { background: #2f5bd8; width: 2px; }
+</style>
+</head>
+<body class="font-sans text-ink antialiased">
+
+<header class="border-b border-line bg-white">
+  <div class="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-3 px-4 py-5 sm:px-6">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-accent">Project</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Website relaunch</h1>
+      <p class="mt-1 text-sm text-mute">New bilingual site for the coaching practice. Goal: live by 15 Jan 2027, booking calls up 30%.</p>
+    </div>
+    <div class="flex rounded-lg border border-line bg-paper p-1 text-sm font-medium" role="tablist" aria-label="View">
+      <button role="tab" id="tab-board" class="rounded-md px-4 py-1.5" aria-selected="true">Board</button>
+      <button role="tab" id="tab-plan" class="rounded-md px-4 py-1.5" aria-selected="false">Timeline</button>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-[1280px] px-4 py-5 sm:px-6">
+
+  <!-- Summary -->
+  <section class="grid grid-cols-2 gap-3 sm:grid-cols-4" id="summary" aria-label="Summary"></section>
+
+  <!-- Milestones -->
+  <section class="mt-4 rounded-xl border border-line bg-white p-4" aria-label="Milestones">
+    <h2 class="text-sm font-semibold">Milestones</h2>
+    <ol class="mt-3 grid gap-3 sm:grid-cols-4" id="milestones"></ol>
+  </section>
+
+  <!-- Board -->
+  <section id="view-board" class="mt-5">
+    <div class="board -mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0" id="columns"></div>
+  </section>
+
+  <!-- Timeline -->
+  <section id="view-plan" class="mt-5 hidden">
+    <div class="overflow-x-auto rounded-xl border border-line bg-white">
+      <div class="gantt min-w-[900px] text-sm" id="gantt"></div>
+    </div>
+    <p class="mt-3 text-xs text-mute">Bars show planned start to due date. The blue line is today (14 Nov 2026). A dependency reads “after 3”: it can start once card 3 is done.</p>
+  </section>
+
+  <p class="py-8 text-xs text-mute">Sample data for a design review. Cards are read-only; changes are made by publishing a new version.</p>
+</main>
+
+<script type="application/json" id="data">
+{
+  "today": "2026-11-14",
+  "start": "2026-11-02",
+  "weeks": 12,
+  "columns": [
+    { "id": "backlog", "name": "Backlog", "limit": null },
+    { "id": "doing", "name": "In progress", "limit": 4 },
+    { "id": "review", "name": "In review", "limit": 3 },
+    { "id": "done", "name": "Done", "limit": null }
+  ],
+  "milestones": [
+    { "name": "Positioning and sitemap agreed", "date": "2026-11-13", "state": "done" },
+    { "name": "Copy in both languages approved", "date": "2026-12-04", "state": "on track" },
+    { "name": "Design signed off", "date": "2026-12-18", "state": "at risk" },
+    { "name": "Launch", "date": "2027-01-15", "state": "on track" }
+  ],
+  "cards": [
+    { "id": 1, "title": "Interview three past clients for proof points", "col": "done", "owner": "RB", "start": "2026-11-02", "due": "2026-11-11", "tags": ["Content"], "after": null },
+    { "id": 2, "title": "Write positioning statement and sitemap", "col": "done", "owner": "RB", "start": "2026-11-02", "due": "2026-11-13", "tags": ["Strategy"], "after": null },
+    { "id": 3, "title": "Draft home page copy, English", "col": "review", "owner": "AN", "start": "2026-11-09", "due": "2026-11-20", "tags": ["Content"], "after": "2" },
+    { "id": 4, "title": "Draft home page copy, Spanish", "col": "doing", "owner": "AN", "start": "2026-11-16", "due": "2026-11-27", "tags": ["Content", "ES"], "after": "3" },
+    { "id": 5, "title": "Choose type and color system", "col": "review", "owner": "MC", "start": "2026-11-09", "due": "2026-11-18", "tags": ["Design"], "after": "2" },
+    { "id": 6, "title": "Home page design, desktop and phone", "col": "doing", "owner": "MC", "start": "2026-11-16", "due": "2026-12-04", "tags": ["Design"], "after": "5" },
+    { "id": 7, "title": "Services and pricing pages: copy", "col": "backlog", "owner": "AN", "start": "2026-11-30", "due": "2026-12-11", "tags": ["Content"], "after": "4" },
+    { "id": 8, "title": "Booking flow: pick a scheduling tool", "col": "doing", "owner": "RB", "start": "2026-11-09", "due": "2026-11-13", "tags": ["Tech"], "after": null, "overdue": true },
+    { "id": 9, "title": "Testimonials: get written permission", "col": "doing", "owner": "RB", "start": "2026-11-12", "due": "2026-11-25", "tags": ["Content"], "after": "1" },
+    { "id": 10, "title": "Build pages in the site builder", "col": "backlog", "owner": "JT", "start": "2026-12-07", "due": "2027-01-08", "tags": ["Tech"], "after": "6" },
+    { "id": 11, "title": "Set up analytics and a booking goal", "col": "backlog", "owner": "JT", "start": "2026-12-21", "due": "2027-01-05", "tags": ["Tech"], "after": "8" },
+    { "id": 12, "title": "Redirect old links, check search listing", "col": "backlog", "owner": "JT", "start": "2027-01-04", "due": "2027-01-12", "tags": ["Tech"], "after": "10" },
+    { "id": 13, "title": "Final review with Rob, both languages", "col": "backlog", "owner": "RB", "start": "2027-01-11", "due": "2027-01-14", "tags": ["Review"], "after": "10" },
+    { "id": 14, "title": "Audit of the current site", "col": "done", "owner": "JT", "start": "2026-11-02", "due": "2026-11-06", "tags": ["Strategy"], "after": null }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var DAY = 86400000;
+  var t = function (s) { return new Date(s + "T12:00:00").getTime(); };
+  var today = t(D.today);
+  var short = function (s) { return new Date(t(s)).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+  var OWNERS = { RB: "bg-accent text-white", AN: "bg-teal-700 text-white", MC: "bg-amber-600 text-white", JT: "bg-slate-600 text-white" };
+  var TAG = { Content: "bg-sky-50 text-sky-800", ES: "bg-emerald-50 text-emerald-800", Design: "bg-violet-50 text-violet-800", Tech: "bg-slate-100 text-slate-700", Strategy: "bg-amber-50 text-amber-800", Review: "bg-rose-50 text-rose-800" };
+  var lateIcon = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.2 1.4"/></svg>';
+
+  // ---- summary
+  var by = function (c) { return D.cards.filter(function (x) { return x.col === c; }).length; };
+  var overdue = D.cards.filter(function (c) { return c.col !== "done" && t(c.due) < today; }).length;
+  var stats = [["Cards", D.cards.length, ""], ["In progress", by("doing") + by("review"), ""], ["Done", by("done"), ""], ["Overdue", overdue, overdue ? "text-red-700" : ""]];
+  document.getElementById("summary").innerHTML = stats.map(function (s) {
+    return '<div class="rounded-xl border border-line bg-white p-4"><div class="text-xs font-medium text-mute">' + s[0] + '</div><div class="num mt-1 text-2xl font-semibold ' + s[2] + '">' + s[1] + '</div></div>';
+  }).join("");
+
+  // ---- milestones
+  var STATE = { done: ["Done", "bg-emerald-50 text-emerald-800"], "on track": ["On track", "bg-accentSoft text-accent"], "at risk": ["At risk", "bg-amber-100 text-amber-800"] };
+  document.getElementById("milestones").innerHTML = D.milestones.map(function (m, i) {
+    return '<li class="flex gap-3"><span class="num mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line bg-paper text-xs font-semibold">' + (i + 1) + '</span>' +
+      '<div class="min-w-0"><div class="text-sm font-medium leading-snug">' + m.name + '</div>' +
+      '<div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute"><span class="num">' + short(m.date) + '</span><span class="rounded-full px-2 py-0.5 font-medium ' + STATE[m.state][1] + '">' + STATE[m.state][0] + '</span></div></div></li>';
+  }).join("");
+
+  // ---- board
+  function card(c) {
+    var late = c.col !== "done" && t(c.due) < today;
+    return '<article class="rounded-lg border border-line bg-white p-3 shadow-[0_1px_0_rgba(16,24,40,.04)]">' +
+      '<div class="flex items-start justify-between gap-2"><h3 class="text-sm font-medium leading-snug">' + c.title + '</h3><span class="num shrink-0 text-xs text-mute">#' + c.id + '</span></div>' +
+      '<div class="mt-2 flex flex-wrap gap-1.5">' + c.tags.map(function (g) { return '<span class="rounded px-1.5 py-0.5 text-[11px] font-medium ' + (TAG[g] || TAG.Tech) + '">' + g + '</span>'; }).join("") + '</div>' +
+      '<div class="mt-3 flex items-center justify-between text-xs ' + (late ? "text-red-700" : "text-mute") + '">' +
+      '<span class="flex items-center gap-1 num font-medium">' + (late ? lateIcon : "") + (late ? "Overdue, " : "Due ") + short(c.due) + '</span>' +
+      '<span class="grid h-6 w-6 place-items-center rounded-full text-[10px] font-semibold ' + OWNERS[c.owner] + '" title="Owner">' + c.owner + '</span></div></article>';
+  }
+  document.getElementById("columns").innerHTML = D.columns.map(function (col) {
+    var cards = D.cards.filter(function (c) { return c.col === col.id; });
+    var over = col.limit && cards.length > col.limit;
+    return '<div class="col flex w-[84%] shrink-0 flex-col rounded-xl bg-[#e9ebf0] p-2 sm:w-0 sm:min-w-[250px] sm:flex-1">' +
+      '<div class="flex items-center justify-between px-2 py-2"><h2 class="text-sm font-semibold">' + col.name + '</h2>' +
+      '<span class="num rounded-full bg-white px-2 py-0.5 text-xs font-medium ' + (over ? "text-red-700" : "text-mute") + '">' + cards.length + (col.limit ? " / " + col.limit : "") + '</span></div>' +
+      '<div class="flex flex-col gap-2">' + cards.map(card).join("") + '</div></div>';
+  }).join("");
+
+  // ---- timeline (CSS grid: one column per week)
+  var start = t(D.start), weeks = D.weeks;
+  var head = '<div class="sticky left-0 z-10 border-b border-line bg-paper px-4 py-2 text-xs font-medium uppercase tracking-wide text-mute">Task</div>';
+  for (var w = 0; w < weeks; w++) {
+    var d = new Date(start + w * 7 * DAY);
+    head += '<div class="num border-b border-l border-line bg-paper px-2 py-2 text-xs text-mute">' + d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + '</div>';
+  }
+  var rows = D.cards.slice().sort(function (a, b) { return t(a.start) - t(b.start) || a.id - b.id; }).map(function (c, i) {
+    var s = Math.floor((t(c.start) - start) / (7 * DAY)), e = Math.floor((t(c.due) - start) / (7 * DAY));
+    var row = i + 2;
+    var cell = '<div class="sticky left-0 z-10 flex items-center gap-2 border-b border-line bg-white px-4 py-2.5" style="grid-row:' + row + ';grid-column:1">' +
+      '<span class="num w-5 text-xs text-mute">#' + c.id + '</span><span class="min-w-0 flex-1 truncate text-[13px]" title="' + c.title + '">' + c.title + '</span></div>';
+    for (var k = 0; k < weeks; k++) cell += '<div class="border-b border-l border-line" style="grid-row:' + row + ';grid-column:' + (k + 2) + '"></div>';
+    var color = c.col === "done" ? "bg-emerald-600" : c.col === "backlog" ? "bg-slate-300 text-ink" : "bg-accent";
+    cell += '<div class="z-[1] my-2 flex items-center overflow-hidden rounded-md px-2 text-[11px] font-medium text-white ' + color + '" style="grid-row:' + row + ';grid-column:' + (s + 2) + ' / ' + (e + 3) + '" title="' + short(c.start) + ' to ' + short(c.due) + '">' +
+      '<span class="truncate">' + (c.after ? "after " + c.after : c.owner) + '</span></div>';
+    return cell;
+  }).join("");
+  var todayCol = Math.floor((today - start) / (7 * DAY));
+  var offset = ((today - start) / (7 * DAY) - todayCol) * 100;
+  var marker = '<div class="relative" style="grid-row:2 / ' + (D.cards.length + 2) + ';grid-column:' + (todayCol + 2) + ';pointer-events:none"><div class="today-line absolute top-0 bottom-0" style="left:' + offset + '%"></div></div>';
+  document.getElementById("gantt").innerHTML = head + rows + marker;
+
+  // ---- tabs
+  var tabs = { board: document.getElementById("tab-board"), plan: document.getElementById("tab-plan") };
+  var views = { board: document.getElementById("view-board"), plan: document.getElementById("view-plan") };
+  function show(which) {
+    Object.keys(tabs).forEach(function (k) {
+      var on = k === which;
+      tabs[k].setAttribute("aria-selected", on);
+      tabs[k].className = "rounded-md px-4 py-1.5 " + (on ? "bg-white text-ink shadow-sm" : "text-mute hover:text-ink");
+      views[k].classList.toggle("hidden", !on);
+    });
+  }
+  tabs.board.addEventListener("click", function () { show("board"); });
+  tabs.plan.addEventListener("click", function () { show("plan"); });
+  show("board");
+})();
+</script>
+</body>
+</html>
