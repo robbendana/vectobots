@@ -228,3 +228,12 @@ fn agy_hook_and_config_paths_are_blocked_and_odd_tools_ask() {
         assert!(seat_run_guard("Bash", &json!({ "command": "command -v agy" })).is_none());
     }
 }
+
+#[test]
+fn segments_skip_heredocs_and_comments_and_catch_double_quoted_subshells() {
+    let heredoc = "cat <<'EOF' > notes.md\n# Title with $DOLLAR and `backticks`\n$PRICE = 5\nEOF\necho done";
+    assert_eq!(bash(heredoc), Verdict::Allow, "heredoc body should not trigger command-name block");
+    assert_eq!(bash("echo hi # $NOT_A_COMMAND `id`"), Verdict::Allow);
+    assert!(asks(&bash("echo \"hello $(rm -rf /tmp/x && git push origin main)\"")), "double-quoted $(...) should still be inspected");
+    let _ = bash("mkdir -p ~/.claude/İskills/demo && echo ok > ~/.claude/İskills/demo/SKILL.md");
+}

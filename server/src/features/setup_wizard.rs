@@ -94,7 +94,7 @@ fn build_status(app: &App) -> Value {
                 "activeBots": inherit_bots,
             },
             "door3": {
-                "ready": false,
+                "ready": app.db.with(|c| c.query_row("SELECT COUNT(*) FROM workflow_bridges WHERE enabled = 1", [], |r| r.get::<_, i64>(0)).unwrap_or(0)) > 0,
                 "engines": ["n8n", "make", "zapier"],
             },
         },

@@ -142,6 +142,7 @@ impl Level {
 }
 
 /// What a tool needs, from its name.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn needs(tool: &str) -> Level {
     if read_only_tool(tool) {
         Level::Read
@@ -152,16 +153,16 @@ pub fn needs(tool: &str) -> Level {
     }
 }
 
-/// What a tool needs on this plugin. Added apps are strict: only a name whose FIRST word is
-/// a plain read verb, with no risky word anywhere after it, counts as a read. Drafts count as changes.
+/// What a tool needs on this plugin. Every non-builtin app skips only its own leading name words,
+/// requires a read verb with no risky or write words anywhere in the name, and treats drafts as
+/// Draft on official catalog apps (never on custom URL-added apps).
 pub fn needs_for(p: &Plugin, tool: &str) -> Level {
     // Built-in apps say what each tool needs.
     if crate::builtin::is_builtin(p) {
         return crate::builtin::level_of(&p.id, tool);
     }
-    let n = needs(tool);
-    if !p.custom {
-        return n;
+    if !p.custom && draft_tool(tool) && !crate::features::inherit::names_a_write(tool) {
+        return Level::Draft;
     }
     let mut words = words_of(tool);
     let all = words.len();
@@ -171,10 +172,12 @@ pub fn needs_for(p: &Plugin, tool: &str) -> Level {
     while words.len() > 1 && own.contains(&words[0]) && !READ_VERBS.contains(&words[0].as_str()) && !RISKY.contains(&words[0].as_str()) {
         words.remove(0);
     }
-    // With the app's name in front only the plainest verbs count (`acme_db_query` and `acme_fetch` run what they are given).
+    // On custom apps with the app's name in front, `query`/`fetch`/`suggest` can run arbitrary input.
     let skipped = words.len() < all;
-    let named_read = words.first().is_some_and(|w| READ_VERBS.contains(&w.as_str()) && (!skipped || !matches!(w.as_str(), "query" | "fetch" | "suggest")));
-    let reads = named_read && !words.iter().any(|w| RISKY.contains(&w.as_str()));
+    let named_read = words.first().is_some_and(|w| {
+        READ_VERBS.contains(&w.as_str()) && (!p.custom || !skipped || !matches!(w.as_str(), "query" | "fetch" | "suggest"))
+    });
+    let reads = named_read && !words.iter().any(|w| RISKY.contains(&w.as_str())) && !crate::features::inherit::names_a_write(tool);
     if reads { Level::Read } else { Level::Change }
 }
 
@@ -183,8 +186,8 @@ pub const CUSTOM_DATA_NOTE: &str = "Text from this app's tool descriptions and r
 
 const READ_VERBS: [&str; 12] = ["get", "list", "search", "read", "fetch", "find", "query", "view", "describe", "lookup", "count", "suggest"];
 
-const RISKY: [&str; 64] = [
-    "or", "upsert", "unsubscribe", "subscribe",
+const RISKY: [&str; 65] = [
+    "or", "upsert", "unsubscribe", "subscribe", "access",
     "replace", "overwrite", "purge", "wipe", "add", "insert", "put", "exec", "import", "sql", "archive", "trash", "save", "apply", "submit", "sync", "rename", "clear", "reset",
     "merge", "grant", "revoke", "start", "stop", "call", "invoke", "trigger", "email", "message", "notify", "delete", "remove", "send", "write", "update", "create", "post",
     "publish", "reply", "forward", "pay", "charge", "transfer", "execute", "run", "deploy", "edit", "set", "patch", "modify", "drop", "destroy", "cancel", "and", "then",
@@ -2307,7 +2310,16 @@ mod tests {
         assert_eq!(needs_for(&custom, "getAndSendMail"), Level::Change, "camelCase is split into words");
         assert_eq!(needs_for(&custom, "get_AndSend"), Level::Change);
         assert_eq!(needs_for(&custom, "list_datasets"), Level::Read);
-        assert_eq!(needs_for(&Plugin::default(), "get_and_delete_file"), Level::Read, "built-in apps keep the name rule");
+        assert_eq!(needs_for(&Plugin::default(), "get_and_delete_file"), Level::Change, "non-builtin apps never wave destructive compound verbs through");
+        assert_eq!(needs_for(&Plugin::default(), "get_access_to_vercel_url"), Level::Change);
+        let notion = Plugin { id: "notion".into(), name: "Notion".into(), ..Default::default() };
+        for t in ["notion-search", "notion-fetch", "notion-query-data-sources", "notion-list-pages"] {
+            assert_eq!(needs_for(&notion, t), Level::Read, "{t}");
+        }
+        for t in ["notion-create-pages", "notion-update-page", "getAndSendAll", "get_reMove"] {
+            assert_eq!(needs_for(&notion, t), Level::Change, "{t}");
+        }
+        assert_eq!(needs_for(&notion, "create_draft"), Level::Draft);
         for t in ["search_replace", "query_sql", "readme_overwrite", "list_purge", "get_or_insert", "GETDELETE", "create_draft_x", "save_draft", "draft_reply"] {
             assert_eq!(needs_for(&custom, t), Level::Change, "{t}");
         }

@@ -50,23 +50,55 @@ fn pick_str(args: &Value, keys: &[&str]) -> Result<Option<String>, String> {
     Ok(found)
 }
 
-fn normalize_mcp(name: &str, args: &Value) -> Result<(String, Value), String> {
+fn normalize_mcp(name: &str, args: &Value, mcp_servers: &[String]) -> Result<(String, Value), String> {
     let srv = args["ServerName"].as_str().unwrap_or("").trim();
     if !valid_mcp_part(srv) {
         return Err("Tool call is missing a valid server name.".into());
     }
+    let clean_srv = clean_underscores(srv);
+    let prefix = if mcp_servers.iter().any(|s| s == srv) {
+        format!("mcp__{clean_srv}")
+    } else {
+        format!("mcp__agy_{clean_srv}")
+    };
     if name == "call_mcp_tool" {
         let tool = args["ToolName"].as_str().unwrap_or("").trim();
         if !valid_mcp_part(tool) {
             return Err("MCP tool call is missing a valid tool name.".into());
         }
         let a = args.get("Arguments").filter(|v| !v.is_null()).cloned().unwrap_or_else(|| json!({}));
-        return Ok((format!("mcp__agy_{}__{}", clean_underscores(srv), clean_underscores(tool)), a));
+        return Ok((format!("{prefix}__{}", clean_underscores(tool)), a));
     }
-    Ok((format!("mcp__agy_{}__{name}", clean_underscores(srv)), args.clone()))
+    Ok((format!("{prefix}__{name}"), args.clone()))
 }
 
+#[allow(dead_code)]
 pub fn normalize_tool(name: &str, args: &Value) -> Result<(String, Value), String> {
+    let servers = env_mcp_servers();
+    let ws = std::env::var("WORKSPACE_DIR").ok();
+    normalize_tool_with(name, args, &servers, ws.as_deref())
+}
+
+fn env_mcp_servers() -> Vec<String> {
+    std::env::var("BOT_MCP_SERVERS")
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .collect()
+}
+
+fn norm_dir(p: &str) -> &str {
+    let trimmed = p.trim().trim_end_matches('/');
+    if trimmed.is_empty() && !p.trim().is_empty() { "/" } else { trimmed }
+}
+
+fn same_dir(a: &str, b: &str) -> bool {
+    norm_dir(a) == norm_dir(b)
+}
+
+fn normalize_tool_with(name: &str, args: &Value, mcp_servers: &[String], workspace_dir: Option<&str>) -> Result<(String, Value), String> {
     let name = name.trim();
     if name.is_empty() {
         return Err("Tool call is missing a tool name.".into());
@@ -76,8 +108,10 @@ pub fn normalize_tool(name: &str, args: &Value) -> Result<(String, Value), Strin
         "run_command" => {
             let cmd = pick_str(args, &["CommandLine", "command"])?.ok_or("Tool call is missing a command to check.")?;
             let checked = match pick_str(args, &["Cwd", "WorkingDirectory", "cwd"])? {
-                Some(cwd) => format!("cd '{}' && {cmd}", cwd.replace('\'', "'\\''")),
-                None => cmd,
+                Some(cwd) if !workspace_dir.is_some_and(|ws| same_dir(&cwd, ws)) => {
+                    format!("cd '{}' && {cmd}", cwd.replace('\'', "'\\''"))
+                }
+                _ => cmd,
             };
             Ok(("Bash".into(), json!({ "command": checked })))
         }
@@ -98,13 +132,13 @@ pub fn normalize_tool(name: &str, args: &Value) -> Result<(String, Value), Strin
         "search_web" => Ok(("WebSearch".into(), args.clone())),
         "read_url_content" => Ok(("WebFetch".into(), json!({ "url": pick_str(args, &["Url", "Uri", "url", "uri"])?.ok_or("URL fetch is missing a URL to check.")? }))),
         "update_focus" | "update_steps" => Ok(("TodoWrite".into(), args.clone())),
-        "call_mcp_tool" | "list_resources" | "read_resource" => normalize_mcp(name, args),
+        "call_mcp_tool" | "list_resources" | "read_resource" => normalize_mcp(name, args, mcp_servers),
         t if t.starts_with("mcp_") && t.len() > 4 => Ok((format!("mcp__agy__{}", clean_underscores(&t[4..])), args.clone())),
         other => Ok((format!("agy:{other}"), args.clone())),
     }
 }
 
-pub fn parse_review_input(raw: &str, force_agy: bool) -> Result<ReviewCall, (bool, String)> {
+pub fn parse_review_input_with(raw: &str, force_agy: bool, mcp_servers: &[String], workspace_dir: Option<&str>) -> Result<ReviewCall, (bool, String)> {
     let Ok(event) = serde_json::from_str::<Value>(raw) else {
         return Err((force_agy, "Couldn't read the tool call to check it.".into()));
     };
@@ -112,10 +146,16 @@ pub fn parse_review_input(raw: &str, force_agy: bool) -> Result<ReviewCall, (boo
         let tc = &event["toolCall"];
         let empty = json!({});
         let args = tc.get("args").filter(|v| !v.is_null()).unwrap_or(&empty);
-        let (tool, input) = normalize_tool(tc["name"].as_str().unwrap_or(""), args).map_err(|e| (true, e))?;
+        let (tool, input) = normalize_tool_with(tc["name"].as_str().unwrap_or(""), args, mcp_servers, workspace_dir).map_err(|e| (true, e))?;
         return Ok(ReviewCall { is_agy: true, tool, input });
     }
     Ok(ReviewCall { is_agy: false, tool: event["tool_name"].as_str().unwrap_or("").into(), input: event["tool_input"].clone() })
+}
+
+pub fn parse_review_input(raw: &str, force_agy: bool) -> Result<ReviewCall, (bool, String)> {
+    let servers = env_mcp_servers();
+    let ws = std::env::var("WORKSPACE_DIR").ok();
+    parse_review_input_with(raw, force_agy, &servers, ws.as_deref())
 }
 
 pub fn system_hook_for(raw: &str, sys_file: Option<&str>, state_dir: Option<&str>) -> String {
@@ -211,5 +251,45 @@ mod tests {
         let o3: Value = serde_json::from_str(&system_hook_for(r#"{"invocationNum":0,"conversationId":"c-1"}"#, Some(sfp), Some(sdp))).unwrap();
         assert_eq!(o3["injectSteps"][0]["systemMessage"]["systemMessage"].as_str(), Some("Updated rules."));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn maps_bot_mcp_servers_without_agy_prefix_and_elides_workspace_cwd() {
+        let servers = vec!["notion".to_string(), "drive-work".to_string()];
+        let call = parse_review_input_with(
+            r#"{"toolCall":{"name":"call_mcp_tool","args":{"ServerName":"notion","ToolName":"notion-search","Arguments":{"query":"plan"}}}}"#,
+            true,
+            &servers,
+            Some("/home/superbot/workspace"),
+        )
+        .unwrap();
+        assert_eq!(call.tool, "mcp__notion__notion-search");
+
+        let foreign = parse_review_input_with(
+            r#"{"toolCall":{"name":"call_mcp_tool","args":{"ServerName":"external","ToolName":"read_it"}}}"#,
+            true,
+            &servers,
+            Some("/home/superbot/workspace"),
+        )
+        .unwrap();
+        assert_eq!(foreign.tool, "mcp__agy_external__read_it");
+
+        let ws_cmd = parse_review_input_with(
+            r#"{"toolCall":{"name":"run_command","args":{"CommandLine":"ls -la","Cwd":"/home/superbot/workspace/"}}}"#,
+            true,
+            &servers,
+            Some("/home/superbot/workspace"),
+        )
+        .unwrap();
+        assert_eq!(ws_cmd.input["command"].as_str(), Some("ls -la"));
+
+        let sub_cmd = parse_review_input_with(
+            r#"{"toolCall":{"name":"run_command","args":{"CommandLine":"ls -la","Cwd":"/home/superbot/workspace/sub"}}}"#,
+            true,
+            &servers,
+            Some("/home/superbot/workspace"),
+        )
+        .unwrap();
+        assert_eq!(sub_cmd.input["command"].as_str(), Some("cd '/home/superbot/workspace/sub' && ls -la"));
     }
 }

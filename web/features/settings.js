@@ -225,7 +225,7 @@
     if (!sc.bots.length) return `<div class="d-card"><div class="mb-row srow"><div class="grow"><div class="s-t">No Bots yet</div></div></div></div>`;
     return `<div class="d-card">${sc.bots.map((b) => `<div class="mb-row srow" data-bot="${esc(b.id)}">
       ${MB.bot(b.id) ? MB.avatarP(MB.bot(b.id), 28, { identity: true }) : ""}
-      <div class="grow"><div class="s-t">${esc(b.name)}</div><div class="mb-sub">${b.status === "running" ? "Screen is on" : "Screen is off until the Bot needs it"}${b.working ? ", working now" : ""}</div><div class="mb-sub s-cost">${esc(t("pro"))}</div></div>
+      <div class="grow"><div class="s-t">${esc(b.name)}</div><div class="mb-sub">${b.status === "running" ? "Screen is on" : "Screen is off until the Bot needs it"}${b.working ? ", working now" : ""}</div>${MB.saas === true ? `<div class="mb-sub s-cost">${esc(t("pro"))}</div>` : ""}</div>
       <div class="s-acts"><span class="mb-chip ${b.status === "running" ? "ok" : ""}">${b.status === "running" ? "On" : "Off"}</span>
       <button class="mb-btn sm" data-restart="${esc(b.id)}" data-name="${esc(b.name)}">Restart screen</button></div></div>`).join("")}</div>`;
   }
@@ -247,7 +247,7 @@
       el.innerHTML = `${low ? `<div class="st-warn" role="alert">Disk space is low on ${esc(low.label)}: under ${c.low_percent}% free. Clean up temp files below.</div>` : ""}
         <div class="d-card">
           ${c.disks.map(diskRow).join("")}
-          <div class="mb-row srow"><div class="grow"><div class="s-t">Temp files</div><div class="mb-sub">Deletes temp and Downloads files over 7 days.</div>${MB.learn("temp-files")}<div class="mb-sub s-cost">${esc(t("free"))}</div></div>
+          <div class="mb-row srow"><div class="grow"><div class="s-t">Temp files</div><div class="mb-sub">Deletes temp and Downloads files over 7 days.</div>${MB.learn("temp-files")}${MB.saas === true ? `<div class="mb-sub s-cost">${esc(t("free"))}</div>` : ""}</div>
             <div class="s-acts"><button class="mb-btn sm" id="st-clean">Clean up</button></div></div>
           <div id="st-clean-box" class="st-box"></div>
         </div>

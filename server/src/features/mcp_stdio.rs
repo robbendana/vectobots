@@ -172,6 +172,15 @@ fn read_store(dir: &StdPath) -> StdioStore {
     std::fs::read(dir.join(FILE)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
 }
 
+fn read_store_checked(dir: &StdPath) -> Result<StdioStore, String> {
+    let path = dir.join(FILE);
+    match std::fs::read(&path) {
+        Ok(b) => serde_json::from_slice(&b).map_err(|_| "Local stdio MCP config file is corrupted; fix or remove it before adding apps.".to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(StdioStore::default()),
+        Err(e) => Err(format!("Could not read local stdio MCP config: {e}")),
+    }
+}
+
 fn write_store(dir: &StdPath, store: &StdioStore) -> Result<(), String> {
     let bytes = serde_json::to_vec_pretty(store).map_err(|_| "Could not encode stdio store".to_string())?;
     plugins::write_private(&dir.join(FILE), &bytes).map_err(|_| "Could not save mcp-stdio config".to_string())
@@ -217,7 +226,7 @@ async fn create_stdio(
     let env = validate_env(&v.env).map_err(bad)?;
     let id = slug_id(v.id.as_deref(), &name);
     let _g = STORE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let mut store = read_store(&app.cfg.data_dir);
+    let mut store = read_store_checked(&app.cfg.data_dir).map_err(bad)?;
     if store.servers.iter().any(|s| s.id == id) {
         return Err(bad("That local stdio app id already exists."));
     }
@@ -347,11 +356,15 @@ async fn write_line(stdin: &mut tokio::process::ChildStdin, val: &Value) -> Resu
 }
 
 async fn run_rpc(app: &App, spec: &StdioSpec, items: &[Value]) -> Result<Vec<Value>, String> {
+    let stdio_home = app.cfg.data_dir.join("stdio-home");
+    let _ = std::fs::create_dir_all(&stdio_home);
+    let path_env = std::env::var("PATH").unwrap_or_else(|_| "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".into());
     let mut cmd = tokio::process::Command::new(&spec.command);
     cmd.args(&spec.args)
         .current_dir(&app.cfg.workspace)
         .env_clear()
-        .env("PATH", "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin")
+        .env("PATH", path_env)
+        .env("HOME", &stdio_home)
         .env("LANG", "C.UTF-8")
         .env("LC_ALL", "C.UTF-8")
         .env("TMPDIR", "/tmp")
@@ -361,7 +374,7 @@ async fn run_rpc(app: &App, spec: &StdioSpec, items: &[Value]) -> Result<Vec<Val
         .stderr(Stdio::null())
         .kill_on_drop(true);
     if let Ok(Some(w)) = crate::worker::configured() {
-        crate::worker::apply_tokio(&mut cmd, &w, false);
+        crate::worker::apply_tokio(&mut cmd, &w, true);
     }
     let mut child = cmd.spawn().map_err(|e| format!("Could not start {}: {e}", spec.command))?;
     let mut stdin = child.stdin.take().ok_or("Missing stdin")?;

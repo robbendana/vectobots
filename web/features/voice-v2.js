@@ -10,47 +10,108 @@
   const ICON = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>',
+    micOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1-.4 1.5"/><path d="M19 10a7 7 0 0 1-11.4 5.4M5 10a7 7 0 0 0 2.5 5.3M12 19v3M3 3l18 18"/></svg>',
     ptt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8l-1.3-1.3a2 2 0 0 0-2.8 2.8L7 21h9a4 4 0 0 0 4-4v-6a2 2 0 0 0-2-2z"/></svg>',
     stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
     hang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    cc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M10 10a2.5 2.5 0 1 0 0 4M17 10a2.5 2.5 0 1 0 0 4"/></svg>',
+    ccOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8v8.5A2.5 2.5 0 0 0 4.5 19H17M22 15.5V7.5A2.5 2.5 0 0 0 19.5 5H7M3 3l18 18"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>',
   };
 
-  let cur = null;
+  const FACE_STATE = {
+    Connecting: "listening",
+    Ready: "listening",
+    Listening: "listening",
+    Muted: "asleep",
+    "Hold mic to talk": "idle",
+    Thinking: "thinking",
+    Working: "working",
+    Speaking: "idle",
+    Interrupted: "listening",
+    Stopped: "idle",
+    "On hold": "asleep",
+    Ended: "idle",
+  };
+  const UI_STATE = {
+    Connecting: "connecting",
+    Ready: "listening",
+    Listening: "listening",
+    Muted: "muted",
+    "Hold mic to talk": "idle",
+    Thinking: "thinking",
+    Working: "working",
+    Speaking: "speaking",
+    Interrupted: "listening",
+    Stopped: "listening",
+    "On hold": "muted",
+    Ended: "over",
+  };
+
+  let cur = null, dock = null, tray = null;
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
   function active() { return !!(cur && !cur.closed); }
   function blurFocusedInput() { const ae = document.activeElement; if (ae && typeof ae.blur === "function") ae.blur(); }
+  function faceHtml(bot, size, state) {
+    if (window.MB?.faceHtml) return MB.faceHtml(bot, size, state, { fixed: true, dot: false });
+    if (window.MB?.avatarP) return MB.avatarP(bot, size, { state, dot: false });
+    return esc((bot.name || "B").slice(0, 1).toUpperCase());
+  }
+  function fmtClock(since) {
+    const s = Math.max(0, Math.floor((Date.now() - (since || Date.now())) / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+  function tellShell(st) {
+    try {
+      if (typeof window.MB?.setCall === "function") {
+        MB.setCall(st && !st.closed ? { botId: st.bot.id, name: st.bot.name, since: st.since, muted: !!st.muted } : null);
+      }
+    } catch { /* shell not present */ }
+  }
 
-  function buildScreen(bot, ptt) {
+  function buildScreen(bot, ptt, st) {
     blurFocusedInput();
     const el = document.createElement("div");
     el.className = "vc vc-v2";
-    el.style.setProperty("--c", bot.color || "var(--you)");
+    el.dataset.state = st?.uiState || "connecting";
+    el.style.setProperty("--c", bot.color || "var(--text-2)");
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", T("Call with {0}", bot.name));
-    const faceHtml = window.MB?.avatarP
-      ? MB.avatarP(bot, 92, { state: "idle", dot: false })
-      : esc((bot.name || "B").slice(0, 1).toUpperCase());
+    const face = st?.faceState || "listening";
+    const fHtml = faceHtml(bot, 92, face);
+    const muted = !!st?.muted;
+    const label = st?.statusLabel || "Connecting";
     el.innerHTML = `
       <header class="vc-top">
         <button type="button" class="icon-btn vc-back" data-vc="min" title="${esc(T("Back to chat"))}" aria-label="${esc(T("Back to chat"))}">${ICON.back}</button>
-        <span class="vc-meta"><span class="vc-live"><i></i><span>${esc(T("Duplex call"))}</span></span><span class="vc-time" data-vc="time">0:00</span></span>
+        <span class="vc-meta"><span class="vc-live"><i></i><span>${esc(T("Duplex call"))}</span></span><span class="vc-time" data-vc="time">${fmtClock(st?.since)}</span></span>
         <span class="vc-tr"><select class="mb-input" data-vc="mic" aria-label="${esc(T("Microphone"))}" hidden></select><select class="mb-input" data-vc="voice" aria-label="${esc(T("Voice"))}" hidden></select></span>
       </header>
       <div class="vc-stage">
         <div class="vc-id">
-          <div class="vc-ring" data-vc="ring"><div class="vc-face" data-vc="face">${faceHtml}</div></div>
+          <div class="vc-ring" data-vc="ring" data-temper="${esc(bot.temper || "steady")}"><div class="vc-dots" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<span style="--i:${i}"></span>`).join("")}</div><div class="vc-face" data-vc="face">${fHtml}</div></div>
           <h2 class="vc-name">${esc(bot.name)}</h2>
-          <p class="vc-state" data-vc="state" aria-live="polite">${esc(T("Connecting"))}</p>
-          <button type="button" class="vc-need" data-vc="need" hidden></button>
+          <p class="vc-state" data-vc="state" aria-live="polite">${esc(T(label))}</p>
+          <button type="button" class="vc-need" data-vc="need" ${st?.needText ? "" : "hidden"}>${esc(st?.needText || "")}</button>
         </div>
         <div class="vc-cap" data-vc="cap" role="log" aria-label="${esc(T("What is being said"))}" aria-live="off" tabindex="0"></div>
       </div>
       <button type="button" class="vc-hold" data-vc="hold"${ptt ? "" : " hidden"}>${ICON.mic}<span>${esc(T("Hold to talk"))}</span></button>
       <footer class="vc-bar">
-        <button type="button" class="vc-btn" data-vc="mute" aria-pressed="false"><span class="vc-ico">${ICON.mic}</span><span class="vc-lab">${esc(T("Mute"))}</span></button>
+        <button type="button" class="vc-btn${muted ? " on" : ""}" data-vc="mute" aria-pressed="${muted}"><span class="vc-ico">${muted ? ICON.micOff : ICON.mic}</span><span class="vc-lab">${esc(T(muted ? "Unmute" : "Mute"))}</span></button>
         <button type="button" class="vc-btn${ptt ? " on" : ""}" data-vc="ptt" aria-pressed="${ptt}"><span class="vc-ico">${ICON.ptt}</span><span class="vc-lab">${esc(T("Push to talk"))}</span></button>
         <button type="button" class="vc-btn" data-vc="stop"><span class="vc-ico">${ICON.stop}</span><span class="vc-lab">${esc(T("Stop"))}</span></button>
         <button type="button" class="vc-btn end" data-vc="hang"><span class="vc-ico">${ICON.hang}</span><span class="vc-lab">${esc(T("Hang up"))}</span></button>
       </footer>`;
+    const ring = el.querySelector('[data-vc="ring"]');
+    if (ring) {
+      ring.style.setProperty("--c", bot.color || "var(--text-2)");
+      ring.style.setProperty("--lvl", (st?.lvl || 0).toFixed(2));
+      ring.style.setProperty("--g", `${(8 + (st?.lvl || 0) * 14).toFixed(1)}px`);
+      ring.classList.toggle("talk", label === "Speaking");
+    }
+    if (st) st.lastFace = face;
     document.body.appendChild(el);
     document.documentElement.classList.add("vc-lock");
     el.querySelector('[data-vc="hang"]')?.focus({ preventScroll: true });
@@ -58,27 +119,238 @@
   }
 
   function setStatus(st, label) {
-    const node = st?.el?.querySelector('[data-vc="state"]');
-    if (node) node.textContent = T(label);
-    st?.el?.querySelector('[data-vc="ring"]')?.classList.toggle("talk", label === "Speaking");
+    if (!st) return;
+    const shown = st.muted && (label === "Listening" || label === "Ready") ? "Muted" : label;
+    st.statusLabel = shown;
+    st.uiState = UI_STATE[shown] || "listening";
+    st.faceState = FACE_STATE[shown] || "idle";
+    if (st.el) {
+      st.el.dataset.state = st.uiState;
+      const node = st.el.querySelector('[data-vc="state"]');
+      if (node) node.textContent = T(shown);
+      const ring = st.el.querySelector('[data-vc="ring"]');
+      if (ring) ring.classList.toggle("talk", shown === "Speaking");
+      if (st.lastFace !== st.faceState) {
+        st.lastFace = st.faceState;
+        const fEl = st.el.querySelector('[data-vc="face"]');
+        if (fEl) fEl.innerHTML = faceHtml(st.bot, 92, st.faceState);
+      }
+    }
+    paintDock(st);
+    tellShell(st);
   }
-  function addCaption(st, role, text) {
-    const cap = st?.el?.querySelector('[data-vc="cap"]');
-    if (!cap || !text) return;
-    const who = role === "user" ? T("You:") : (st?.bot?.name || "Bot");
+
+  function renderCaptionNode(st, item) {
+    const who = item.role === "user" ? T("You:") : (st?.bot?.name || "Bot");
     const p = document.createElement("p");
-    p.className = "t " + (role === "user" ? "you" : "bot");
+    p.className = "t " + (item.role === "user" ? "you" : "bot");
     const b = document.createElement("b");
     b.textContent = who;
     const span = document.createElement("span");
-    span.textContent = text;
+    span.textContent = item.text;
     p.append(b, span);
-    cap.appendChild(p);
-    cap.scrollTop = cap.scrollHeight;
+    return p;
+  }
+
+  function addCaption(st, role, text) {
+    if (!st || !text) return;
+    const item = { role, text };
+    st.captions = st.captions || [];
+    st.captions.push(item);
+    if (st.captions.length > 80) st.captions.shift();
+    const cap = st.el?.querySelector('[data-vc="cap"]');
+    if (cap) {
+      cap.appendChild(renderCaptionNode(st, item));
+      cap.scrollTop = cap.scrollHeight;
+    }
+    paintTray(st);
   }
   function showCardNeed(st, msg) {
-    const b = st?.el?.querySelector('[data-vc="need"]');
-    if (b) { b.hidden = false; b.textContent = msg || T("Open chat card"); }
+    if (!st) return;
+    st.needText = msg || T("Open chat card");
+    const b = st.el?.querySelector('[data-vc="need"]');
+    if (b) { b.hidden = false; b.textContent = st.needText; }
+  }
+
+  function showTray(st) {
+    hideTray();
+    if (!st || st.closed || st.trayOff) return;
+    const el = document.createElement("div");
+    el.className = "vc-tray"; el.setAttribute("role", "region"); el.setAttribute("aria-label", T("Captions"));
+    el.innerHTML = `<button type="button" class="vc-tray-tab" data-t="tab" aria-label="${esc(T("Captions"))}" aria-expanded="false">${ICON.cc}<span>${esc(T("Captions"))}</span></button>
+      <section class="vc-tray-card"><header><b>${esc(T("Captions"))}</b><span class="vc-tray-acts"><button type="button" class="icon-btn" data-t="off" aria-label="${esc(T("Turn captions off"))}">${ICON.ccOff}</button><button type="button" class="icon-btn" data-t="x" aria-label="${esc(T("Close"))}">${ICON.x}</button></span></header><div class="vc-tray-log" data-t="log" role="log" tabindex="0"></div></section>`;
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-t]");
+      if (!b || !tray) return;
+      if (tray.dragged) { tray.dragged = false; return; }
+      if (b.dataset.t === "off") { st.trayOff = true; hideTray(); return; }
+      tray.open = b.dataset.t === "tab";
+      lsSet("vbTray", tray.open ? "1" : "0");
+      tray.stick = true;
+      paintTray(st);
+    });
+    document.body.appendChild(el);
+    tray = { el, st, open: lsGet("vbTray") === "1", stick: true, dragged: false };
+    paintTray(st);
+  }
+  function hideTray() { if (tray) { tray.el.remove(); tray = null; } }
+  function paintTray(st) {
+    if (!tray || tray.st !== st) return;
+    if (st.closed) { hideTray(); return; }
+    tray.el.classList.toggle("open", tray.open);
+    tray.el.querySelector('[data-t="tab"]')?.setAttribute("aria-expanded", String(tray.open));
+    if (!tray.open) return;
+    const log = tray.el.querySelector('[data-t="log"]');
+    if (!log) return;
+    log.innerHTML = "";
+    const items = (st.captions || []).slice(-12);
+    if (!items.length) {
+      const p = document.createElement("p");
+      p.className = "t none";
+      const sp = document.createElement("span");
+      sp.textContent = T("Words show here as you talk.");
+      p.appendChild(sp);
+      log.appendChild(p);
+    } else {
+      items.forEach((it) => log.appendChild(renderCaptionNode(st, it)));
+    }
+    if (tray.stick) log.scrollTop = log.scrollHeight;
+  }
+
+  function showDock(st) {
+    hideDock();
+    if (!st || st.closed || typeof window.MB?.setCall === "function") return;
+    const d = document.createElement("div");
+    d.className = "vc-dock"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("Call with {0}", st.bot.name));
+    d.innerHTML = `<button type="button" class="vc-dock-open" data-d="open" aria-label="${esc(T("Call with {0}", st.bot.name))}"><span class="vc-dock-face" data-d="face"></span><span class="vc-dock-t"><b>${esc(st.bot.name)}</b><i data-d="line">${esc(T("Listening"))}</i></span><span class="vc-dock-lvl" aria-hidden="true"><u></u><u></u><u></u><u></u></span></button>
+      <button type="button" class="vc-dock-b" data-d="mute" aria-label="${esc(T("Mute"))}" aria-pressed="false">${ICON.mic}</button>
+      <button type="button" class="vc-dock-b end" data-d="hang" aria-label="${esc(T("Hang up"))}">${ICON.hang}</button>`;
+    d.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-d]");
+      if (!b) return;
+      if (b.dataset.d === "open") reopen();
+      else if (b.dataset.d === "mute") setMuted(st, !st.muted);
+      else if (b.dataset.d === "hang") stop();
+    });
+    document.body.appendChild(d);
+    dock = { el: d, st, face: "" };
+    paintDock(st);
+  }
+  function hideDock() { if (dock) { dock.el.remove(); dock = null; } }
+  function paintDock(st) {
+    if (!dock || dock.st !== st) return;
+    if (st.closed) { hideDock(); return; }
+    const q = (k) => dock.el.querySelector(`[data-d="${k}"]`);
+    dock.el.dataset.state = st.uiState || "listening";
+    dock.el.style.setProperty("--c", st.bot.color || "var(--text-2)");
+    dock.el.style.setProperty("--lvl", (st.lvl || 0).toFixed(2));
+    const line = q("line");
+    if (line) line.textContent = `${T(st.muted ? "Muted" : (st.statusLabel || "Listening"))} · ${fmtClock(st.since)}`;
+    const face = st.faceState || "listening";
+    if (dock.face !== face) {
+      dock.face = face;
+      const fNode = q("face");
+      if (fNode) fNode.innerHTML = faceHtml(st.bot, 40, face);
+    }
+    const m = q("mute");
+    if (m) {
+      m.classList.toggle("on", !!st.muted);
+      m.setAttribute("aria-pressed", String(!!st.muted));
+      m.setAttribute("aria-label", T(st.muted ? "Unmute" : "Mute"));
+      m.innerHTML = st.muted ? ICON.micOff : ICON.mic;
+    }
+  }
+
+  function minimise(st = cur) {
+    if (!st || st.closed || !st.el) return;
+    const oldEl = st.el;
+    st.el = null;
+    st.minimized = true;
+    st.cleanupPtt?.();
+    st.cleanupPtt = null;
+    oldEl.classList.add("out");
+    setTimeout(() => oldEl.remove(), 200);
+    document.documentElement.classList.remove("vc-lock");
+    showDock(st);
+    showTray(st);
+    tellShell(st);
+  }
+
+  function reopen() {
+    if (!cur || cur.closed || cur.el) return;
+    const st = cur;
+    st.minimized = false;
+    hideDock();
+    hideTray();
+    st.el = buildScreen(st.bot, st.pttMode, st);
+    const cap = st.el.querySelector('[data-vc="cap"]');
+    if (cap && st.captions?.length) {
+      st.captions.forEach((item) => cap.appendChild(renderCaptionNode(st, item)));
+      cap.scrollTop = cap.scrollHeight;
+    }
+    wireControls(st);
+    void loadVoicePicker(st);
+    void loadMicPicker(st);
+    setStatus(st, st.statusLabel || "Listening");
+  }
+
+  function setMuted(st, on) {
+    if (!st || st.closed) return;
+    st.muted = !!on;
+    if (st.muted) {
+      if (st.pttHeld) pttUp(st);
+      if (st.speaking) {
+        st.speaking = false;
+        st.voicedFrames = 0;
+        st.chunkFrames = 0;
+        st.silentFrames = 0;
+        st.preRoll = [];
+        if (st.ws?.readyState === 1) st.ws.send(JSON.stringify({ type: "clear_pcm" }));
+      }
+    }
+    const btn = st.el?.querySelector('[data-vc="mute"]');
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(st.muted));
+      btn.classList.toggle("on", st.muted);
+      const ico = btn.querySelector(".vc-ico");
+      if (ico) ico.innerHTML = st.muted ? ICON.micOff : ICON.mic;
+      const lab = btn.querySelector(".vc-lab");
+      if (lab) lab.textContent = T(st.muted ? "Unmute" : "Mute");
+    }
+    setStatus(st, st.muted ? "Muted" : st.sources.length ? "Speaking" : st.pttMode ? "Hold mic to talk" : "Listening");
+  }
+
+  function startLevelLoop(st) {
+    if (st.raf) cancelAnimationFrame(st.raf);
+    let sampleBuf = null;
+    const sampleAnalyser = (an) => {
+      if (!an) return 0;
+      if (!sampleBuf || sampleBuf.length !== an.fftSize) sampleBuf = new Uint8Array(an.fftSize);
+      an.getByteTimeDomainData(sampleBuf);
+      let sum = 0;
+      for (let i = 0; i < sampleBuf.length; i++) {
+        const v = (sampleBuf[i] - 128) / 128;
+        sum += v * v;
+      }
+      return Math.min(1, Math.sqrt(sum / sampleBuf.length) * 3.8);
+    };
+    const tick = () => {
+      if (!st || st.closed || cur !== st) return;
+      let raw = 0;
+      if (!st.pausedPlayback && st.sources.length && st.outAnalyser) raw = sampleAnalyser(st.outAnalyser);
+      else if (!st.muted && st.inAnalyser && (!st.pttMode || st.pttHeld)) raw = sampleAnalyser(st.inAnalyser);
+      const next = st.lvl * 0.68 + raw * 0.32;
+      st.lvl = next < 0.012 && raw < 0.012 ? 0 : next;
+      const ring = st.el?.querySelector('[data-vc="ring"]');
+      if (ring) {
+        ring.style.setProperty("--lvl", st.lvl.toFixed(2));
+        ring.style.setProperty("--g", `${(8 + st.lvl * 14).toFixed(1)}px`);
+      }
+      if (dock?.st === st) dock.el.style.setProperty("--lvl", st.lvl.toFixed(2));
+      window.MB?.emitCallLevel?.(st.lvl);
+      st.raf = requestAnimationFrame(tick);
+    };
+    st.raf = requestAnimationFrame(tick);
   }
 
   function clearResumeTimer(st) { if (st?.resumeTimer) { clearTimeout(st.resumeTimer); st.resumeTimer = null; } }
@@ -108,7 +380,8 @@
     for (let i = 0; i < int16.length; i++) ch[i] = int16[i] / 32768;
     const src = st.outCtx.createBufferSource();
     src.buffer = ab;
-    src.connect(st.outCtx.destination);
+    if (st.outCtx.state === "suspended") void st.outCtx.resume?.().catch(() => {});
+    src.connect(st.outAnalyser || st.outCtx.destination);
     const now = st.outCtx.currentTime;
     const at = Math.max(now + 0.005, st.nextPlayAt || now + 0.005);
     st.nextPlayAt = at + ab.duration;
@@ -118,7 +391,7 @@
       if (!st.sources.length && !st.closed && !st.pausedPlayback) {
         if (st.briefingActive) { st.briefingActive = false; emitBriefingState(false); }
         if (st.onIdle) st.onIdle();
-        else setStatus(st, "Listening");
+        else setStatus(st, st.muted ? "Muted" : st.pttMode ? "Hold mic to talk" : "Listening");
       }
     };
     if (!st.pausedPlayback) setStatus(st, "Speaking");
@@ -137,11 +410,11 @@
   }
 
   async function attachMic(st) {
-    if (!navigator.mediaDevices?.getUserMedia) return;
+    if (!navigator.mediaDevices?.getUserMedia || st.closed || cur !== st) return;
     try {
-      try { st.proc?.disconnect(); st.inCtx?.close(); } catch { /* closing */ }
+      try { st.inAnalyser?.disconnect(); st.proc?.disconnect(); st.inCtx?.close(); } catch { /* closing */ }
       st.stream?.getTracks().forEach((t) => t.stop());
-      st.proc = null; st.inCtx = null; st.stream = null;
+      st.inAnalyser = null; st.proc = null; st.inCtx = null; st.stream = null;
       const micId = savedMic();
       const base = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
       try {
@@ -149,17 +422,27 @@
       } catch {
         st.stream = await navigator.mediaDevices.getUserMedia({ audio: base });
       }
+      if (st.closed || cur !== st) {
+        st.stream?.getTracks().forEach((t) => t.stop());
+        st.stream = null;
+        return;
+      }
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       st.inCtx = new Ctx();
+      if (st.inCtx.state === "suspended") void st.inCtx.resume?.().catch(() => {});
       const src = st.inCtx.createMediaStreamSource(st.stream);
+      const analyser = st.inCtx.createAnalyser();
+      analyser.fftSize = 256;
       const proc = st.inCtx.createScriptProcessor(2048, 1, 1);
       proc.onaudioprocess = (e) => onMicAudio(st, e.inputBuffer.getChannelData(0), st.inCtx.sampleRate);
       const z = st.inCtx.createGain();
       z.gain.value = 0;
-      src.connect(proc);
+      src.connect(analyser);
+      analyser.connect(proc);
       proc.connect(z);
       z.connect(st.inCtx.destination);
+      st.inAnalyser = analyser;
       st.proc = proc;
       void loadMicPicker(st);
     } catch { /* Mic unavailable in headless or denied environment; WS still works */ }
@@ -253,7 +536,7 @@
       showCardNeed(st, T("Approval needed in chat — tap the card there."));
       MB.toast?.(msg.message, { ms: 5000 });
     } else if (msg.type === "card_pending") showCardNeed(st, T("Open chat card"));
-    else if (msg.type === "handoff") { stop(); MB.openBot?.(st.bot.id); }
+    else if (msg.type === "handoff") { minimise(st); MB.openBot?.(st.bot.id); }
     else if (msg.type === "limit_reached" || msg.type === "error") {
       if (st.pausedPlayback) resumePlayback(st);
       MB.toast?.(msg.message || T("Voice call ended."), { kind: "error", ms: 5000 });
@@ -315,21 +598,23 @@
   }
 
   function wireControls(st) {
+    if (!st.el) return;
     st.el.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-vc]");
       if (!btn) return;
       const k = btn.dataset.vc;
-      if (k === "hang" || k === "min") { stop(); if (k === "min") MB.openBot?.(st.bot.id); }
+      if (k === "hang") stop();
+      else if (k === "min") minimise(st);
       else if (k === "stop") sendStop();
-      else if (k === "need") { stop(); MB.openBot?.(st.bot.id); }
+      else if (k === "need") { minimise(st); MB.openBot?.(st.bot.id); }
       else if (k === "ptt") setPttMode(st, !st.pttMode);
-      else if (k === "mute") {
-        st.muted = !st.muted;
-        if (st.muted && st.pttHeld) pttUp(st);
-        btn.setAttribute("aria-pressed", String(st.muted));
-        btn.classList.toggle("on", st.muted);
-        const lab = btn.querySelector(".vc-lab");
-        if (lab) lab.textContent = T(st.muted ? "Unmute" : "Mute");
+      else if (k === "mute") setMuted(st, !st.muted);
+    });
+    st.el.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        minimise(st);
       }
     });
     const hold = st.el.querySelector('[data-vc="hold"]');
@@ -351,27 +636,39 @@
     stopBriefing();
     const bot = MB.bot?.(botId);
     if (!bot) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext, ptt = savedPtt();
+    const outCtx = Ctx ? new Ctx() : null;
+    if (outCtx?.state === "suspended") void outCtx.resume?.().catch(() => {});
+    const outAnalyser = outCtx ? outCtx.createAnalyser() : null;
+    if (outAnalyser) {
+      outAnalyser.fftSize = 256;
+      outAnalyser.connect(outCtx.destination);
+    }
     let sess;
     try {
       sess = await MB.api("POST", "/api/voice/v2/session", { botId });
     } catch (e) {
+      try { outAnalyser?.disconnect(); closeCtx(outCtx); } catch {}
       MB.toast?.(e.message || T("Could not start voice v2."), { kind: "error", ms: 5000 });
       return;
     }
-    const Ctx = window.AudioContext || window.webkitAudioContext, ptt = savedPtt();
     const st = {
-      bot, sess, el: buildScreen(bot, ptt), ws: null, closed: false, muted: false, speaking: false,
+      bot, sess, el: null, ws: null, closed: false, minimized: false, trayOff: false, muted: false, speaking: false,
       pausedPlayback: false, resumeTimer: null, dropBelowGen: 0, pttMode: ptt, pttHeld: false, cleanupPtt: null,
-      voicedFrames: 0, chunkFrames: 0, silentFrames: 0, preRoll: [], lastVoiceAt: 0, outCtx: Ctx ? new Ctx() : null, inCtx: null, stream: null, proc: null,
-      sources: [], nextPlayAt: 0, chunkGen: 0, events: [], since: Date.now(), timer: null,
+      voicedFrames: 0, chunkFrames: 0, silentFrames: 0, preRoll: [], lastVoiceAt: 0, outCtx, outAnalyser, inCtx: null, inAnalyser: null, stream: null, proc: null,
+      sources: [], nextPlayAt: 0, chunkGen: 0, events: [], captions: [], needText: "", statusLabel: "Connecting", uiState: "connecting", faceState: "listening", lastFace: "",
+      lvl: 0, raf: null, since: Date.now(), timer: null,
     };
+    st.el = buildScreen(bot, ptt, st);
     cur = st;
     wireControls(st);
+    startLevelLoop(st);
+    tellShell(st);
     void loadVoicePicker(st);
     st.timer = setInterval(() => {
-      const s = Math.floor((Date.now() - st.since) / 1000);
-      const t = st.el.querySelector('[data-vc="time"]');
-      if (t) t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      const t = st.el?.querySelector('[data-vc="time"]');
+      if (t) t.textContent = fmtClock(st.since);
+      paintDock(st);
     }, 1000);
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(`${proto}//${location.host}${sess.wsPath}`);
@@ -471,17 +768,23 @@
     st.closed = true;
     emitBriefingState(false);
     clearInterval(st.timer);
+    if (st.raf) cancelAnimationFrame(st.raf);
     st.cleanupPtt?.();
     stopAudio(st);
     try { st.ws?.send(JSON.stringify({ type: "hangup" })); } catch { /* closed */ }
     try { st.ws?.close(); } catch { /* closed */ }
-    try { st.proc?.disconnect(); closeCtx(st.inCtx); closeCtx(st.outCtx); } catch { /* closed */ }
+    try { st.inAnalyser?.disconnect(); st.outAnalyser?.disconnect(); st.proc?.disconnect(); closeCtx(st.inCtx); closeCtx(st.outCtx); } catch { /* closed */ }
     st.stream?.getTracks().forEach((t) => t.stop());
     st.el?.remove();
+    hideDock();
+    hideTray();
+    tellShell(null);
+    window.MB?.emitCallLevel?.(0);
     document.documentElement.classList.remove("vc-lock");
     cur = null;
   }
 
+  document.addEventListener("vb-call-open", () => { if (cur && !cur.closed && !cur.el) reopen(); });
   window.MB = window.MB || {};
-  MB.voiceV2 = { start, stop, active, sendUtterance, sendStop, sendBargeIn, sendPlayBriefing, playBriefing, stopBriefing, decodeBase64Pcm, events: () => (cur ? [...cur.events] : []) };
+  MB.voiceV2 = { start, stop, reopen, minimise, mute: (on) => cur && !cur.closed && setMuted(cur, on === undefined ? !cur.muted : !!on), active, sendUtterance, sendStop, sendBargeIn, sendPlayBriefing, playBriefing, stopBriefing, decodeBase64Pcm, events: () => (cur ? [...cur.events] : []) };
 })();

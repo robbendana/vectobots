@@ -270,7 +270,7 @@ html.vc-lock, html.vc-lock body { overflow: hidden; overscroll-behavior: none; }
 .vc-cap .t, .vc-tray-log .t { background: none; box-shadow: none; padding: 4px 0; max-width: 88%; }
 .vc-cap .t.you, .vc-tray-log .t.you { background: none; box-shadow: none; align-items: flex-end; text-align: right; }
 .vc-cap .t.you span, .vc-tray-log .t.you span { color: var(--text-2); }
-.vc-cap .t.bot, .vc-tray-log .t.bot { border-left: 2px solid var(var(--c, var(--line-3))); padding-left: 12px; }
+.vc-cap .t.bot, .vc-tray-log .t.bot { border-left: 2px solid var(--c, var(--line-3)); padding-left: 12px; }
 .vc-need { height: auto; margin: 2px 0 6px; background: none; box-shadow: none; border: 0; color: var(--text-3); font-size: .8125rem; font-weight: 500; padding: 2px 6px; min-height: 0; text-decoration: underline; text-underline-offset: 3px; }
 .vc-btn.on:not(.end) .vc-ico { box-shadow: inset 0 0 0 1.5px var(--text-3); }
 .vc[data-state="over"] .vc-ring { transform: scale(.7); margin: -14px 0; }
@@ -290,4 +290,4 @@ html.vc-lock, html.vc-lock body { overflow: hidden; overscroll-behavior: none; }
 .vc-v2 .vc-hold svg { width: 20px; height: 20px; flex: 0 0 auto; }
 .vc-v2 .vc-hold.down { background: var(--signal); border-color: var(--signal); color: var(--on-bone); transform: scale(.98); }
 @media (max-width: 760px) { .vc-v2 .vc-tr select { min-height: 44px; height: 44px; font-size: 1rem; } .br-acts { max-width: 100%; min-width: 0; } html .br-acts .mb-input, html .br-acts .mb-btn { min-height: 44px !important; height: 44px !important; max-width: 100%; box-sizing: border-box; } .br-toggle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } }
-@media (max-width: 600px) { .vc-v2 .vc-bar { gap: 10px; } .vc-v2 .vc-hold { width: calc(100% - 32px); max-width: 320px; } }
+@media (max-width: 600px) { .vc-v2 .vc-bar { gap: 10px; flex-wrap: wrap; justify-content: center; } .vc-v2 .vc-hold { width: calc(100% - 32px); max-width: 320px; } }

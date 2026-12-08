@@ -2,6 +2,19 @@
 
 Format: one entry per accepted release. Newest first.
 
+## [v0.1.1] - 2026-12-08
+
+_Verified across `1,849` Rust workspace tests (`0` failed, `4` ignored), `cargo check --features saas`, `213` static-checked JS files, `4,220` EN/ES translation keys, `0` privacy-check findings (`953` files), and live single-host Linux server proofs (`botctl mcp-bridge` + Antigravity/Codex MCP tools, Xvfb screen startup, and startup job settlement)._
+
+### Fixed
+- **MCP Bridge & Subscription Connectors for Antigravity and Codex:** Added `botctl mcp-bridge` stdio-to-HTTP proxy with per-Bot SSRF path validation, `Mcp-Session-Id` persistence, chunked + SSE parsing, and per-Bot isolated `HOME` (`agy-home`) in `adapters/agy.rs` and `-c mcp_servers` overrides in `adapters/codex.rs`, keeping VectoBots apps working across all harnesses while gating subscription connectors via `inherit_apps`.
+- **Non-Builtin Connector Permission Inference (`needs_for`):** Applied own-name prefix stripping, `RISKY` word checks (including `"access"`), and `inherit::names_a_write` across official catalog apps so read tools (e.g. Notion search/fetch/query) work smoothly without waving destructive compound tool names through.
+- **Voice v2 Live Call Persistence & Animations:** Restored minimize-to-dock / live captions tray navigation (`reopen`, `vb-call-open`, `MB.setCall`, `MB.callMute`, `MB.callEnd`), pulsing `.vc-dots` rings and live `AnalyserNode` audio reactivity with animated Bot faces, Safari/mobile `AudioContext` gesture unlock, mic cleanup, mute deadlock fixes, non-blocking morning briefing generation, TTS error reporting, GCP token client caching, UTF-8 chunker safety, `turns.rs` barge-in stop tracking, and accurate v2 stale call billing.
+- **Bot/Job/Provider State Recovery & Screen Startup:** Implemented immediate startup settlement (`requests::F::on_start`) and superseded routine job cleanup (while preserving open approval cards), refreshed stale `stopped`/`failed` states across provider/harness switches and artifact decisions, fixed Xvfb display fallback & lock-free `Screens::ensure`/`reap` concurrency, fixed shell heredoc/comment/subshell tokenization and UTF-8 `skill_hint` slicing, hardened atomic Notion sync batches and hash parity, fixed workflow bridge parking & denial callbacks, and cleaned Door 1/SaaS gating and polling leaks in the web UI.
+
+### Added
+- **Open-Source Community Templates:** Added [CONTRIBUTING.md](CONTRIBUTING.md), GitHub issue templates (bug report and feature request), and a pull request template checklist.
+
 ## [release-4] - 2026-12-03
 
 _Live deployment verified on commit `a24be5cf` (`G3` + `G4` accepted; `R0`–`R4` live with Voice v2 enabled, `saas: false`, pre-swap backup preserved, and instant rollback ready)._

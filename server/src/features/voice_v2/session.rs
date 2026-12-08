@@ -27,6 +27,7 @@ pub struct SessionParams {
 
 pub(super) struct OutAudio { pub(super) generation: u64, pub(super) pcm: Vec<u8> }
 pub(super) struct TtsReq { generation: u64, text: String, voice: String, speed: f64, lang: String, is_cue: bool }
+type ReadyBriefing = (String, String, Vec<String>, bool);
 
 const CUE_TRAIL_SILENCE_BYTES: usize = 24_000 * 2 * 450 / 1000;
 
@@ -47,6 +48,7 @@ pub(super) struct SessionCtx {
     pub(super) tts_tx: mpsc::Sender<TtsReq>,
     pub(super) ctrl_tx: mpsc::Sender<Value>,
     pub(super) stt_tx: mpsc::UnboundedSender<SttDone>,
+    pub(super) brief_tx: mpsc::Sender<ReadyBriefing>,
     pub(super) turn_t0: Option<std::time::Instant>,
     pub(super) user_speaking: bool,
     pub(super) stt_order: SttOrderer,
@@ -79,9 +81,10 @@ pub async fn run_ws(mut sock: WebSocket, p: SessionParams) {
     let (ctrl_tx, mut ctrl_rx) = mpsc::channel::<Value>(64);
     let (audio_tx, mut audio_rx) = mpsc::channel::<OutAudio>(32);
     let (stt_tx, mut stt_rx) = mpsc::unbounded_channel::<SttDone>();
+    let (brief_tx, mut brief_rx) = mpsc::channel::<ReadyBriefing>(4);
     let (tts_tx, tts_rx) = mpsc::channel::<TtsReq>(64);
     let (gen_tx, gen_rx) = watch::channel(0u64);
-    let worker = tokio::spawn(tts_worker(tts_rx, gen_rx, p.backend.clone(), audio_tx));
+    let worker = tokio::spawn(tts_worker(tts_rx, gen_rx, p.backend.clone(), audio_tx, ctrl_tx.clone()));
     let mut app_rx = p.app.tx.subscribe();
     let is_mock = matches!(p.backend, SpeechBackend::Mock);
     let stt_hints = Arc::new(turns::collect_speech_hints(&p.app));
@@ -89,7 +92,7 @@ pub async fn run_ws(mut sock: WebSocket, p: SessionParams) {
     let mut ctx = SessionCtx {
         app: p.app, bot_id: p.bot_id, call_id, started_ms: p.started_ms, voice_name: p.voice_name,
         speed: p.speed, lang_hint: "en-US".into(), max_minutes: p.max_minutes, backend: p.backend, pcm_buf: Vec::new(),
-        state: CallState::new(), chunker: SentenceChunker::new(), gen_tx, tts_tx, ctrl_tx, stt_tx,
+        state: CallState::new(), chunker: SentenceChunker::new(), gen_tx, tts_tx, ctrl_tx, stt_tx, brief_tx,
         turn_t0: None, user_speaking: false, stt_order: SttOrderer::default(), pending_speech: Vec::new(),
         flush_at: None, cue_at: None, cue_stage: 0, cues, stt_hints,
     };
@@ -102,7 +105,7 @@ pub async fn run_ws(mut sock: WebSocket, p: SessionParams) {
         warm.warmup().await;
         if !is_mock { pre_app.prewarm_voice(&pre_bot).await; }
     });
-    event_loop(&mut sock, &mut ctx, &mut app_rx, &mut ctrl_rx, &mut audio_rx, &mut stt_rx).await;
+    event_loop(&mut sock, &mut ctx, &mut app_rx, &mut ctrl_rx, &mut audio_rx, &mut stt_rx, &mut brief_rx).await;
     cleanup_session(&mut ctx, worker).await;
 }
 
@@ -117,6 +120,7 @@ async fn event_loop(
     ctrl_rx: &mut mpsc::Receiver<Value>,
     audio_rx: &mut mpsc::Receiver<OutAudio>,
     stt_rx: &mut mpsc::UnboundedReceiver<SttDone>,
+    brief_rx: &mut mpsc::Receiver<ReadyBriefing>,
 ) {
     let mut beat = tokio::time::interval(Duration::from_secs(20));
     beat.tick().await;
@@ -144,6 +148,15 @@ async fn event_loop(
                 Some(a) => if write_audio(sock, ctx.state.tts_generation, a).await.is_err() { break },
                 None => break,
             },
+            Some((bid, script, segs, is_es)) = brief_rx.recv() => {
+                ctx.cue_at = None;
+                ctx.lang_hint = if is_es { "es-US".into() } else { "en-US".into() };
+                let g = ctx.state.on_barge_in();
+                let _ = ctx.gen_tx.send(g);
+                ctx.chunker.discard_pending();
+                emit_ctrl(&ctx.ctrl_tx, json!({ "type": "briefing_started", "briefingId": bid, "script": script, "gen": g }));
+                for text in segs { queue_tts(ctx, text); }
+            }
             ev = app_rx.recv() => match ev {
                 Ok(raw) => turns::handle_app_event(ctx, &raw),
                 Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
@@ -202,15 +215,17 @@ async fn handle_text_cmd(ctx: &mut SessionCtx, raw: &str) -> ControlFlow<()> {
             if ctx.state.active_msg_id.is_some() {
                 let _ = halt_bot_turn(&ctx.app, &ctx.bot_id, &mut ctx.state, &ctx.gen_tx);
             }
-            if let Some(b) = super::super::briefing::latest_or_generate_live(&ctx.app, Some(&ctx.bot_id)).await {
-                ctx.cue_at = None;
-                ctx.lang_hint = if super::super::briefing::is_spanish(&ctx.app) { "es-US".into() } else { "en-US".into() };
-                let g = ctx.state.on_barge_in();
-                let _ = ctx.gen_tx.send(g);
-                ctx.chunker.discard_pending();
-                emit_ctrl(&ctx.ctrl_tx, json!({ "type": "briefing_started", "briefingId": b.id, "script": b.script, "gen": g }));
-                for seg in b.segments { queue_tts(ctx, seg.text); }
-            }
+            let (app, bot_id, btx, ctx_ctrl) = (ctx.app.clone(), ctx.bot_id.clone(), ctx.brief_tx.clone(), ctx.ctrl_tx.clone());
+            tokio::spawn(async move {
+                match super::super::briefing::latest_or_generate_live(&app, Some(&bot_id)).await {
+                    Some(b) => {
+                        let is_es = super::super::briefing::is_spanish(&app);
+                        let segs: Vec<String> = b.segments.into_iter().map(|s| s.text).collect();
+                        let _ = btx.send((b.id, b.script, segs, is_es)).await;
+                    }
+                    None => emit_ctrl(&ctx_ctrl, json!({ "type": "error", "message": "No morning briefing is ready yet." })),
+                }
+            });
         }
         Some("set_voice") => if let Some(name) = v["voice"].as_str().and_then(|s| super::gcp::SUPPORTED_VOICES.iter().copied().find(|v| *v == s)) {
             ctx.voice_name = name.to_string();
@@ -250,7 +265,13 @@ fn send_tts_req(ctx: &SessionCtx, text: String, is_cue: bool) {
 
 pub(super) fn emit_ctrl(tx: &mpsc::Sender<Value>, v: Value) { let _ = tx.try_send(v); }
 
-async fn tts_worker(mut rx: mpsc::Receiver<TtsReq>, mut gen_rx: watch::Receiver<u64>, backend: SpeechBackend, audio_tx: mpsc::Sender<OutAudio>) {
+async fn tts_worker(
+    mut rx: mpsc::Receiver<TtsReq>,
+    mut gen_rx: watch::Receiver<u64>,
+    backend: SpeechBackend,
+    audio_tx: mpsc::Sender<OutAudio>,
+    ctrl_tx: mpsc::Sender<Value>,
+) {
     while let Some(req) = rx.recv().await {
         if *gen_rx.borrow() != req.generation { continue; }
         let t0 = std::time::Instant::now();
@@ -258,12 +279,18 @@ async fn tts_worker(mut rx: mpsc::Receiver<TtsReq>, mut gen_rx: watch::Receiver<
             r = backend.synthesize(&req.text, &req.voice, req.speed, &req.lang) => Some(r),
             _ = wait_gen_change(&mut gen_rx, req.generation) => None,
         };
-        if let Some(Ok(mut pcm)) = res && *gen_rx.borrow() == req.generation && !pcm.is_empty() {
-            eprintln!("[voice_v2] tts_synth={}ms chars={} audio_bytes={}", t0.elapsed().as_millis(), req.text.chars().count(), pcm.len());
-            if req.is_cue {
-                pcm.resize(pcm.len() + CUE_TRAIL_SILENCE_BYTES, 0);
+        match res {
+            Some(Ok(mut pcm)) if *gen_rx.borrow() == req.generation && !pcm.is_empty() => {
+                eprintln!("[voice_v2] tts_synth={}ms chars={} audio_bytes={}", t0.elapsed().as_millis(), req.text.chars().count(), pcm.len());
+                if req.is_cue {
+                    pcm.resize(pcm.len() + CUE_TRAIL_SILENCE_BYTES, 0);
+                }
+                let _ = audio_tx.send(OutAudio { generation: req.generation, pcm }).await;
             }
-            let _ = audio_tx.send(OutAudio { generation: req.generation, pcm }).await;
+            Some(Err(e)) if *gen_rx.borrow() == req.generation => {
+                emit_ctrl(&ctrl_tx, json!({ "type": "error", "message": e }));
+            }
+            _ => {}
         }
     }
 }

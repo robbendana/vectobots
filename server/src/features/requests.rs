@@ -66,6 +66,10 @@ impl Feature for F {
         Some(s)
     }
 
+    fn on_start(&self, app: &Arc<App>) {
+        settle_stale(app);
+    }
+
     /// A message from the owner continues the Bot's open job, if it has one. A message tied to a job
     /// (a hand-over) marks it working.
     fn on_run_started(&self, app: &App, bot: &Bot, msg: &Message) {
@@ -128,6 +132,13 @@ impl Feature for F {
         } else {
             let result = last_reply(app, bot_id, s.message_id);
             set_state(app, p, "done", Some(&result));
+            let meta: Option<(String, String)> = app.db.with(|c| {
+                c.query_row("SELECT room_id, title FROM room_pieces WHERE id = ?", [p], |r| Ok((r.get(0)?, r.get(1)?)))
+                    .ok()
+            });
+            if let Some((room_id, title)) = meta {
+                settle_superseded_for(app, &room_id, bot_id, &title, p);
+            }
         }
     }
 }
@@ -250,7 +261,7 @@ fn open_cards(app: &App, piece: i64) -> usize {
     });
     mids.into_iter()
         .filter(|mid| {
-            let open = app.db.message(*mid).and_then(|m| m.question).is_some_and(|q| super::jobs::card_open(&q));
+            let open = app.db.message(*mid).and_then(|m| m.question).is_some_and(|q| super::jobs::card_open_for(app, &q));
             let closed_on_today: bool = app.db.with(|c| {
                 c.query_row("SELECT status FROM waiting WHERE message_id = ? ORDER BY id DESC LIMIT 1", [mid], |r| r.get::<_, String>(0)).ok()
             })
@@ -261,8 +272,72 @@ fn open_cards(app: &App, piece: i64) -> usize {
         .count()
 }
 
+fn has_open_approval_card(app: &App, piece: i64) -> bool {
+    let mids: Vec<i64> = app.db.with(|c| {
+        let mut s = c.prepare("SELECT message_id FROM job_cards WHERE piece_id = ?").unwrap();
+        s.query_map([piece], |r| r.get(0)).unwrap().flatten().collect()
+    });
+    mids.into_iter().any(|mid| {
+        let is_open_approval = app.db.message(mid).and_then(|m| m.question).is_some_and(|q| {
+            q["approval"] == json!(true) && super::jobs::card_open_for(app, &q)
+        });
+        if !is_open_approval {
+            return false;
+        }
+        let closed: bool = app
+            .db
+            .with(|c| c.query_row("SELECT status FROM waiting WHERE message_id = ? ORDER BY id DESC LIMIT 1", [mid], |r| r.get::<_, String>(0)).ok())
+            .as_deref()
+            == Some("done");
+        !closed
+    })
+}
+
+fn close_superseded_piece(app: &App, piece: i64, owner: &str, room_id: &str) {
+    let mids: Vec<i64> = app.db.with(|c| {
+        let Ok(mut s) = c.prepare("SELECT message_id FROM job_cards WHERE piece_id = ?") else { return vec![] };
+        s.query_map([piece], |r| r.get(0)).map(|m| m.flatten().collect()).unwrap_or_default()
+    });
+    for mid in mids {
+        super::waiting::close_for_message(app, mid, "Superseded");
+    }
+    let at = now();
+    app.db.with(|c| {
+        c.execute(
+            "UPDATE room_pieces SET state = 'done', ev_state = 'done', finished_at = COALESCE(finished_at, ?), stop_reason = NULL, resumes_at = NULL, updated_at = ? WHERE id = ?",
+            params![at, at, piece],
+        )
+        .ok();
+    });
+    changed(app, room_id);
+    app.push_bot(owner);
+}
+
+fn settle_superseded_for(app: &App, room_id: &str, owner: &str, title: &str, newer_id: i64) {
+    if title.trim().is_empty() || room_id != format!("solo_{owner}") {
+        return;
+    }
+    let older: Vec<i64> = app.db.with(|c| {
+        let Ok(mut s) = c.prepare(
+            "SELECT id FROM room_pieces WHERE room_id = ? AND owner_bot = ? AND title = ? AND id < ? AND state IN ('needs_you', 'stopped')",
+        ) else {
+            return vec![];
+        };
+        s.query_map(params![room_id, owner, title, newer_id], |r| r.get(0))
+            .map(|m| m.flatten().collect())
+            .unwrap_or_default()
+    });
+    for old_id in older {
+        let running = app.current_task(owner).is_some_and(|(mid, _)| tied(app, mid) == Some(old_id));
+        if !running && !has_open_approval_card(app, old_id) {
+            close_superseded_piece(app, old_id, owner, room_id);
+        }
+    }
+}
+
 /// Jobs that still say "needs you" although none of their cards ask anyone any more (decided, replaced or deleted
-/// board cards, answered cards) are finished: nobody waits on them. Runs now and then and on every start.
+/// board cards, answered cards), or older routine runs already superseded by a newer completed run of the same
+/// routine, are finished: nobody waits on them. Runs now and then and on every start.
 pub fn settle_stale(app: &App) {
     let rows: Vec<(i64, String)> = app.db.with(|c| {
         let Ok(mut s) = c.prepare("SELECT id, owner_bot FROM room_pieces WHERE room_id LIKE 'solo\\_%' ESCAPE '\\' AND state = 'needs_you'") else { return vec![] };
@@ -272,7 +347,15 @@ pub fn settle_stale(app: &App) {
         let running = app.current_task(&owner).is_some_and(|(mid, _)| tied(app, mid) == Some(p));
         if !running && open_cards(app, p) == 0 {
             set_state(app, p, "done", None);
+            app.push_bot(&owner);
         }
+    }
+    let done_rows: Vec<(i64, String, String, String)> = app.db.with(|c| {
+        let Ok(mut s) = c.prepare("SELECT id, room_id, owner_bot, title FROM room_pieces WHERE room_id LIKE 'solo\\_%' ESCAPE '\\' AND state = 'done' ORDER BY id DESC") else { return vec![] };
+        s.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).map(|m| m.flatten().collect()).unwrap_or_default()
+    });
+    for (p, room_id, owner, title) in done_rows {
+        settle_superseded_for(app, &room_id, &owner, &title, p);
     }
 }
 
@@ -678,5 +761,59 @@ mod tests {
         assert_eq!((lead, cap, budget), (w.mila.id.clone(), 0, 0.0));
         let members: i64 = w.app.db.with(|c| c.query_row("SELECT COUNT(*) FROM room_members WHERE room_id = ?", [&a], |r| r.get(0)).unwrap());
         assert_eq!(members, 1);
+    }
+
+    #[test]
+    fn newer_done_routine_settles_superseded_needs_you_unless_approval_is_open() {
+        let w = world();
+        let old_run = w.app.db.add_message(&w.mila.id, "routine", "Anthropic watch", None, false, Some("running"));
+        running(&w, &old_run);
+        crate::features::tool(&w.app, &w.mila.id, "Bash");
+        let old_id = tied(&w.app, old_run.id).unwrap();
+
+        let review_msg = w.app.db.add_message(&w.mila.id, "bot", "Report draft", None, false, None);
+        w.app.db.set_question(review_msg.id, &json!({ "title": "Report draft", "artifact": { "id": 37, "status": "pending" } }));
+        w.app.db.with(|c| c.execute("INSERT INTO job_cards (message_id, piece_id) VALUES (?, ?)", params![review_msg.id, old_id]).unwrap());
+        finish(&w, &old_run, None);
+        assert_eq!(job(&w, old_id).2, "needs_you");
+
+        let newer_run = w.app.db.add_message(&w.mila.id, "routine", "Anthropic watch", None, false, Some("running"));
+        running(&w, &newer_run);
+        crate::features::tool(&w.app, &w.mila.id, "Bash");
+        let new_id = tied(&w.app, newer_run.id).unwrap();
+        assert_ne!(new_id, old_id);
+        finish(&w, &newer_run, None);
+
+        assert_eq!(job(&w, new_id).2, "done");
+        assert_eq!(job(&w, old_id).2, "done", "superseded routine run with only an artifact card settles to done");
+
+        // An active approval card on an older piece still keeps it in needs_you.
+        let blocked_run = w.app.db.add_message(&w.mila.id, "routine", "Deploy watch", None, false, Some("running"));
+        running(&w, &blocked_run);
+        crate::features::tool(&w.app, &w.mila.id, "Bash");
+        let blocked_id = tied(&w.app, blocked_run.id).unwrap();
+        let approval_card = w.app.post_card(&w.mila.id, &json!({ "title": "Approve push?", "approval": true, "options": ["Allow", "Deny"] }));
+        w.app.db.with(|c| c.execute("INSERT OR IGNORE INTO job_cards (message_id, piece_id) VALUES (?, ?)", params![approval_card.id, blocked_id]).unwrap());
+        finish(&w, &blocked_run, None);
+        assert_eq!(job(&w, blocked_id).2, "needs_you");
+
+        let newer_deploy = w.app.db.add_message(&w.mila.id, "routine", "Deploy watch", None, false, Some("running"));
+        running(&w, &newer_deploy);
+        crate::features::tool(&w.app, &w.mila.id, "Bash");
+        finish(&w, &newer_deploy, None);
+        assert_eq!(job(&w, blocked_id).2, "needs_you", "real open approval card stays needs_you");
+    }
+
+    #[test]
+    fn on_start_settles_superseded_jobs_immediately() {
+        let w = world();
+        let piece_id = make_job(&w.app, &w.mila.id, "Anthropic watch", "routine");
+        set_state(&w.app, piece_id, "needs_you", None);
+        let newer_id = make_job(&w.app, &w.mila.id, "Anthropic watch", "routine");
+        set_state(&w.app, newer_id, "done", None);
+        assert_eq!(job(&w, piece_id).2, "needs_you");
+
+        F.on_start(&w.app);
+        assert_eq!(job(&w, piece_id).2, "done");
     }
 }

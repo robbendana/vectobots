@@ -272,7 +272,9 @@ fn is_real_period(s: &str, dot_idx: usize, after_dot: usize) -> bool {
     {
         return false;
     }
-    let word_start = before.rfind(char::is_whitespace).map_or(0, |p| p + 1);
+    let word_start = before
+        .rfind(char::is_whitespace)
+        .map_or(0, |p| p + before[p..].chars().next().map_or(1, char::len_utf8));
     let word_with_dot = s[word_start..after_dot].to_ascii_lowercase();
     !ABBREVIATIONS.contains(&word_with_dot.as_str())
 }

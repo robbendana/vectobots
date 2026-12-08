@@ -4,6 +4,8 @@
 
 #[path = "../cli/agy.rs"]
 mod agy;
+#[path = "../cli/mcp_bridge.rs"]
+mod mcp_bridge;
 #[path = "../cli/mod.rs"]
 mod cli;
 #[path = "../product.rs"]
@@ -113,6 +115,8 @@ fn run(args: &[String]) -> Result<String, String> {
             let token = std::env::var("BOT_TOKEN").map_err(|_| "BOT_TOKEN is missing".to_string())?;
             Ok(format!("{{\"Authorization\":{}}}", json_str(&format!("Bearer {token}"))))
         }
+        // Used by Antigravity and Codex to reach botd's HTTP MCP proxy over stdio without exposing BOT_TOKEN on disk.
+        ["mcp-bridge", url] => mcp_bridge::run(url).map(|_| String::new()),
         ["wait-screen"] => api("POST", "/api/wait-screen", Some(format!("{{\"from\":{}}}", json_str(&bot)))),
         ["login-form", name, url] => {
             let body = format!("{{\"from\":{},\"name\":{},\"url\":{}}}", json_str(&bot), json_str(name), json_str(url));
@@ -259,7 +263,11 @@ fn run_browser(args: &[&str]) -> Option<String> {
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run(&args) {
-        Ok(out) => println!("{out}"),
+        Ok(out) => {
+            if !out.is_empty() {
+                println!("{out}");
+            }
+        }
         Err(e) => {
             eprintln!("Error: {e}");
             std::process::exit(1);

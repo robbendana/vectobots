@@ -676,7 +676,7 @@
     if (v2?.engine === "v2" && MB.voiceV2?.start) return MB.voiceV2.start(botId);
     if (!(await loadStatus())) return MB.toast("Voice isn't available on this server.", { kind: "error" });
     const p = status.providers.find((x) => x.id === status.provider);
-    if (!p?.key) { MB.toast("Add your voice key first."); return MB.openSettings("voice"); }
+    if (!p?.key && !(v2?.engine === "v2" && v2?.ready)) { MB.toast("Add your voice key first."); return MB.openSettings("voice"); }
     if (!navigator.mediaDevices?.getUserMedia) return MB.toast("This browser can't use the microphone here. Open the app over its secure address.", { kind: "error" });
     // Show the screen at once, so the tap answers right away.
     const c = new Call(bot, null);
@@ -1180,11 +1180,17 @@
   }
 
   // ---------- Settings: Voice ----------
+  let v2Status = null;
+  async function loadV2Status() {
+    try { v2Status = await MB.api("GET", "/api/voice/v2/status"); } catch { v2Status = null; }
+    return v2Status;
+  }
+  loadV2Status();
   async function renderSettings(el) {
     el.innerHTML = `<div class="mb-empty"><div class="s">Loading…</div></div>`;
     if (!(await loadStatus())) { el.innerHTML = `<div class="mb-empty"><div class="t">Voice isn't available</div><div class="s">This server doesn't have voice calls.</div></div>`; return; }
     const s = status;
-    const v2 = await MB.api("GET", "/api/voice/v2/status").catch(() => ({ engine: "legacy", ready: false }));
+    const v2 = (await loadV2Status()) || { engine: "legacy", ready: false };
     const v2Eng = v2?.engine === "v2" ? "v2" : "legacy";
     const br = await MB.api("GET", "/api/briefing").catch(() => ({ settings: { enabled: false, timeHhmm: "08:00", timezone: "America/Mexico_City", botId: "" }, latest: null }));
     const bSet = br?.settings || { enabled: false, timeHhmm: "08:00", timezone: "America/Mexico_City", botId: "" };
@@ -1283,7 +1289,7 @@
     el.onchange = async (e) => {
       if (e.target.name === "vs-prov") await put("/api/voice/settings", "PUT", { provider: e.target.value });
       else if (e.target.matches("[data-vs-mic]")) { try { localStorage.setItem(micKey, e.target.value); } catch {} if (micNow) micNow.textContent = e.target.options[e.target.selectedIndex]?.textContent || MB.t("System default"); MB.toast("Saved."); }
-      else if (e.target.name === "vs-engine") { if (await put("/api/voice/v2/settings", "PUT", { engine: e.target.value })) MB.toast("Saved."); }
+      else if (e.target.name === "vs-engine") { if (await put("/api/voice/v2/settings", "PUT", { engine: e.target.value })) { await loadV2Status(); MB.toast("Saved."); } }
       else if (e.target.matches("[data-vs-bv]")) { if (await put("/api/voice/settings", "PUT", { voice: e.target.value, botId: e.target.dataset.vsBv })) { s.botVoices = { ...(s.botVoices || {}), [e.target.dataset.vsBv]: e.target.value }; MB.toast("Saved."); } }
       else if (e.target.matches("[data-vs-br]")) {
         const body = {
@@ -1302,7 +1308,10 @@
   MB.settingsTab({
     id: "voice", title: "Voice", order: 44, page: "voice", lead: "Talk to your Bots out loud.",
     words: "voice call phone speak talk microphone gemini live speed key limit",
-    summary() { return status ? (status.providers.find((p) => p.id === status.provider)?.key ? `Ready, ${status.voice}` : { text: "Add your key to make calls", needs: true }) : "Calls, voice and speed"; },
+    summary() {
+      if (v2Status?.engine === "v2" && v2Status?.ready) return status?.voice ? `Direct duplex v2, ${status.voice}` : "Direct duplex v2";
+      return status ? (status.providers.find((p) => p.id === status.provider)?.key ? `Ready, ${status.voice}` : { text: "Add your key to make calls", needs: true }) : "Calls, voice and speed";
+    },
     render: renderSettings,
   });
 
@@ -1321,12 +1330,19 @@
   MB.voice = { call: startCall, status: () => status, load: loadStatus, voiceOf, pickerInto, listen, speaker: () => new Speaker(), pickDialog };
   // Hooks for the shell's call row (the shell draws it; no DOM from here). The level is 0 to 1 while a call is live.
   const levelFns = new Set();
+  MB.emitCallLevel = (v) => { const n = Math.max(0, Math.min(1, +v || 0)); levelFns.forEach((fn) => { try { fn(n); } catch {} }); };
   MB.onCallLevel = (fn) => { levelFns.add(fn); return () => levelFns.delete(fn); };
   MB.bindCallLevel = (el) => { const fn = (v) => el.style.setProperty("--lvl", v.toFixed(2)); levelFns.add(fn); return () => { levelFns.delete(fn); el.style.removeProperty("--lvl"); }; };
-  MB.callMute = (on) => { if (call && !call.closing) call.mute(on === undefined ? !call.muted : !!on); };
+  MB.callMute = (on) => {
+    if (MB.voiceV2?.active?.()) return MB.voiceV2.mute?.(on);
+    if (call && !call.closing) call.mute(on === undefined ? !call.muted : !!on);
+  };
   MB.callPopOut = () => { if (call && !call.closing) popOut(call); };
   MB.callPopped = () => !!pip;
   MB.callBringBack = bringBack;
-  MB.callCanPopOut = canPip;
-  MB.callEnd = () => { if (call && !call.closing) { if (call.state === "over") closeScreen(); else call.end(""); } };
+  MB.callCanPopOut = () => canPip() && !MB.voiceV2?.active?.();
+  MB.callEnd = () => {
+    if (MB.voiceV2?.active?.()) return MB.voiceV2.stop();
+    if (call && !call.closing) { if (call.state === "over") closeScreen(); else call.end(""); }
+  };
 })();

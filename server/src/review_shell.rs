@@ -278,25 +278,143 @@ pub(super) fn outside_space(a: &str) -> bool {
     a.starts_with('~') || a.starts_with('$') || a.contains("..") || (a.starts_with('/') && !a.starts_with("/tmp/") && !a.starts_with("/var/tmp/") && !a.contains("/workspace") && !a.starts_with("/dev/null"))
 }
 
-pub fn segments(cmd: &str) -> Vec<Vec<String>> {
-    let (mut out, mut words, mut word, mut quote) = (Vec::new(), Vec::new(), String::new(), None::<char>);
-    let mut chars = cmd.chars().peekable();
-    let flush = |word: &mut String, words: &mut Vec<String>| if !word.is_empty() { words.push(std::mem::take(word)); };
+fn take_parens<I: Iterator<Item = char>>(chars: &mut std::iter::Peekable<I>) -> String {
+    let (mut inner, mut depth, mut quote) = (String::new(), 1usize, None::<char>);
     while let Some(c) = chars.next() {
         match (quote, c) {
-            (Some(q), c) if c == q => quote = None,
-            (Some('"'), '\\') => if let Some(n) = chars.next() { word.push(n); },
-            (Some(_), c) => word.push(c),
-            (None, '\'' | '"') => quote = Some(c),
-            (None, '\\') => if let Some(n) = chars.next() { word.push(n); },
-            (None, ' ' | '\t') => flush(&mut word, &mut words),
-            (None, ';' | '|' | '&' | '\n' | '`' | '(' | ')') => { flush(&mut word, &mut words); if !words.is_empty() { out.push(std::mem::take(&mut words)); } }
-            (None, '$') if chars.peek() == Some(&'(') => { flush(&mut word, &mut words); if !words.is_empty() { out.push(std::mem::take(&mut words)); } }
-            (None, c) => word.push(c),
+            (Some(q), c) if c == q => {
+                quote = None;
+                inner.push(c);
+            }
+            (Some('"') | None, '\\') => {
+                inner.push(c);
+                if let Some(n) = chars.next() {
+                    inner.push(n);
+                }
+            }
+            (Some(_), c) => inner.push(c),
+            (None, '\'' | '"') => {
+                quote = Some(c);
+                inner.push(c);
+            }
+            (None, '(') => {
+                depth += 1;
+                inner.push(c);
+            }
+            (None, ')') => {
+                depth -= 1;
+                if depth == 0 {
+                    break;
+                }
+                inner.push(c);
+            }
+            (None, c) => inner.push(c),
         }
     }
-    flush(&mut word, &mut words);
-    if !words.is_empty() { out.push(words); }
+    inner
+}
+
+fn take_backtick<I: Iterator<Item = char>>(chars: &mut std::iter::Peekable<I>) -> String {
+    let mut inner = String::new();
+    while let Some(c) = chars.next() {
+        if c == '\\' {
+            if let Some(n) = chars.next() {
+                if n != '`' {
+                    inner.push('\\');
+                }
+                inner.push(n);
+            }
+        } else if c == '`' {
+            break;
+        } else {
+            inner.push(c);
+        }
+    }
+    inner
+}
+
+pub fn segments(cmd: &str) -> Vec<Vec<String>> {
+    let (mut out, mut words, mut word, mut quote) = (Vec::new(), Vec::new(), String::new(), None::<char>);
+    let mut heredoc_delim: Option<String> = None;
+    let flush = |word: &mut String, words: &mut Vec<String>| if !word.is_empty() { words.push(std::mem::take(word)); };
+    let push_seg = |word: &mut String, words: &mut Vec<String>, out: &mut Vec<Vec<String>>| {
+        flush(word, words);
+        if !words.is_empty() {
+            out.push(std::mem::take(words));
+        }
+    };
+
+    for raw in cmd.lines() {
+        if quote.is_none()
+            && let Some(d) = &heredoc_delim
+        {
+            if raw.trim() == d {
+                heredoc_delim = None;
+            }
+            continue;
+        }
+        let mut pending_delim: Option<String> = None;
+        let mut chars = raw.chars().peekable();
+        while let Some(c) = chars.next() {
+            match (quote, c) {
+                (Some(q), c) if c == q => quote = None,
+                (Some('"'), '\\') => if let Some(n) = chars.next() { word.push(n); },
+                (Some('"'), '$') if chars.peek() == Some(&'(') => {
+                    chars.next();
+                    let inner = take_parens(&mut chars);
+                    out.extend(segments(&inner));
+                }
+                (Some('"'), '`') => {
+                    let inner = take_backtick(&mut chars);
+                    out.extend(segments(&inner));
+                }
+                (Some(_), c) => word.push(c),
+                (None, '\'' | '"') => quote = Some(c),
+                (None, '\\') => if let Some(n) = chars.next() { word.push(n); },
+                (None, '#') if word.is_empty() => break,
+                (None, '<') if chars.peek() == Some(&'<') => {
+                    flush(&mut word, &mut words);
+                    chars.next();
+                    if chars.peek() == Some(&'<') {
+                        chars.next();
+                    } else {
+                        if chars.peek() == Some(&'-') {
+                            chars.next();
+                        }
+                        while chars.peek().is_some_and(|ch| matches!(ch, ' ' | '\t')) {
+                            chars.next();
+                        }
+                        let mut d = String::new();
+                        while let Some(&ch) = chars.peek() {
+                            if ch.is_whitespace() || matches!(ch, ';' | '&' | '|' | '>' | '<' | ')') {
+                                break;
+                            }
+                            chars.next();
+                            if !matches!(ch, '\'' | '"' | '\\') {
+                                d.push(ch);
+                            }
+                        }
+                        if !d.is_empty() {
+                            pending_delim = Some(d);
+                        }
+                    }
+                }
+                (None, ' ' | '\t') => flush(&mut word, &mut words),
+                (None, ';' | '|' | '&' | '\n' | '`' | '(' | ')') => push_seg(&mut word, &mut words, &mut out),
+                (None, '$') if chars.peek() == Some(&'(') => push_seg(&mut word, &mut words, &mut out),
+                (None, c) => word.push(c),
+            }
+        }
+        if quote.is_some() {
+            word.push('\n');
+        } else {
+            push_seg(&mut word, &mut words, &mut out);
+            if pending_delim.is_some() {
+                heredoc_delim = pending_delim;
+            }
+        }
+    }
+    push_seg(&mut word, &mut words, &mut out);
     out
 }
 
@@ -364,7 +482,8 @@ pub(super) fn skill_hint(line: &str) -> Option<Action> {
     let after_cd_skills = toks.windows(2).position(|w| matches!(w[0], "cd" | "pushd") && is_skills_dir(w[1])).and_then(|i| {
         toks[i + 2..].iter().map(|t| t.trim_start_matches('>').trim_matches(|c| c == '"' || c == '\'')).find(|t| t.contains('/') && !t.contains("://") && t.chars().next().is_some_and(|c| c.is_ascii_alphanumeric())).map(|t| t.split('/').next().unwrap_or("").to_string())
     }).filter(|n| !n.is_empty());
-    let name = low.find("skills/").map(|i| &line[i + 7..]).map(|r| r.chars().take_while(|c| !matches!(c, '/' | '"' | '\'' | ' ' | '\n' | ';' | '&' | '|' | ')' | '>' | '<' | '`' | '*' | '?' | '[' | '{')).collect::<String>()).filter(|n| !n.is_empty() && !n.starts_with('.'));
+    let ascii_low = line.to_ascii_lowercase();
+    let name = ascii_low.find("skills/").map(|i| &line[i + 7..]).map(|r| r.chars().take_while(|c| !matches!(c, '/' | '"' | '\'' | ' ' | '\n' | ';' | '&' | '|' | ')' | '>' | '<' | '`' | '*' | '?' | '[' | '{')).collect::<String>()).filter(|n| !n.is_empty() && !n.starts_with('.'));
     let cd_named = toks.windows(2).find(|w| matches!(w[0], "cd" | "pushd")).and_then(|w| crate::features::skills::skill_in(w[1].trim_matches(|c| c == '"' || c == '\''))).filter(|(_, n)| n != "a new skill").map(|(_, n)| n);
     if crate::features::skills::skill_in(line).is_some() && after_cd_skills.is_none() && cd_named.is_none() && !cd_to_skills { return None; }
     let name = cd_named.or(name).or(after_cd_skills).or(if cd_to_skills { cloned } else { None });

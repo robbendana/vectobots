@@ -237,11 +237,11 @@ fn limit_minutes(kind: Option<&str>, preview: bool, setting: i64) -> i64 {
 pub fn close_stale(app: &App) {
     let setting = prefs(app).max_minutes;
     let t = now();
-    let rows: Vec<(i64, i64, Option<i64>, Option<String>, i64)> = app.db.with(|c| {
-        let mut s = c.prepare("SELECT id, started_at, last_beat, kind, preview FROM voice_calls WHERE ended_at IS NULL").unwrap();
-        s.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))).unwrap().flatten().collect()
+    let rows: Vec<(i64, i64, Option<i64>, Option<String>, i64, String, String)> = app.db.with(|c| {
+        let mut s = c.prepare("SELECT id, started_at, last_beat, kind, preview, provider, COALESCE(engine, 'legacy') FROM voice_calls WHERE ended_at IS NULL").unwrap();
+        s.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?))).unwrap().flatten().collect()
     });
-    for (id, started, beat, kind, preview) in rows {
+    for (id, started, beat, kind, preview, provider, engine) in rows {
         let lim = limit_minutes(kind.as_deref(), preview != 0, setting);
         // A reading ("say") sends no beats: it is closed only by its own end or its limit, never by silence.
         let silent = kind.as_deref() != Some("say") && beat.unwrap_or(started) < t - BEAT_GRACE_MS;
@@ -251,6 +251,24 @@ pub fn close_stale(app: &App) {
         }
         let upto = beat.unwrap_or(started).max(started);
         let secs = (((upto - started) / 1000) as f64).min((lim * 60) as f64);
+        if engine == "v2" || provider == "google-voice-v2" {
+            let cost = super::voice_v2::state::calc_cost_usd(secs.round() as i64);
+            let ts = now();
+            app.db.with(|c| {
+                let n = c.execute("UPDATE voice_calls SET ended_at = ?, seconds = ?, cost_usd = ? WHERE id = ? AND ended_at IS NULL", params![ts, secs, cost, id]).unwrap_or(0);
+                if n == 1 {
+                    let bot: Option<String> = c.query_row("SELECT bot_id FROM voice_calls WHERE id = ?", [id], |r| r.get(0)).ok().flatten();
+                    if let Some(ref b) = bot {
+                        c.execute(
+                            "INSERT INTO usage (bot_id, provider, model, input_tokens, output_tokens, cost_usd, at, billing) VALUES (?, 'google-voice-v2', 'chirp3-stt-tts', 0, 0, ?, ?, 'api')",
+                            params![b, cost, ts],
+                        ).ok();
+                    }
+                }
+            });
+            super::usage::check_limits(app);
+            continue;
+        }
         finish_call(app, id, secs, 0, 0);
     }
 }

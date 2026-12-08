@@ -62,10 +62,10 @@
     const d = state.data, r = rowOf(bot.id);
     if (!d || !r) return `<div class="mb-sub">${t("skillsLoading")}</div>`;
     const choices = d.levels.map((l) => {
-      const locked = l.pro && !d.pro, on = r.effective === l.id;
+      const locked = MB.saas === true && l.pro && !d.pro, on = r.effective === l.id;
       return `<button type="button" class="mb-row pa-choice ${on ? "on" : ""}" role="radio" aria-checked="${on}" data-pa-level="${esc(l.id)}" ${locked ? 'aria-disabled="true"' : ""}>
         <span class="pa-dot" aria-hidden="true"></span>
-        <span class="grow"><span class="d-title">${esc(t(l.id))}</span>${l.pro ? ` <span class="mb-chip pa-pro">${t("pro")}</span>` : ""}<span class="mb-sub pa-about">${esc(t(l.id + "About"))}</span></span></button>`;
+        <span class="grow"><span class="d-title">${esc(t(l.id))}</span>${MB.saas === true && l.pro ? ` <span class="mb-chip pa-pro">${t("pro")}</span>` : ""}<span class="mb-sub pa-about">${esc(t(l.id + "About"))}</span></span></button>`;
     }).join("");
     const note = r.limit ? `<div class="mb-sub pa-count">${esc(t("sentToday", { n: r.sentToday, max: r.limit }))}</div>` : "";
     const sg = r.suggestion ? `<div class="pa-suggest" role="status"><span>${esc(t("suggestion", { why: r.suggestion.why, to: levelName(r.suggestion.to) }))}</span><button type="button" class="mb-btn sm" data-pa-level="${esc(r.suggestion.to)}">${esc(t("turnTo", { to: levelName(r.suggestion.to) }))}</button></div>` : "";

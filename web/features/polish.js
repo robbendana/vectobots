@@ -292,7 +292,7 @@
       items.push({ group: "Places", label: r.name, note: `Sprint · ${r.leadName || "A Bot"} leads · ${n} ${n === 1 ? "Bot" : "Bots"}`, kw: "sprint", icon: MB.rooms.stack(r, 16), run: () => MB.rooms.open(r.id) });
     }
     // Today and Library first, then every other registered page (including the ones with nav: false, except those that hide from the box).
-    const views = MB._views.filter((v) => !v.hideInBox).sort((a, b) => (b.id === "waiting") - (a.id === "waiting") || (b.id === "library") - (a.id === "library"));
+    const views = MB._views.filter((v) => !v.hideInBox && (!v.saasOnly || MB.saas === true)).sort((a, b) => (b.id === "waiting") - (a.id === "waiting") || (b.id === "library") - (a.id === "library"));
     for (const v of views) {
       const [label, note] = PLACES[v.id] || [v.title, ""];
       items.push({ key: `view:${v.id}`, group: "Places", label, note, kw: v.id === "activity" ? "costs work done activity cost spend spending limit monthly budget money" : v.id === "routines" ? "routines schedule schedules scheduled" : v.title, icon: pageIcon(v), run: () => MB.openView(v.id) });

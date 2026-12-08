@@ -47,6 +47,7 @@ impl Adapter for Codex {
         if let Some(e) = &input.effort {
             a.extend(["-c".into(), format!("model_reasoning_effort={}", Value::String(e.clone()))]);
         }
+        a.extend(mcp_override_args(input.mcp_config.as_deref(), &botctl));
         a.push("--".into());
         if let Some(id) = &input.session_id {
             a.push(id.clone());
@@ -115,6 +116,59 @@ impl Adapter for Codex {
     }
 }
 
+/// Escapes an MCP server name for Codex's `-c mcp_servers.<key>.field=...` TOML key path.
+fn toml_key(k: &str) -> String {
+    if !k.is_empty() && k.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-') {
+        k.to_string()
+    } else {
+        Value::String(k.to_string()).to_string()
+    }
+}
+
+/// Emits `-c mcp_servers.<name>.*` overrides so Codex connects via `botctl mcp-bridge` instead of reading secrets.
+fn mcp_override_args(mcp_config: Option<&std::path::Path>, botctl: &str) -> Vec<String> {
+    let Some(path) = mcp_config else {
+        return Vec::new();
+    };
+    let Ok(raw) = std::fs::read_to_string(path) else {
+        return Vec::new();
+    };
+    let Ok(parsed) = serde_json::from_str::<Value>(&raw) else {
+        return Vec::new();
+    };
+    let Some(servers) = parsed["mcpServers"].as_object() else {
+        return Vec::new();
+    };
+    let mut names: Vec<&String> = servers.keys().collect();
+    names.sort();
+    let mut out = Vec::new();
+    for name in names {
+        let val = &servers[name];
+        let tk = toml_key(name);
+        if let Some(url) = val["url"].as_str() {
+            out.extend([
+                "-c".into(),
+                format!("mcp_servers.{tk}.command={}", Value::String(botctl.to_string())),
+                "-c".into(),
+                format!("mcp_servers.{tk}.args=[{}, {}]", Value::String("mcp-bridge".into()), Value::String(url.into())),
+                "-c".into(),
+                format!("mcp_servers.{tk}.env_vars=[\"BOT_TOKEN\", \"BOT_ID\", \"BOT_API\"]"),
+            ]);
+        } else if let Some(cmd) = val["command"].as_str() {
+            out.extend(["-c".into(), format!("mcp_servers.{tk}.command={}", Value::String(cmd.into()))]);
+            if let Some(args) = val["args"].as_array() {
+                let items: Vec<String> = args.iter().filter_map(|a| a.as_str()).map(|s| Value::String(s.into()).to_string()).collect();
+                out.extend(["-c".into(), format!("mcp_servers.{tk}.args=[{}]", items.join(", "))]);
+            }
+            out.extend([
+                "-c".into(),
+                format!("mcp_servers.{tk}.env_vars=[\"BOT_TOKEN\", \"BOT_ID\", \"BOT_API\"]"),
+            ]);
+        }
+    }
+    out
+}
+
 /// Single-quotes a path for the shell that runs the hook.
 fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
@@ -157,5 +211,29 @@ mod tests {
         let on = Codex.args(&input(true), &mut vec![]);
         assert!(!on.iter().any(|a| a.contains("features.apps")));
         assert!(configs(&on).contains(&"features.hooks=true"), "the approval hook stays on either way");
+    }
+
+    #[test]
+    fn codex_wires_mcp_bridge_overrides_for_connected_apps() {
+        let dir = std::env::temp_dir().join(format!("bot-codex-mcp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mcp = dir.join("mcp.json");
+        std::fs::write(
+            &mcp,
+            r#"{"mcpServers":{"drive-work":{"type":"http","url":"http://127.0.0.1:3000/api/mcp/b1/drive-work"}}}"#,
+        )
+        .unwrap();
+        let mut inp = input(false);
+        inp.mcp_config = Some(mcp);
+        inp.env.insert("BOTCTL".into(), "/opt/superbot/bin/botctl".into());
+
+        let args = Codex.args(&inp, &mut vec![]);
+        let cfgs = configs(&args);
+        assert!(cfgs.contains(&"mcp_servers.drive-work.command=\"/opt/superbot/bin/botctl\""));
+        assert!(cfgs.contains(&"mcp_servers.drive-work.args=[\"mcp-bridge\", \"http://127.0.0.1:3000/api/mcp/b1/drive-work\"]"));
+        assert!(cfgs.contains(&"mcp_servers.drive-work.env_vars=[\"BOT_TOKEN\", \"BOT_ID\", \"BOT_API\"]"));
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

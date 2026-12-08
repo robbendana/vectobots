@@ -18,14 +18,32 @@ struct WarmKey {
     model: Option<String>,
     effort: Option<String>,
     mcp_config: Option<PathBuf>,
+    mcp_hash: String,
+    provider_sig: String,
     inherit_apps: bool,
 }
 
 impl WarmKey {
     fn from_input(harness: &str, input: &RunInput) -> Self {
+        let mcp_hash = input
+            .mcp_config
+            .as_ref()
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .unwrap_or_default();
+        let mut sig_parts: Vec<String> = ["BOT_MCP_SERVERS", "ANTHROPIC_BASE_URL", "OPENAI_BASE_URL", "GEMINI_API_KEY", "BOT_PROVIDER"]
+            .iter()
+            .filter_map(|k| input.env.get(*k).map(|v| format!("{k}={v}")))
+            .collect();
+        sig_parts.sort();
         Self {
-            harness: harness.to_string(), session_id: input.session_id.clone(), model: input.model.clone(),
-            effort: input.effort.clone(), mcp_config: input.mcp_config.clone(), inherit_apps: input.inherit_apps,
+            harness: harness.to_string(),
+            session_id: input.session_id.clone(),
+            model: input.model.clone(),
+            effort: input.effort.clone(),
+            mcp_config: input.mcp_config.clone(),
+            mcp_hash,
+            provider_sig: sig_parts.join(";"),
+            inherit_apps: input.inherit_apps,
         }
     }
 }
@@ -142,13 +160,14 @@ fn spawn_warm(adapter: Box<dyn Adapter>, args: Vec<String>, key: WarmKey, input:
     let worker = crate::worker::configured()?;
     let bin = adapter.bin();
     let extra_env = adapter.run_env(input);
+    let set_worker_home = !extra_env.iter().any(|(k, _)| k == "HOME");
     let mut cmd = Command::new(bin);
     strip_env(&mut cmd);
     cmd.args(&args).current_dir(&input.cwd).envs(&input.env).envs(extra_env)
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
         .process_group(0).kill_on_drop(true);
     if let Some(spec) = &worker {
-        crate::worker::apply_tokio(&mut cmd, spec, true);
+        crate::worker::apply_tokio(&mut cmd, spec, set_worker_home);
     }
     let mut child = cmd.spawn().map_err(|e| format!("Couldn't start {bin}: {e}"))?;
     let pid = child.id();

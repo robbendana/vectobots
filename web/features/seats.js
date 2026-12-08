@@ -327,14 +327,26 @@
     }
   }
   MB.view({
-    id: "seatteam", title: t("teamTitle"), order: 61, nav: false,
+    id: "seatteam", title: t("teamTitle"), order: 61, nav: false, saasOnly: true,
     render(host) {
+      clearInterval(ttimer);
+      if (MB.saas !== true) {
+        tel = null;
+        host.innerHTML = `<div class="mb-empty"><div class="t">${esc(t("teamTitle"))}</div><div class="s">${esc(t("noPlan"))}</div></div>`;
+        return;
+      }
       tel = host; tdata = null; terr = ""; tread = null;
       host.onclick = tclick; tpaint(); tload();
-      clearInterval(ttimer); ttimer = setInterval(tload, 8000);
+      ttimer = setInterval(() => {
+        if (!tel || !tel.isConnected || MB.saas !== true || MB.state?.view !== "seatteam") {
+          clearInterval(ttimer);
+          return;
+        }
+        tload();
+      }, 8000);
     },
   });
-  MB.on && MB.on("waiting", () => { if (tel && tel.isConnected) tload(); });
+  MB.on && MB.on("waiting", () => { if (MB.saas === true && tel && tel.isConnected && MB.state?.view === "seatteam") tload(); });
 
   MB.settingsTab({
     id: "seats", title: t("title"), order: 60, lead: t("lead"),

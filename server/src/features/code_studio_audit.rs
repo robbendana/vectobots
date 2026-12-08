@@ -89,6 +89,17 @@ pub(super) async fn run_visual_script(script: &Path, before_dir: &Path, after_di
             cmd.env(key, val);
         }
     }
+    if std::env::var_os("NODE_PATH").is_none() {
+        cmd.env("NODE_PATH", "/opt/node/lib/node_modules:/opt/webtools/lib/node_modules:/usr/local/lib/node_modules");
+    }
+    if std::env::var_os("PLAYWRIGHT_BROWSERS_PATH").is_none()
+        && let Some(home) = std::env::var_os("HOME").map(PathBuf::from)
+    {
+        let cache = home.join(".cache/ms-playwright");
+        if cache.exists() {
+            cmd.env("PLAYWRIGHT_BROWSERS_PATH", cache);
+        }
+    }
     #[cfg(unix)]
     cmd.process_group(0);
     let child = cmd.spawn().map_err(|_| hood::conflict("Could not start visual QA helper."))?;

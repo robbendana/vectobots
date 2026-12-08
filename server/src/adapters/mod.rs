@@ -236,6 +236,7 @@ pub async fn run(
         Err(e) => return emit(AgentEvent::Error(e)),
     };
     let extra_env = adapter.run_env(&input);
+    let set_worker_home = !extra_env.iter().any(|(k, _)| k == "HOME");
     let mut cmd = Command::new(adapter.bin());
     strip_env(&mut cmd);
     cmd.args(&args)
@@ -248,7 +249,7 @@ pub async fn run(
         .process_group(0) // own group, so stop kills the whole tree
         .kill_on_drop(true);
     if let Some(spec) = &worker {
-        crate::worker::apply_tokio(&mut cmd, spec, true);
+        crate::worker::apply_tokio(&mut cmd, spec, set_worker_home);
     }
     let mut child = match cmd.spawn()
     {

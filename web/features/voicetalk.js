@@ -199,6 +199,7 @@
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       if (T !== mine) { stream.getTracks().forEach((t) => t.stop()); return true; }
       const ctx = new Ctx(), src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, 1, 1);
+      if (ctx.state === "suspended") void ctx.resume?.().catch(() => {});
       const zero = ctx.createGain(); zero.gain.value = 0;
       const rate = ctx.sampleRate || 48000;
       let buf = [], bufBytes = 0, speaking = false, voiced = 0, lastAt = 0;
@@ -223,7 +224,8 @@
         } catch { /* ignore clip error */ }
       };
       proc.onaudioprocess = (ev) => {
-        if (T !== mine || T.muted) return;
+        if (T !== mine) return;
+        if (T.muted) { speaking = false; voiced = 0; buf = []; bufBytes = 0; return; }
         const ch = ev.inputBuffer.getChannelData(0);
         let sum = 0; for (let i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
         const rms = Math.sqrt(sum / ch.length), now = performance.now();

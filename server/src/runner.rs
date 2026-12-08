@@ -462,7 +462,7 @@ impl App {
             } else {
                 self.session_for_rules(&bot)
             };
-            let effort = bot.effort.clone().or_else(|| on_call.then(|| "low".into()));
+            let effort = bot.effort.clone().or_else(|| use_warm.then(|| "low".into()));
             let (input, run_model) = self
                 .build_run_input(&bot, provider, prompt.clone(), session_id, run_token.as_deref(), seat.as_ref(), effort)
                 .await;
@@ -675,7 +675,12 @@ impl App {
     ) -> (RunInput, Option<String>) {
         let model = bot.model.clone().or_else(|| providers::default_model(provider));
         let inherit_apps = crate::features::inherit::enabled(self, bot);
-        let env = self.build_run_env(bot, provider, model.as_deref(), run_token, seat, inherit_apps).await;
+        let mut env = self.build_run_env(bot, provider, model.as_deref(), run_token, seat, inherit_apps).await;
+        env.entry("WORKSPACE_DIR".to_string()).or_insert_with(|| self.cfg.workspace.display().to_string());
+        let (mcp_config, mcp_ids) = self.write_mcp_config(&bot.id);
+        if !mcp_ids.is_empty() {
+            env.insert("BOT_MCP_SERVERS".to_string(), mcp_ids.join(","));
+        }
         let input = RunInput {
             prompt,
             system: self.system_prompt(bot),
@@ -685,7 +690,7 @@ impl App {
             effort,
             env,
             state_dir: self.bot_dir(&bot.id),
-            mcp_config: self.write_mcp_config(&bot.id),
+            mcp_config,
             inherit_apps,
         };
         (input, model)
@@ -793,18 +798,26 @@ impl App {
         self.state().get_mut(bot_id).and_then(|s| s.run.as_mut()).map(f).unwrap_or_default()
     }
 
-    /// Writes this Bot's plugin list for the harness. It holds addresses on botd only, no keys.
-    fn write_mcp_config(&self, bot_id: &str) -> Option<PathBuf> {
+    /// Writes this Bot's plugin list for the harness and returns its connected server IDs.
+    /// The file holds addresses on botd only, never keys.
+    fn write_mcp_config(&self, bot_id: &str) -> (Option<PathBuf>, Vec<String>) {
         let botctl = self.cfg.bin_dir.join("botctl").display().to_string();
         let path = self.bot_dir(bot_id).join("mcp.json");
         match self.plugins.mcp_config(bot_id, &self.cfg.api_url, &botctl) {
-            Some(c) => std::fs::write(&path, c.to_string()).ok().map(|_| {
-                crate::worker::chmod_group_readable(&path);
-                path
-            }),
+            Some(c) => {
+                let ids = c["mcpServers"]
+                    .as_object()
+                    .map(|m| m.keys().cloned().collect())
+                    .unwrap_or_default();
+                let written = std::fs::write(&path, c.to_string()).ok().map(|_| {
+                    crate::worker::chmod_group_readable(&path);
+                    path
+                });
+                (written, ids)
+            }
             None => {
                 let _ = std::fs::remove_file(&path);
-                None
+                (None, Vec::new())
             }
         }
     }

@@ -2178,6 +2178,10 @@ function onLive(ev) {
       applyReactions(e.botId, e.messageId, e.reactions);
     } else if (e.type === "bot") {
       journalBotEvent({ type: "bot", id: e.bot.id, bot: e.bot });
+      const prev = bot(e.bot.id);
+      if (e.bot.working || (prev && (prev.provider !== e.bot.provider || prev.harness !== e.bot.harness))) {
+        delete failed[e.bot.id];
+      }
       upsertBot(e.bot);
       loadRole(e.bot.id); // a Bot's job title can change with the Bot
     } else if (e.type === "caps") {
@@ -2197,7 +2201,7 @@ function onLive(ev) {
       journalBotEvent({ type: "status", botId: e.botId, working: e.working, status: e.status });
       const b = bot(e.botId);
       if (b) { b.working = e.working; b.status = plainStatus(e.status); }
-      if (e.working) { endMoment(e.botId, "thinking"); delete doneLine[e.botId]; delete runMsg[e.botId]; } // a new run clears the old "Done"
+      if (e.working) { delete failed[e.botId]; endMoment(e.botId, "thinking"); delete doneLine[e.botId]; delete runMsg[e.botId]; } // a new run clears the old "Done" and held error
       if (!e.working) delete drafts[e.botId];
       if (TOOL_LABEL.test(String(e.status || "")) || !e.working) toolSoon(e.botId); // a tool line is saved before this event: fetch it
     }
@@ -2251,6 +2255,9 @@ async function load(refresh) {
   } finally { botJournals.delete(seen); }
   MB.product = state.product || MB.product; // the product's name, from the server (one source)
   MB.saas = state.saas === true;
+  for (const b of (state.bots || [])) {
+    if (b.working) delete failed[b.id];
+  }
   MB._emit({ type: "state", state });
   me = state.me;
   harnesses = state.harnesses;

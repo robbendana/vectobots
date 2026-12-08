@@ -86,7 +86,6 @@ pub(super) fn process_transcript(ctx: &mut SessionCtx, text: String, lang_opt: O
     }
     let g = ctx.state.on_barge_in();
     ctx.cue_at = None;
-    ctx.state.active_msg_id = None;
     let _ = ctx.gen_tx.send(g);
     ctx.chunker.discard_pending();
     emit_ctrl(&ctx.ctrl_tx, json!({ "type": "transcript", "text": trimmed, "role": "user", "gen": g }));
@@ -109,6 +108,7 @@ pub(super) fn process_transcript(ctx: &mut SessionCtx, text: String, lang_opt: O
     if is_final && first_seg && reject_verbal_approval(ctx, trimmed) {
         return;
     }
+    ctx.state.active_msg_id = None;
     ctx.pending_speech.push(trimmed.to_string());
     schedule_or_flush(ctx);
 }
@@ -343,11 +343,12 @@ mod tests {
         let (ctrl_tx, ctrl_rx) = mpsc::channel(16);
         let (tts_tx, _tts_rx) = mpsc::channel(16);
         let (stt_tx, _stt_rx) = mpsc::unbounded_channel();
+        let (brief_tx, _brief_rx) = mpsc::channel(4);
         let (gen_tx, _gen_rx) = watch::channel(0);
         let ctx = SessionCtx {
             app, bot_id: bot.id, call_id: 1, started_ms: 0, voice_name: "Kore".into(), speed: 1.0,
             lang_hint: "en-US".into(), max_minutes: 30, backend: SpeechBackend::Mock, pcm_buf: Vec::new(),
-            state: CallState::new(), chunker: SentenceChunker::new(), gen_tx, tts_tx, ctrl_tx, stt_tx,
+            state: CallState::new(), chunker: SentenceChunker::new(), gen_tx, tts_tx, ctrl_tx, stt_tx, brief_tx,
             turn_t0: None, user_speaking: false, stt_order: SttOrderer::default(), pending_speech: Vec::new(),
             flush_at: None, cue_at: None, cue_stage: 0,
             cues: super::super::cues::CuePicker::new(7, Some("Alex".into())), stt_hints: Arc::new(Vec::new()),
@@ -395,6 +396,17 @@ mod tests {
         ctx.state.active_msg_id = None;
         handle_bot_message(&mut ctx, &json!({ "id": 502, "botId": bid, "role": "bot", "text": "Peer update." }), Some(101), "reply");
         assert_eq!(ctrl_rx.try_recv().unwrap()["text"], "Peer update.");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn voice_stop_preserves_active_msg_id_until_halt() {
+        let (mut ctx, mut ctrl_rx, dir) = test_ctx();
+        ctx.state.track_msg(777);
+        process_transcript(&mut ctx, "stop".into(), Some("en-US".into()), true);
+        assert!(ctx.state.is_stopped(777), "spoken stop must mark active turn stopped");
+        let events: Vec<Value> = std::iter::from_fn(|| ctrl_rx.try_recv().ok()).collect();
+        assert!(events.iter().any(|e| e["type"] == "stopped" && e["msgId"] == 777), "got {events:?}");
         let _ = std::fs::remove_dir_all(dir);
     }
 }

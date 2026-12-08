@@ -27,6 +27,7 @@ pub struct Screens {
 
 struct Screen {
     slot: u16,
+    display_num: u16,
     token: String,
     used: Instant,
     home: PathBuf,
@@ -91,7 +92,7 @@ impl Screens {
     }
 
     fn info(&self, s: &Screen) -> Info {
-        let n = self.base + s.slot;
+        let n = s.display_num;
         Info {
             display: format!(":{n}"),
             bus: format!("unix:path={}", self.run_dir.join(format!("bus-{n}")).display()),
@@ -104,23 +105,62 @@ impl Screens {
     /// The Bot's screen, started if needed. When all are in use, the least recently
     /// used screen of a Bot that isn't working is stopped. None if none can be.
     pub async fn ensure(&self, bot_id: &str, name: &str, busy: impl Fn(&str) -> bool) -> Option<Info> {
-        let mut live = self.live.lock().await;
-        if let Some(s) = live.get_mut(bot_id) {
-            if s.procs.iter_mut().all(|c| matches!(c.try_wait(), Ok(None))) {
-                s.used = Instant::now();
-                return Some(self.info(s));
+        let (crashed, evicted, missing_slot) = {
+            let mut live = self.live.lock().await;
+            let mut crashed = None;
+            if let Some(s) = live.get_mut(bot_id) {
+                if s.procs.iter_mut().all(|c| matches!(c.try_wait(), Ok(None))) {
+                    s.used = Instant::now();
+                    return Some(self.info(s));
+                }
+                crashed = live.remove(bot_id); // something crashed: start over
             }
-            let s = live.remove(bot_id).unwrap(); // something crashed: start over
+            let mut evicted = None;
+            let mut no_slot = false;
+            if live.len() >= self.max as usize {
+                if let Some(victim) = live.iter().filter(|(id, _)| !busy(id)).min_by_key(|(_, s)| s.used).map(|(id, _)| id.clone()) {
+                    evicted = live.remove(&victim).map(|s| (victim, s));
+                } else {
+                    no_slot = true;
+                }
+            }
+            (crashed, evicted, no_slot)
+        };
+        if let Some(s) = crashed {
             stop(bot_id, s).await;
         }
-        if live.len() >= self.max as usize {
-            let victim = live.iter().filter(|(id, _)| !busy(id)).min_by_key(|(_, s)| s.used).map(|(id, _)| id.clone())?;
-            let s = live.remove(&victim).unwrap();
+        if let Some((victim, s)) = evicted {
             stop(&victim, s).await;
         }
-        let slot = (1..=self.max).find(|n| live.values().all(|s| s.slot != *n))?;
-        match self.start(slot, bot_id, name).await {
+        if missing_slot {
+            return None;
+        }
+
+        let (slot, used_displays) = {
+            let mut live = self.live.lock().await;
+            if let Some(s) = live.get_mut(bot_id) {
+                if s.procs.iter_mut().all(|c| matches!(c.try_wait(), Ok(None))) {
+                    s.used = Instant::now();
+                    return Some(self.info(s));
+                }
+            }
+            if live.len() >= self.max as usize {
+                return None;
+            }
+            let slot = (1..=self.max).find(|n| live.values().all(|s| s.slot != *n))?;
+            let used: Vec<u16> = live.values().map(|s| s.display_num).collect();
+            (slot, used)
+        };
+
+        match self.start(slot, &used_displays, bot_id, name).await {
             Ok(s) => {
+                let mut live = self.live.lock().await;
+                if let Some(existing) = live.get(bot_id) {
+                    let info = self.info(existing);
+                    drop(live);
+                    stop(bot_id, s).await;
+                    return Some(info);
+                }
                 let info = self.info(&s);
                 live.insert(bot_id.to_string(), s);
                 Some(info)
@@ -132,29 +172,37 @@ impl Screens {
         }
     }
 
-    async fn start(&self, slot: u16, bot_id: &str, name: &str) -> std::io::Result<Screen> {
+    async fn start(&self, slot: u16, used_displays: &[u16], bot_id: &str, name: &str) -> std::io::Result<Screen> {
+        let n = (0..20)
+            .map(|off| self.base + slot + off)
+            .find(|cand| !used_displays.contains(cand) && clear_x11_files(*cand))
+            .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::AddrInUse, "No free X display available (blocked by foreign locks)"))?;
+
         let token: String = crate::random_bytes(16).iter().map(|x| format!("{x:02x}")).collect();
         let home = bot_home(&self.workspace, name);
         make_home(&home);
-        let mut s = Screen { slot, token, used: Instant::now(), home: home.clone(), procs: Vec::new() };
+        let mut s = Screen { slot, display_num: n, token, used: Instant::now(), home: home.clone(), procs: Vec::new() };
         let info = self.info(&s);
         let Info { display, bus, port, .. } = self.info(&s);
-        let n = self.base + slot;
 
-        // Leftovers from a crash would stop Xvfb from starting.
         let sock = PathBuf::from(format!("/tmp/.X11-unix/X{n}"));
-        let _ = std::fs::remove_file(format!("/tmp/.X{n}-lock"));
-        let _ = std::fs::remove_file(&sock);
-        s.procs.push(spawn(Command::new("Xvfb").args([&display, "-screen", "0", &format!("{}x24", self.size), "-nolisten", "tcp"]))?);
+        let mut xvfb = spawn(Command::new("Xvfb").args([&display, "-screen", "0", &format!("{}x24", self.size), "-nolisten", "tcp"]))?;
+        let mut ready = false;
         for _ in 0..50 {
+            if matches!(xvfb.try_wait(), Ok(Some(_))) {
+                break;
+            }
             if sock.exists() {
+                ready = true;
                 break;
             }
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
-        if !sock.exists() {
+        if !ready || !sock.exists() {
+            let _ = xvfb.kill().await;
             return Err(std::io::Error::other("Xvfb didn't open its display"));
         }
+        s.procs.push(xvfb);
 
         let bus_path = self.run_dir.join(format!("bus-{n}"));
         let _ = std::fs::remove_file(&bus_path);
@@ -203,11 +251,12 @@ impl Screens {
 
     /// Stops screens that nobody used for a while.
     pub async fn reap(&self, busy: impl Fn(&str) -> bool) {
-        let mut live = self.live.lock().await;
-        let idle: Vec<String> =
-            live.iter().filter(|(id, s)| !busy(id) && s.used.elapsed() > self.idle).map(|(id, _)| id.clone()).collect();
-        for id in idle {
-            let s = live.remove(&id).unwrap();
+        let victims: Vec<(String, Screen)> = {
+            let mut live = self.live.lock().await;
+            let idle: Vec<String> = live.iter().filter(|(id, s)| !busy(id) && s.used.elapsed() > self.idle).map(|(id, _)| id.clone()).collect();
+            idle.into_iter().filter_map(|id| live.remove(&id).map(|s| (id, s))).collect()
+        };
+        for (id, s) in victims {
             stop(&id, s).await;
         }
     }
@@ -218,6 +267,18 @@ impl Screens {
             stop(bot_id, s).await;
         }
     }
+}
+
+/// Removes stale Xvfb lock/socket files we own; returns false if a foreign user still owns them.
+fn clear_x11_files(n: u16) -> bool {
+    for path in [PathBuf::from(format!("/tmp/.X{n}-lock")), PathBuf::from(format!("/tmp/.X11-unix/X{n}"))] {
+        match std::fs::remove_file(&path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => return false,
+        }
+    }
+    true
 }
 
 /// Closes the Bot's browser cleanly (so its profile saves), then kills the screen.

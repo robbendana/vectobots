@@ -251,15 +251,15 @@ pub(super) fn upsert_record(app: &App, body: &Value, bot_id: Option<&str>) -> Re
     let rel_s = serde_json::to_string(&related).unwrap_or_else(|_| "[]".into());
 
     let rec = app.db.with(|c| {
-        let existing: Option<(i64, i64, String, Option<String>, Option<String>, String, String)> = c
+        let existing: Option<(i64, i64, String, Option<String>, Option<String>, String, String, String)> = c
             .query_row(
-                "SELECT id, revision, kind, bot_id, notion_page_id, title, summary FROM living_records WHERE slug = ?",
+                "SELECT id, revision, kind, bot_id, notion_page_id, title, summary, content_hash FROM living_records WHERE slug = ?",
                 [&slug],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)),
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)),
             )
             .optional()
             .map_err(|_| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "Could not inspect living memory.".into()))?;
-        if let Some((_, _, ref old_kind, ref old_bot, ref old_nid, _, _)) = existing {
+        if let Some((_, _, ref old_kind, ref old_bot, ref old_nid, _, _, _)) = existing {
             if *old_kind != kind {
                 return Err(ApiError(StatusCode::CONFLICT, "A record with that name already exists under another type.".into()));
             }
@@ -269,8 +269,9 @@ pub(super) fn upsert_record(app: &App, body: &Value, bot_id: Option<&str>) -> Re
         }
         let nid = notion_page_id.clone().or_else(|| existing.as_ref().and_then(|x| x.4.clone()));
         let old_recall_hash = existing.as_ref().map(|x| recall::hash_of(&format!("{}: {}", x.5, x.6)));
+        let record_changed = existing.as_ref().is_none_or(|x| x.7 != hash);
         let rev = match existing {
-            Some((id, old_rev, _, _, _, _, _)) => {
+            Some((id, old_rev, _, _, _, _, _, _)) => {
                 let next_rev = old_rev + 1;
                 c.execute(
                     "UPDATE living_records SET kind=?, title=?, status=?, summary=?, rationale=?, tags=?, related_entities=?, vault_path=?, notion_page_id=?, revision=?, content_hash=?, updated_at=? WHERE id=?",
@@ -304,7 +305,7 @@ pub(super) fn upsert_record(app: &App, body: &Value, bot_id: Option<&str>) -> Re
                 let _ = c.execute("UPDATE mem_cards SET status = 'archived' WHERE scope = 'shared' AND origin = 'living_memory' AND text_hash = ?", [oh]);
             }
         }
-        if bot_id.is_none() {
+        if bot_id.is_none() && record_changed {
             let _ = c.execute(
                 "UPDATE notion_sync_pages SET local_hash = ?, status = CASE WHEN status = 'synced' AND ? != last_synced_hash THEN 'local_dirty' ELSE status END, updated_at = ? WHERE local_slug = ?",
                 params![hash, hash, ts, slug],

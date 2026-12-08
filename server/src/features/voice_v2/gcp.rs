@@ -209,7 +209,23 @@ impl GcpClient {
 
 impl SpeechBackend {
     pub fn from_env() -> Result<Self, String> {
-        if let Some(sa) = resolve_credentials() { return Ok(Self::Gcp(Arc::new(GcpClient::new(sa)?))); }
+        static CLIENT_CACHE: std::sync::LazyLock<Mutex<Option<(String, String, String, Arc<GcpClient>)>>> =
+            std::sync::LazyLock::new(|| Mutex::new(None));
+        if let Some(sa) = resolve_credentials() {
+            if let Ok(mut guard) = CLIENT_CACHE.lock() {
+                if let Some((email, key, uri, client)) = guard.as_ref()
+                    && *email == sa.client_email
+                    && *key == sa.private_key
+                    && *uri == sa.token_uri
+                {
+                    return Ok(Self::Gcp(client.clone()));
+                }
+                let client = Arc::new(GcpClient::new(sa.clone())?);
+                *guard = Some((sa.client_email, sa.private_key, sa.token_uri, client.clone()));
+                return Ok(Self::Gcp(client));
+            }
+            return Ok(Self::Gcp(Arc::new(GcpClient::new(sa)?)));
+        }
         if mock_mode() { return Ok(Self::Mock); }
         Err("Google Cloud voice credentials are not set up on the server yet.".to_string())
     }

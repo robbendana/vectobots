@@ -42,6 +42,10 @@ impl Adapter for Agy {
             out.push(AgentEvent::Error(format!("Couldn't configure Antigravity approval hook: {e}")));
             return Vec::new();
         }
+        if let Err(e) = prepare_agy_home(&input.state_dir, input.mcp_config.as_deref(), &botctl, input.inherit_apps) {
+            out.push(AgentEvent::Error(format!("Couldn't configure Antigravity home: {e}")));
+            return Vec::new();
+        }
         if let Err(e) = prepare_system(&input.state_dir, &input.system) {
             out.push(AgentEvent::Error(format!("Couldn't prepare Antigravity system rules: {e}")));
             return Vec::new();
@@ -62,13 +66,12 @@ impl Adapter for Agy {
     }
 
     fn run_env(&self, input: &RunInput) -> Vec<(String, String)> {
-        if input.system.trim().is_empty() {
-            return Vec::new();
+        let mut env = vec![("HOME".into(), agy_home_dir(&input.state_dir).display().to_string())];
+        if !input.system.trim().is_empty() {
+            env.push(("AGY_SYSTEM_FILE".into(), input.state_dir.join(SYSTEM_FILE).display().to_string()));
+            env.push(("AGY_SYSTEM_DIR".into(), input.state_dir.display().to_string()));
         }
-        vec![
-            ("AGY_SYSTEM_FILE".into(), input.state_dir.join(SYSTEM_FILE).display().to_string()),
-            ("AGY_SYSTEM_DIR".into(), input.state_dir.display().to_string()),
-        ]
+        env
     }
 
     fn on_event(&mut self, e: &Value, out: &mut Vec<AgentEvent>) {
@@ -286,6 +289,123 @@ fn parse_models(raw: &str) -> Vec<ModelOption> {
         .collect()
 }
 
+fn agy_home_dir(state_dir: &Path) -> std::path::PathBuf {
+    state_dir.join("agy-home")
+}
+
+fn resolve_real_home() -> Option<std::path::PathBuf> {
+    crate::worker::configured()
+        .ok()
+        .flatten()
+        .map(|s| s.home)
+        .or_else(|| std::env::var_os("HOME").map(std::path::PathBuf::from))
+}
+
+fn remove_entry(path: &Path) -> Result<(), String> {
+    let Ok(meta) = fs::symlink_metadata(path) else {
+        return Ok(());
+    };
+    if meta.file_type().is_symlink() || !meta.is_dir() {
+        fs::remove_file(path).map_err(|e| format!("remove {}: {e}", path.display()))
+    } else {
+        fs::remove_dir_all(path).map_err(|e| format!("remove {}: {e}", path.display()))
+    }
+}
+
+fn sync_symlink(src: &Path, dst: &Path) -> Result<(), String> {
+    if fs::symlink_metadata(src).is_err() {
+        return remove_entry(dst);
+    }
+    if let Ok(meta) = fs::symlink_metadata(dst)
+        && meta.file_type().is_symlink()
+        && fs::read_link(dst).ok().as_deref() == Some(src)
+    {
+        return Ok(());
+    }
+    remove_entry(dst)?;
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(src, dst).map_err(|e| format!("symlink {}: {e}", dst.display()))?;
+    #[cfg(not(unix))]
+    {
+        let _ = (src, dst);
+    }
+    Ok(())
+}
+
+fn prepare_agy_home(state_dir: &Path, mcp_config: Option<&Path>, botctl: &str, inherit_apps: bool) -> Result<(), String> {
+    let real_home = resolve_real_home();
+    prepare_agy_home_with(state_dir, mcp_config, botctl, inherit_apps, real_home.as_deref())
+}
+
+fn prepare_agy_home_with(
+    state_dir: &Path,
+    mcp_config: Option<&Path>,
+    botctl: &str,
+    inherit_apps: bool,
+    real_home: Option<&Path>,
+) -> Result<(), String> {
+    let home = agy_home_dir(state_dir);
+    let gemini = home.join(".gemini");
+    let cfg = gemini.join("config");
+    fs::create_dir_all(&cfg).map_err(|e| format!("create agy-home config failed: {e}"))?;
+    crate::worker::share_with_worker(&home, true);
+    crate::worker::share_with_worker(&gemini, true);
+    crate::worker::share_with_worker(&cfg, true);
+
+    if let Some(rh) = real_home {
+        for name in ["antigravity-cli", "antigravity"] {
+            sync_symlink(&rh.join(".gemini").join(name), &gemini.join(name))?;
+        }
+        for name in ["config.json", "projects", ".migrated", "settings.json", "oauth_creds.json"] {
+            sync_symlink(&rh.join(".gemini/config").join(name), &cfg.join(name))?;
+        }
+        let plugins_dst = cfg.join("plugins");
+        if inherit_apps {
+            sync_symlink(&rh.join(".gemini/config/plugins"), &plugins_dst)?;
+        } else {
+            remove_entry(&plugins_dst)?;
+        }
+    } else if !inherit_apps {
+        remove_entry(&cfg.join("plugins"))?;
+    }
+
+    let mut servers = serde_json::Map::new();
+    if inherit_apps
+        && let Some(rh) = real_home
+        && let Ok(raw) = fs::read_to_string(rh.join(".gemini/config/mcp_config.json"))
+        && let Ok(parsed) = serde_json::from_str::<Value>(&raw)
+        && let Some(obj) = parsed["mcpServers"].as_object()
+    {
+        for (name, val) in obj {
+            servers.insert(name.clone(), val.clone());
+        }
+    }
+
+    if let Some(mcp_path) = mcp_config
+        && let Ok(raw) = fs::read_to_string(mcp_path)
+        && let Ok(parsed) = serde_json::from_str::<Value>(&raw)
+        && let Some(obj) = parsed["mcpServers"].as_object()
+    {
+        for (name, val) in obj {
+            if let Some(url) = val["url"].as_str() {
+                servers.insert(name.clone(), serde_json::json!({ "command": botctl, "args": ["mcp-bridge", url] }));
+            } else if val.get("command").is_some() {
+                servers.insert(name.clone(), val.clone());
+            }
+        }
+    }
+
+    let out = serde_json::json!({ "mcpServers": Value::Object(servers) });
+    let cfg_file = cfg.join("mcp_config.json");
+    if fs::symlink_metadata(&cfg_file).is_ok_and(|m| m.file_type().is_symlink()) {
+        remove_entry(&cfg_file)?;
+    }
+    let body = serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?;
+    atomic_write(&cfg, &cfg_file, body.as_bytes(), "agy-mcp", false)?;
+    crate::worker::chmod_group_readable(&cfg_file);
+    Ok(())
+}
+
 fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
@@ -401,5 +521,44 @@ mod tests {
         assert_eq!(list.len(), 2);
         assert_eq!((list[0].id.as_str(), list[0].label.as_str()), ("gemini-4-neon-high", "Gemini 4 Neon (High)"));
         assert!(list[0].efforts.contains(&"high".to_string()));
+    }
+
+    #[test]
+    fn prepare_agy_home_wires_mcp_bridge_and_gates_inherited_plugins() {
+        let root = std::env::temp_dir().join(format!("bot-agy-home-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let state_dir = root.join("bot");
+        let real_home = root.join("real-home");
+        fs::create_dir_all(real_home.join(".gemini/antigravity-cli")).unwrap();
+        fs::create_dir_all(real_home.join(".gemini/config/plugins")).unwrap();
+        fs::create_dir_all(real_home.join(".gemini/config/projects")).unwrap();
+        fs::write(real_home.join(".gemini/config/config.json"), "{}").unwrap();
+        fs::write(
+            real_home.join(".gemini/config/mcp_config.json"),
+            r#"{"mcpServers":{"sub-only":{"command":"npx","args":["sub-srv"]}}}"#,
+        )
+        .unwrap();
+
+        let mcp_json = root.join("mcp.json");
+        fs::write(
+            &mcp_json,
+            r#"{"mcpServers":{"notion":{"type":"http","url":"http://127.0.0.1:3000/api/mcp/b1/notion"}}}"#,
+        )
+        .unwrap();
+
+        prepare_agy_home_with(&state_dir, Some(&mcp_json), "/opt/superbot/bin/botctl", true, Some(&real_home)).unwrap();
+        let written: Value = serde_json::from_str(&fs::read_to_string(state_dir.join("agy-home/.gemini/config/mcp_config.json")).unwrap()).unwrap();
+        assert_eq!(written["mcpServers"]["notion"]["command"], "/opt/superbot/bin/botctl");
+        assert_eq!(written["mcpServers"]["notion"]["args"][0], "mcp-bridge");
+        assert_eq!(written["mcpServers"]["sub-only"]["command"], "npx");
+        assert!(fs::symlink_metadata(state_dir.join("agy-home/.gemini/config/plugins")).is_ok());
+
+        prepare_agy_home_with(&state_dir, Some(&mcp_json), "/opt/superbot/bin/botctl", false, Some(&real_home)).unwrap();
+        let off: Value = serde_json::from_str(&fs::read_to_string(state_dir.join("agy-home/.gemini/config/mcp_config.json")).unwrap()).unwrap();
+        assert!(off["mcpServers"].get("sub-only").is_none());
+        assert_eq!(off["mcpServers"]["notion"]["command"], "/opt/superbot/bin/botctl");
+        assert!(fs::symlink_metadata(state_dir.join("agy-home/.gemini/config/plugins")).is_err());
+
+        let _ = fs::remove_dir_all(&root);
     }
 }

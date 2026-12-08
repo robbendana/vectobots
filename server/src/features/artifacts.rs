@@ -1546,6 +1546,8 @@ pub fn review_view(app: &Arc<App>, id: i64, version: Option<i64>, action: &str, 
             super::seats::settle_waiting(app, &card, status == "approved");
         }
     }
+    super::requests::settle_stale(app);
+    app.push_bot(&a.bot_id);
     let kind = if status == "approved" { "approved" } else { "artifact" };
     let verb = match status {
         "approved" => "approved",
@@ -1712,6 +1714,8 @@ async fn delete_one(State(app): State<AppState>, Extension(caller): Extension<Ca
         if let Some(mid) = a.message_id {
             waiting::close_for_message(&app, mid, "Deleted");
         }
+        super::requests::settle_stale(&app);
+        app.push_bot(&a.bot_id);
         activity::log(&app, Some(&a.bot_id), "artifact", &format!("You deleted \"{}\"", a.title), None, Some(&a.id.to_string()));
         // `deleted` tells a page that has it open (another tab or device) not to ask for it again: it is a 404 now.
         app.send(json!({ "type": "artifact", "id": a.id, "botId": a.bot_id, "status": a.status, "version": a.current_version, "deleted": true }));

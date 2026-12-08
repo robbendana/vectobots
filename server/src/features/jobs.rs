@@ -418,6 +418,26 @@ pub fn card_open(q: &serde_json::Value) -> bool {
         && q["artifact"]["status"].as_str().is_none_or(|s| s == "pending")
 }
 
+/// Like `card_open`, also verifying against the live `artifacts` row so deleted or decided
+/// boards never keep a job stuck in `needs_you` if the card JSON fell behind.
+pub fn card_open_for(app: &App, q: &serde_json::Value) -> bool {
+    if !card_open(q) {
+        return false;
+    }
+    if let Some(art_id) = q["artifact"]["id"].as_i64() {
+        let live: Option<(String, Option<i64>)> = app.db.with(|c| {
+            c.query_row("SELECT status, deleted_at FROM artifacts WHERE id = ?", [art_id], |r| Ok((r.get(0)?, r.get(1)?)))
+                .optional()
+                .ok()
+                .flatten()
+        });
+        if let Some((status, deleted_at)) = live {
+            return deleted_at.is_none() && status == "pending";
+        }
+    }
+    true
+}
+
 /// The card state of every job of a room that has an open card.
 pub(crate) fn cards_by_piece(app: &App, room_id: &str) -> HashMap<i64, Card> {
     let mut out = HashMap::new();
@@ -431,7 +451,7 @@ pub(crate) fn cards_by_piece(app: &App, room_id: &str) -> HashMap<i64, Card> {
     }
     // Step B: cards asked in a direct request's run belong to that job.
     for (pid, mid) in app.db.with(|c| super::super::requests::cards_of_room(c, room_id)) {
-        let open = app.db.message(mid).and_then(|m| m.question).is_some_and(|q| card_open(&q));
+        let open = app.db.message(mid).and_then(|m| m.question).is_some_and(|q| card_open_for(app, &q));
         let status = card_item_status(app, mid);
         if !open || status.as_deref() == Some("done") {
             continue;

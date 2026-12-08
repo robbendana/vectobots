@@ -109,7 +109,7 @@ impl Feature for F {
         if answer == "expired" { halt_unanswered(app, m.id, "expired"); }
     }
     fn on_waiting_changed(&self, app: &App, message_id: i64) {
-        let open = app.db.with(|c| c.query_row("SELECT COUNT(*) FROM waiting WHERE message_id = ? AND status = 'open'", [message_id], |r| r.get::<_, i64>(0)).unwrap_or(0));
+        let open = app.db.with(|c| c.query_row("SELECT COUNT(*) FROM waiting WHERE message_id = ? AND status IN ('open', 'parked')", [message_id], |r| r.get::<_, i64>(0)).unwrap_or(0));
         if open == 0 { halt_unanswered(app, message_id, "closed"); }
     }
 }
@@ -117,10 +117,26 @@ impl Feature for F {
 fn halt_unanswered(app: &App, msg_id: i64, reason: &str) {
     let Some(run) = find_run_by_message(&app.db, msg_id) else { return };
     if run.status != "awaiting_approval" { return; }
+    let Some(bridge) = load_bridge(&app.db, &run.bridge_id) else { return };
     let changed = app.db.with(|c| {
         c.execute("UPDATE workflow_runs SET status = 'denied', decision = ?, updated_at = ? WHERE id = ? AND status = 'awaiting_approval'", params![reason, now(), run.id]).unwrap_or(0)
     });
-    if changed == 1 { emit(&app.tx, &run.bridge_id, &run.id, "denied"); }
+    if changed == 1 {
+        emit(&app.tx, &run.bridge_id, &run.id, "denied");
+        if !run.callback_url.is_empty()
+            && let Ok(handle) = tokio::runtime::Handle::try_current()
+        {
+            let reason = reason.to_string();
+            handle.spawn(async move {
+                let body = serde_json::to_vec(&json!({
+                    "run_id": run.id, "bridge_id": run.bridge_id, "bot_id": run.bot_id,
+                    "external_run_id": run.external_run_id, "title": run.title, "summary": run.summary,
+                    "decision": "denied", "status": "halted", "reason": reason,
+                })).unwrap_or_default();
+                let _ = net::post_signed_webhook(&run.callback_url, &bridge.callback_allowlist, &bridge.hmac_key, body).await;
+            });
+        }
+    }
 }
 
 pub(crate) fn on_approval_answered(app: &Arc<App>, m: &Message, answer: &str) {

@@ -48,6 +48,7 @@ pub(super) fn stage_batch(app: &App, mut staged: Vec<StagedOp>) -> Result<(Strin
     if let Some(bot_id) = primary_bot_id(app) {
         let q = json!({
             "approval": true,
+            "detached": true,
             "title": format!("Approve Notion Index-first sync ({} pages)", staged.len()),
             "detail": ordered_lines.join("\n"),
             "options": ["Approve sync", "Reject"],
@@ -127,10 +128,14 @@ fn apply_op_in_tx(c: &Connection, op_id: i64, force_resolve: bool) -> Result<Val
     }
 
     let new_hash = sha256_hex(&content);
+    let lr_hash: Option<String> = local_slug.as_deref().and_then(|slug| {
+        c.query_row("SELECT content_hash FROM living_records WHERE slug = ?", [slug], |r| r.get(0)).optional().unwrap_or(None)
+    });
+    let sync_local_hash = lr_hash.unwrap_or_else(|| new_hash.clone());
     let title = content.lines().next().unwrap_or(&page_id).trim_start_matches('#').trim().chars().take(MAX_TITLE).collect::<String>();
     let _ = c.execute(
         "INSERT INTO notion_sync_pages (page_id, role, title, local_slug, remote_hash, local_hash, last_synced_hash, pending_remote_content, status, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, '', 'synced', ?) ON CONFLICT(page_id) DO UPDATE SET role=excluded.role, local_slug=COALESCE(excluded.local_slug, notion_sync_pages.local_slug), remote_hash=excluded.remote_hash, local_hash=excluded.local_hash, last_synced_hash=excluded.last_synced_hash, pending_remote_content='', status='synced', updated_at=excluded.updated_at",
-        params![page_id, role, if title.is_empty() { page_id.clone() } else { title }, local_slug, new_hash, new_hash, new_hash, ts],
+        params![page_id, role, if title.is_empty() { page_id.clone() } else { title }, local_slug, new_hash, sync_local_hash, sync_local_hash, ts],
     );
     if let Some(ref slug) = local_slug {
         let _ = c.execute("UPDATE living_records SET notion_page_id = ? WHERE slug = ?", params![page_id, slug]);
@@ -167,10 +172,12 @@ pub(super) fn apply_batch_internal(app: &App, batch_id: &str) -> Result<Value, A
                 return Err(ApiError(StatusCode::CONFLICT, "Notion page changed since sync was proposed. Resolve conflict before applying.".into()));
             }
         }
+        let tx = c.unchecked_transaction().map_err(|_| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "Could not start Notion sync transaction.".into()))?;
         let mut applied = Vec::with_capacity(ops.len());
         for (id, _, _, _) in ops {
-            applied.push(apply_op_in_tx(c, id, false)?);
+            applied.push(apply_op_in_tx(&tx, id, false)?);
         }
+        tx.commit().map_err(|_| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "Could not commit Notion sync transaction.".into()))?;
         Ok(applied)
     })?;
     close_batch_card(app, batch_id, "Approve sync", 0);

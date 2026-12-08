@@ -696,16 +696,19 @@
         <input type="search" class="mb-input ap-search" placeholder="${esc(t("searchApps"))}" aria-label="${esc(t("searchApps"))}" autocomplete="off" spellcheck="false" value="${esc(query)}" /></div>
         <div class="ap-groups">${sections}${own}</div>${soonSec}
         <p class="ap-none" role="status" hidden>${esc(t("notHere"))} <button type="button" class="ap-link" data-addr>${esc(t("addByAddr"))}</button></p></section>`;
+    const showDoor1Cards = door !== "door2" && door !== "door3";
     const mainArea = door === "door2" ? door2Body : door === "door3" ? door3Body : catalogSec;
     host.innerHTML = `<div class="ap${first ? " ap-first" : ""}">${noKey}${err}${readyLines}${doorTabs}
-      ${mine.length && door !== "door2" && door !== "door3" ? `<section class="ap-sec-top" aria-label="${esc(t("yourApps"))}"><h4 class="ap-h">${esc(t("yourApps"))} <span class="ap-count">${mine.length}</span></h4><div class="ap-list">${mine.map(row).join("")}</div></section>` : ""}
-      <section class="ap-ih" data-inherit-card hidden></section>${mainArea}</div>`;
+      ${mine.length && showDoor1Cards ? `<section class="ap-sec-top" aria-label="${esc(t("yourApps"))}"><h4 class="ap-h">${esc(t("yourApps"))} <span class="ap-count">${mine.length}</span></h4><div class="ap-list">${mine.map(row).join("")}</div></section>` : ""}
+      ${showDoor1Cards ? `<section class="ap-ih" data-inherit-card hidden></section>` : ""}${mainArea}</div>`;
     applyFilter();
     if (hadFocus) { const s = host.querySelector(".ap-search"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
     host.querySelectorAll("[data-inherit]").forEach((box) => MB.inheritMount?.(box));
-    // The question about apps from the AI account (features/inherit.js) and the "Email and calendar" card (features/mail.js) sit under "Your apps".
-    MB.inheritCard?.(host.querySelector(".ap-ih"));
-    MB.mailCard?.(host, data, { reload: load, open: (k) => openSheet(k, null), addOne, signIn, steps });
+    if (showDoor1Cards) {
+      // The question about apps from the AI account (features/inherit.js) and the "Email and calendar" card (features/mail.js) sit under "Your apps".
+      MB.inheritCard?.(host.querySelector(".ap-ih"));
+      MB.mailCard?.(host, data, { reload: load, open: (k) => openSheet(k, null), addOne, signIn, steps });
+    }
     if (sheet) drawSheet();
   }
 
@@ -1048,6 +1051,8 @@
         return drawSheet();
       }
       if (tg.matches("[data-stdio-addenv]")) {
+        const box = el.querySelector(".ap-sheet");
+        if (box) saveVals(box);
         const f = el.querySelector("[data-stdioform]");
         const rows = [];
         for (let i = 0; i < 32; i++) {
@@ -1157,6 +1162,7 @@
         }
         return act(async () => {
           const r = await MB.api("POST", "/api/mcp-stdio", { name, command, args, env, bot, preset: sheet.stdioPreset || null });
+          if (r?.plugins?.catalog) data = r.plugins;
           await loadStdio();
           clearVals("data-stdioform");
           if (sheet) { sheet.envRows = null; sheet.stdioPreset = null; sheet.key = r.id; }

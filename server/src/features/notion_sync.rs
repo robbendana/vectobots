@@ -232,19 +232,26 @@ async fn pull_api(State(app): State<AppState>, Extension(caller): Extension<Call
         let rhash = sha256_hex(&content);
         let ts = now();
         let outcome = app.db.with(|c| {
-            let cur: Option<(String, String)> = c
-                .query_row("SELECT local_hash, last_synced_hash FROM notion_sync_pages WHERE page_id = ?", [&pid], |r| Ok((r.get(0)?, r.get(1)?)))
+            let cur: Option<(String, String, String)> = c
+                .query_row("SELECT local_hash, last_synced_hash, remote_hash FROM notion_sync_pages WHERE page_id = ?", [&pid], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
                 .optional().unwrap_or(None);
             match cur {
-                Some((lhash, synced_h)) if lhash != synced_h && rhash != synced_h && lhash != rhash => {
+                Some((lhash, synced_h, old_rhash)) if lhash != synced_h && rhash != old_rhash && lhash != rhash => {
                     let _ = c.execute(
                         "UPDATE notion_sync_pages SET title = ?, remote_hash = ?, remote_edited_at = ?, pending_remote_content = ?, status = 'conflict', updated_at = ? WHERE page_id = ?",
                         params![title, rhash, edited, content, ts, pid],
                     );
                     "conflict"
                 }
-                Some((lhash, synced_h)) if lhash != synced_h && rhash == synced_h => {
+                Some((lhash, synced_h, _)) if lhash != synced_h && rhash == synced_h => {
                     // Keep dirty local state intact so a subsequent remote change triggers conflict detection.
+                    let _ = c.execute(
+                        "UPDATE notion_sync_pages SET role = ?, title = ?, remote_edited_at = ?, status = 'local_dirty', updated_at = ? WHERE page_id = ?",
+                        params![role, title, edited, ts, pid],
+                    );
+                    "local_dirty"
+                }
+                Some((lhash, synced_h, old_rhash)) if lhash != synced_h && rhash == old_rhash => {
                     let _ = c.execute(
                         "UPDATE notion_sync_pages SET role = ?, title = ?, remote_edited_at = ?, status = 'local_dirty', updated_at = ? WHERE page_id = ?",
                         params![role, title, edited, ts, pid],
@@ -274,6 +281,7 @@ async fn pull_api(State(app): State<AppState>, Extension(caller): Extension<Call
                 if let Some(bot_id) = primary_bot_id(&app) {
                     let q = json!({
                         "approval": true,
+                        "detached": true,
                         "title": format!("Notion sync conflict: {title}"),
                         "detail": "Both local living memory and the Notion page changed since your last sync. Choose which copy wins before overwriting.",
                         "options": ["Keep local (queue sync)", "Keep Notion"],

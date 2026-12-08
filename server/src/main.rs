@@ -1372,7 +1372,8 @@ async fn update_bot(State(app): State<AppState>, axum::Extension(caller): axum::
     }
     let old_provider = providers::of(bot.provider.as_deref(), &bot.harness).map(|x| x.id.clone());
     let new_provider = p.provider.as_ref().map(|np| providers::of(np.as_deref(), p.harness.as_deref().unwrap_or(&bot.harness)).map(|x| x.id.clone()));
-    if p.harness.as_ref().is_some_and(|h| *h != bot.harness) || new_provider.as_ref().is_some_and(|np| *np != old_provider) {
+    let switched = p.harness.as_ref().is_some_and(|h| *h != bot.harness) || new_provider.as_ref().is_some_and(|np| *np != old_provider);
+    if switched {
         // Sessions don't carry across harnesses or providers (each keeps its own
         // conversation format). Memory files do. Models differ too, so reset them.
         p.session_id = Some(None);
@@ -1396,6 +1397,21 @@ async fn update_bot(State(app): State<AppState>, axum::Extension(caller): axum::
         }
     }
     app.db.update_bot(&id, p);
+    if switched {
+        let solo_room = format!("solo_{id}");
+        let at = db::now();
+        let cleared = app.db.with(|c| {
+            c.execute(
+                "UPDATE room_pieces SET state = 'done', ev_state = 'done', finished_at = COALESCE(finished_at, ?), stop_reason = NULL, resumes_at = NULL, updated_at = ? WHERE room_id = ? AND owner_bot = ? AND state = 'stopped' AND stop_reason IN ('limit', 'error')",
+                rusqlite::params![at, at, solo_room, id],
+            )
+            .unwrap_or(0)
+        });
+        if cleared > 0 {
+            features::jobs::reconcile(&app, &solo_room);
+            app.send(json!({ "type": "room", "roomId": solo_room }));
+        }
+    }
     app.push_bot(&id);
     Ok(Json(app.bot_view(&need_bot(&app, &id)?)))
 }
@@ -1989,8 +2005,8 @@ async fn plugin_app(State(app): State<AppState>, axum::Extension(caller): axum::
 /// The web app's own address, for the sign-in redirect. PUBLIC_URL wins; otherwise the
 /// address the browser says it is on.
 fn public_origin(v: &Value) -> Result<String, ApiError> {
-    if let Ok(u) = std::env::var("PUBLIC_URL") {
-        return Ok(u.trim_end_matches('/').to_string());
+    if let Some(u) = std::env::var("PUBLIC_URL").ok().map(|s| s.trim().trim_end_matches('/').to_string()).filter(|s| !s.is_empty()) {
+        return Ok(u);
     }
     let o = v["origin"].as_str().unwrap_or("").trim_end_matches('/');
     let ok = (o.starts_with("https://") || o.starts_with("http://localhost") || o.starts_with("http://127.0.0.1")) && !o.contains(char::is_whitespace) && !o[8..].contains('/');

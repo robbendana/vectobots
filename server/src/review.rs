@@ -136,7 +136,7 @@ pub(super) const SECRET_PATHS: &[&str] = &[
     "SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "CREDENTIALS_DIRECTORY", "app.sqlite", "license/", "/data/license", "license/key",
     "license/pass.json", "license/install.json", "license/switches.json", "passwords.sqlite", "github.sqlite", "vault_key",
     "vault.key", "VAULT_KEY", "VAULT_KEY_FILE", ".claude/settings", ".claude.json", "managed-settings", "disableAllHooks",
-    "BOT_TOKEN", "mcp-headers", "plugins.json", "plugins.secrets", "plugins_key", "shared-logins.json", "screens/logins-",
+    "BOT_TOKEN", "mcp-headers", "mcp-bridge", "plugins.json", "plugins.secrets", "plugins_key", "shared-logins.json", "screens/logins-",
     ".claude/.credentials", ".codex/auth", ".codex/config", ".codex/hooks", ".agents/hooks", ".agents/mcp_config", ".agents/plugins",
     ".gemini/config", ".gemini/antigravity-cli", ".gemini/antigravity", ".gemini/antigravity-ide", ".config/antigravity",
     "plugin-secrets.json", "requirements.toml", "providers.json", "ANTHROPIC_AUTH_TOKEN",
