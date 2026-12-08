@@ -7,7 +7,7 @@ module.exports = (t, H) => {
     const page = await newPage("desktop");
     await H.openApp(page);
     await page.evaluate(() => MB.memory.show("shared"));
-    await page.waitForSelector("#lm-card #lm-form", { timeout: 15000 });
+    await page.waitForSelector('#lm-card[data-lm-ready="1"] #lm-form', { timeout: 15000 });
 
     // 1. Register Notion Index right in UI (#ns-register-form) and create Decision Record + Entity Note.
     await page.locator('#ns-register-form input[name="pageId"]').fill("idx-r8");
@@ -22,6 +22,7 @@ module.exports = (t, H) => {
     await page.waitForSelector('#lm-card [data-lm-id]', { timeout: 10000 });
 
     await page.locator('[data-lm-kind="entity"]').click();
+    await page.waitForSelector('[data-lm-kind="entity"][aria-selected="true"]', { timeout: 10000 });
     await page.locator('#lm-form input[name="title"]').fill("Notion Shared Memory");
     await page.locator('#lm-form input[name="summary"]').fill("Canonical operating layer.");
     await page.locator('#lm-form button[type="submit"]').click();

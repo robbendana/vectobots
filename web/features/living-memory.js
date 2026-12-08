@@ -100,7 +100,7 @@
     const activeSlugs = (lv.records || []).filter((r) => r.status === "active").slice(0, 5).map((r) => r.slug);
 
     return `
-      <section class="d-card mem-card" id="lm-card">
+      <section class="d-card mem-card" id="lm-card" data-lm-ready="${state.living && state.notion ? "1" : "0"}" data-lm-active-kind="${esc(state.lmKind)}">
         <div class="mb-card-head">
           <span>Living memory</span>
           <span class="spacer"></span>
@@ -194,7 +194,39 @@
 
   function draw() {
     if (!state.host) return;
-    state.host.innerHTML = state.scope === "shared" ? renderShared() : renderBot();
+    const shared = state.scope === "shared";
+    const prevKind = shared ? state.host.querySelector("#lm-card")?.dataset.lmActiveKind : null;
+    const activeEl = document.activeElement && state.host.contains(document.activeElement) ? document.activeElement : null;
+    const activeForm = activeEl?.closest("form")?.id || null;
+    const activeName = activeEl?.getAttribute("name") || null;
+    const snap = (id, fields) => {
+      const form = state.host.querySelector(`#${id}`);
+      if (!form) return null;
+      const vals = {};
+      for (const n of fields) {
+        const v = form.querySelector(`[name="${n}"]`)?.value;
+        if (v) vals[n] = v;
+      }
+      return Object.keys(vals).length ? vals : null;
+    };
+    const nsDraft = shared ? snap("ns-register-form", ["pageId", "title"]) : null;
+    const lmDraft = shared ? snap("lm-form", ["title", "summary", "rationale"]) : null;
+    state.host.innerHTML = shared ? renderShared() : renderBot();
+    const restore = (id, vals) => {
+      const form = vals && state.host.querySelector(`#${id}`);
+      if (!form) return;
+      for (const [n, v] of Object.entries(vals)) {
+        const inp = form.querySelector(`[name="${n}"]`);
+        if (inp) inp.value = v;
+      }
+    };
+    restore("ns-register-form", nsDraft);
+    if (prevKind === state.lmKind) restore("lm-form", lmDraft);
+    if (activeForm && activeName) {
+      const form = Array.from(state.host.querySelectorAll("form")).find((f) => f.id === activeForm);
+      const inp = form && Array.from(form.elements).find((el) => el.name === activeName);
+      inp?.focus?.({ preventScroll: true });
+    }
   }
 
   async function onHostClick(e) {
@@ -302,6 +334,7 @@
           pages: [{ pageId, role: "index", title, content: `# ${title}\nRegistered Notion Index snapshot.` }],
         });
         MB.toast("Notion Index registered.");
+        nf.reset();
         await refresh();
       } catch (err) { apiErr(err); }
       return;
@@ -319,6 +352,7 @@
     try {
       await MB.api("POST", "/api/living-memory", { kind: state.lmKind, title, summary, rationale });
       MB.toast("Saved.");
+      f.reset();
       await refresh();
     } catch (err) { apiErr(err); }
   }
