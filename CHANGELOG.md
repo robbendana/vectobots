@@ -2,6 +2,22 @@
 
 Format: one entry per accepted release. Newest first.
 
+## [v0.1.2] - 2026-12-09
+
+_Verified across `1,854` Rust workspace tests (`0` failed, `4` ignored), `cargo check -p botd --features saas --tests --locked`, `213` static-checked JS files, `4,259` EN/ES translation keys (+ i18n unit checks), `960` files `0` privacy-check findings, `78` sober-corner selectors + `43/43` targeted/pills Playwright E2E checks (`0` failed, including 412x915 tap-target audit), and `4/4` EN/ES desktop/phone axe accessibility checks (`0` violations, `0` overflow)._
+
+### Added
+- **Unified 3-Mode Permission Architecture ([ADR 0012](docs/adr/0012-unified-permission-modes.md)):** Replaced fragmented approval toggles with a single monotonic policy (`Guarded`, `Balanced`, `Full Auto`) accessible directly inside the chat prompt box (`#perm-btn` on desktop and mobile) as well as Bot Details and Settings -> Rules (`PUT /api/settings`, `PATCH /api/bots/{id}`), while keeping `"Never allow"` block rules, App access ceilings, seat isolation, and Vault/secret guards active across every mode.
+- **Gemini / Antigravity Subscription Tracking:** Polls live `agy usage --json` 5-hour and weekly quota windows into `account_limits`, renders Gemini plan progress tiles in Costs and mobile spend cards, estimates API-equivalent value covered by subscriptions in `usage.rs`, and surfaces active quota windows to Antigravity Bots.
+- **Mobile Vertical Virtual Screen & Native Phone Keyboard Bar:** Automatically launches virtual screens in portrait stance (`720x1280` 9:16) on phones and landscape (`1280x800`) on desktops with a live **Phone view / Desktop view** toggle (`POST /api/bots/{id}/screen/orientation`), plus a touch-friendly keyboard bar (`#screen-kbd`) backed by `POST /api/bots/{id}/screen/input` using X11 XTest with Unicode/Shift keysym support.
+- **Next Milestone Proposal ([ADR 0013](docs/adr/0013-universal-live-voice-proposal.md)):** Documented proposed universal live-voice architecture (Gemini Live, OpenAI Realtime, xAI Realtime BYO keys strictly single-brain routed, plus streamlined zero-key local fallback) for `v0.1.3`.
+
+### Fixed
+- **Antigravity Combined Model IDs & `--effort` Removal:** Stopped emitting `--effort` on `agy` runs and voice prewarm (`Adapter::supports_effort() -> false`, rejecting `--effort` in `scripts/fake-agy`), cleared legacy persisted `effort` values for Antigravity Bots on server startup and updates, exposed `supportsEffort` on `/api/providers`, and hid the redundant Effort picker on Antigravity Bots.
+- **Voice v2 Live Call Face, Glow & Minimized Dock:** Exposed `window.MB = MB` in `web/app.js` without clobbering it in `voice-v2.js`, restored animated SVG Bot faces (`big: true`), resolved Bot temper (`MB.temperOf`), normalized unitless `--g` voice glow on `.vc`, wired Thinking/Working states, prevented `voicetalk.js` from resetting `.vt-ring` DOM every 500ms, and kept mobile user-gesture activation across cached `v2Status`.
+- **Antigravity Headless Tool Execution & MCP Schema Isolation:** Passed `--dangerously-skip-permissions` to `agy` while keeping `PreToolUse` (`botctl review --format agy`) authoritative on every call, isolated per-Bot `agy-home/.gemini/antigravity-cli/{mcp,brain,conversations,log}` directories, allowed safe read-only `Read` access on generated MCP schemas and brain artifacts while keeping tokens/settings locked down, normalized eager `mcp_<server>_<tool>` calls via `BOT_MCP_SERVERS`, and mapped `enter_plan_mode`/`exit_plan_mode`/UI state calls to `TodoWrite`.
+- **Subscription Connector Inheritance Visibility & Defaults:** Defaulted subscription connector inheritance ON for live subscription Bots (`inherit_apps`), and surfaced server-installed Antigravity marketplace plugins (`agyPlugins`) in Apps -> AI Plan Apps with clear per-machine vs. shared VectoBots Apps guidance.
+
 ## [v0.1.1] - 2026-12-08
 
 _Verified across `1,849` Rust workspace tests (`0` failed, `4` ignored), `cargo check --features saas`, `213` static-checked JS files, `4,220` EN/ES translation keys, `0` privacy-check findings (`953` files), and live single-host Linux server proofs (`botctl mcp-bridge` + Antigravity/Codex MCP tools, Xvfb screen startup, and startup job settlement)._

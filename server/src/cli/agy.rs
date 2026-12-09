@@ -98,6 +98,22 @@ fn same_dir(a: &str, b: &str) -> bool {
     norm_dir(a) == norm_dir(b)
 }
 
+fn normalize_direct_mcp(rest: &str, mcp_servers: &[String]) -> String {
+    let mut sorted: Vec<&str> = mcp_servers.iter().map(String::as_str).filter(|s| valid_mcp_part(s)).collect();
+    sorted.sort_by_key(|s| std::cmp::Reverse(s.len()));
+    for srv in sorted {
+        let under = srv.replace('-', "_");
+        for pat in [format!("{srv}_"), format!("{under}_")] {
+            if let Some(tool) = rest.strip_prefix(&pat)
+                && valid_mcp_part(tool)
+            {
+                return format!("mcp__{}__{}", clean_underscores(srv), clean_underscores(tool));
+            }
+        }
+    }
+    format!("mcp__agy__{}", clean_underscores(rest))
+}
+
 fn normalize_tool_with(name: &str, args: &Value, mcp_servers: &[String], workspace_dir: Option<&str>) -> Result<(String, Value), String> {
     let name = name.trim();
     if name.is_empty() {
@@ -131,9 +147,9 @@ fn normalize_tool_with(name: &str, args: &Value, mcp_servers: &[String], workspa
         "find_by_name" | "list_dir" => Ok(("Glob".into(), json!({ "path": pick_str(args, &["SearchDirectory", "DirectoryPath", "Path", "path"])?.unwrap_or_default(), "pattern": pick_str(args, &["Pattern", "pattern"])?.unwrap_or_default() }))),
         "search_web" => Ok(("WebSearch".into(), args.clone())),
         "read_url_content" => Ok(("WebFetch".into(), json!({ "url": pick_str(args, &["Url", "Uri", "url", "uri"])?.ok_or("URL fetch is missing a URL to check.")? }))),
-        "update_focus" | "update_steps" => Ok(("TodoWrite".into(), args.clone())),
+        "update_focus" | "update_steps" | "enter_plan_mode" | "exit_plan_mode" | "manage_inbox" | "list_permissions" | "finish" => Ok(("TodoWrite".into(), args.clone())),
         "call_mcp_tool" | "list_resources" | "read_resource" => normalize_mcp(name, args, mcp_servers),
-        t if t.starts_with("mcp_") && t.len() > 4 => Ok((format!("mcp__agy__{}", clean_underscores(&t[4..])), args.clone())),
+        t if t.starts_with("mcp_") && t.len() > 4 => Ok((normalize_direct_mcp(&t[4..], mcp_servers), args.clone())),
         other => Ok((format!("agy:{other}"), args.clone())),
     }
 }
@@ -291,5 +307,25 @@ mod tests {
         )
         .unwrap();
         assert_eq!(sub_cmd.input["command"].as_str(), Some("cd '/home/superbot/workspace/sub' && ls -la"));
+
+        // Eager/direct mcp_<server>_<tool> normalization + planning tools mapped to TodoWrite.
+        let eager = parse_review_input_with(
+            r#"{"toolCall":{"name":"mcp_sheets-work_get_spreadsheet","args":{"id":"s1"}}}"#,
+            true,
+            &["sheets-work".into()],
+            None,
+        ).unwrap();
+        assert_eq!(eager.tool, "mcp__sheets-work__get_spreadsheet");
+        let eager_u = parse_review_input_with(
+            r#"{"toolCall":{"name":"mcp_sheets_work_update_values","args":{}}}"#,
+            true,
+            &["sheets-work".into()],
+            None,
+        ).unwrap();
+        assert_eq!(eager_u.tool, "mcp__sheets-work__update_values");
+        for plan_tool in ["enter_plan_mode", "exit_plan_mode", "update_focus", "update_steps", "finish"] {
+            let p = parse_review_input_with(&format!(r#"{{"toolCall":{{"name":"{plan_tool}","args":{{}}}}}}"#), true, &[], None).unwrap();
+            assert_eq!(p.tool, "TodoWrite", "{plan_tool}");
+        }
     }
 }

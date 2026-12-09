@@ -15,6 +15,8 @@ const ROUND = [
   ["features/code-hood.css", ".ch-sw i::after", "switch knob"], ["features/code-parts.css", ".cp-sw i::after", "switch knob"],
   ["features/code.css", ".vx-dot", "status dot"], ["features/code-parts.css", ".kx-dot", "status dot"], ["features/code.css", ".vx-radio", "radio mark, not a button"], ["features/code.css", ".vx-opt[aria-checked=\"true\"] .vx-radio::after", "radio mark, not a button"], ["features/code.css", ".vx-noface", "a Bot's picture"],
   ["features/code.css", ".vx-stdot", "step number mark, not tapped"], ["features/proactive.css", ".pa-dot", "radio mark, not a button"], ["features/updates.css", ".up-mark", "status mark, not tapped"],
+  ["features/rules.css", ".rl-mode-dot", "radio mark, not a button"], ["features/rules.css", ".rl-mode.on .rl-mode-dot::after", "radio mark, not a button"],
+  ["styles.css", ".pm-dot", "radio mark, not a button"], ["styles.css", ".pm-opt.on .pm-dot::after", "radio mark, not a button"],
   ["seat.css", ".sp-face", "a person's picture"], ["setup/setup.css", ".dot", "status dot"],
   ["styles.css", ":root", "tokens: --r-full is the one pill token, used only by the round list"],
   ["styles.css", ".live-dot", "status dot"], ["styles.css", ".spin", "spinner"], ["styles.css", ".wk-dot", "status dot"],

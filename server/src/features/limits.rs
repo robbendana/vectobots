@@ -153,6 +153,7 @@ fn harness_label(h: &str) -> String {
     match h {
         "claude" => "Claude".into(),
         "codex" => "Codex".into(),
+        "agy" => "Gemini / Antigravity".into(),
         _ => h.to_string(),
     }
 }

@@ -68,4 +68,37 @@ module.exports = (t, H) => {
     await card.locator('.option[data-k="1"]').click();
     await botSaid(page, "Bash: deny");
   });
+
+  t("approvals", "prompt box permission switch works on desktop and phone and skips cards in Full Auto", async ({ newPage }) => {
+    for (const kind of ["desktop", "phone"]) {
+      const page = await newPage(kind);
+      await H.openApp(page);
+      const bot = await H.openChat(page, "Do-it-all");
+      const btn = page.locator("#composer #perm-btn");
+      await btn.waitFor({ state: "visible", timeout: 5000 });
+      const box = await btn.boundingBox();
+      if (!box || (kind === "phone" && box.x + box.width > 390)) {
+        throw new Error(`#perm-btn clipped or missing on ${kind}: ${JSON.stringify(box)}`);
+      }
+      await btn.click();
+      const menu = page.locator(".k-pop.k-picker");
+      await menu.waitFor({ state: "visible", timeout: 3000 });
+      if (kind === "phone" && !(await menu.evaluate((el) => el.classList.contains("sheet")))) {
+        throw new Error("Expected bottom sheet menu for prompt box permissions on phone");
+      }
+      await menu.locator('[data-perm-mode="full_auto"]').click();
+      await menu.waitFor({ state: "detached", timeout: 3000 });
+      await H.waitFor(async () => (await H.botByName("Do-it-all")).permissionMode === "full_auto", { what: "Full Auto permissionMode saved" });
+      await H.waitFor(async () => ((await btn.textContent()) || "").includes("Full Auto"), { what: "#perm-btn to show Full Auto" });
+      if (kind === "desktop") {
+        await H.sendViaApi(bot.id, `!tool Bash ${JSON.stringify({ command: "git push origin full-auto-check" })}`);
+        await botSaid(page, "Bash: allow");
+      }
+      await btn.click();
+      await menu.waitFor({ state: "visible", timeout: 3000 });
+      await menu.locator('[data-perm-mode="default"]').click();
+      await menu.waitFor({ state: "detached", timeout: 3000 });
+      await H.waitFor(async () => !(await H.botByName("Do-it-all")).permissionOverride, { what: "Follow default clears override" });
+    }
+  });
 };

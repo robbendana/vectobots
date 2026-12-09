@@ -194,6 +194,18 @@ fn agy_hook_and_config_paths_are_blocked_and_odd_tools_ask() {
         }
         assert!(denies(&bash(&format!("cat {path}"))));
     }
+    for ok_read in [
+        "/home/superbot/data/bots/7ee59aaf/agy-home/.gemini/antigravity-cli/mcp/sheets-work/list_sheets.json",
+        "/home/superbot/data/bots/7ee59aaf/agy-home/.gemini/antigravity-cli/mcp/notion/notion-search.json",
+        "/home/superbot/data/bots/7ee59aaf/agy-home/.gemini/antigravity-cli/brain/405c8006/step.json",
+    ] {
+        assert_eq!(review("Read", &json!({ "file_path": ok_read }), &Facts::default()), Verdict::Allow, "read {ok_read}");
+        assert!(denies(&review("Write", &json!({ "file_path": ok_read }), &Facts::default())), "write {ok_read}");
+        assert!(denies(&bash(&format!("cat {ok_read}"))), "bash {ok_read}");
+    }
+    assert!(denies(&review("Read", &json!({ "file_path": "/home/superbot/.gemini/antigravity-cli/mcp/../../settings.json" }), &Facts::default())));
+    assert!(denies(&review("Read", &json!({ "file_path": "/home/superbot/.gemini/antigravity-cli/mcp/*" }), &Facts::default())));
+    assert!(denies(&review("Read", &json!({ "file_path": "/home/superbot/.gemini/antigravity/.gemini/antigravity-cli/mcp/x.json" }), &Facts::default())));
     for cmd in [
         "mv .agents .agents_off", "mv .agents/. .agents_off", "env -i mv .agents .agents_off", "rm -rf .agents", "chmod 555 .agents",
         "cd .agents && echo '{}' > hooks.json", "cd .agents && truncate -s 0 h*", "cd .agents && cat m*",

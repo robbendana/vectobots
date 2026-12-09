@@ -551,8 +551,12 @@ pub fn models(p: &Provider) -> Vec<ModelOption> {
     if p.models.is_empty() {
         return crate::adapters::models(&p.harness);
     }
-    // Claude Code's effort levels work on these endpoints too.
-    let efforts: Vec<String> = ["low", "medium", "high", "xhigh", "max"].map(String::from).into();
+    // Only harnesses that accept a separate `--effort` flag offer effort levels.
+    let efforts: Vec<String> = if crate::adapters::supports_effort(&p.harness) {
+        ["low", "medium", "high", "xhigh", "max"].map(String::from).into()
+    } else {
+        vec![]
+    };
     p.models
         .iter()
         .map(|m| ModelOption { id: m.id.clone(), label: m.label.clone(), efforts: efforts.clone(), aliases: vec![] })
@@ -654,6 +658,45 @@ fn is_peak(o: &OffPeak, at_ms: i64) -> bool {
         return false;
     }
     o.peak_hours_utc.iter().any(|[a, b]| (*a..*b).contains(&t.hour()))
+}
+
+/// API-equivalent cost estimate (USD) for subscription runs whose CLI does not report a dollar figure.
+/// Used only to display estimated value covered by plans on Costs, never counted as paid API spend.
+pub fn estimate_plan_cost(harness: &str, model: Option<&str>, input_tokens: u64, output_tokens: u64, cache_read_tokens: u64) -> Option<f64> {
+    if input_tokens == 0 && output_tokens == 0 {
+        return None;
+    }
+    let m = model.unwrap_or("").trim().to_ascii_lowercase();
+    let (in_rate, cache_rate, out_rate) = if harness == "agy" || m.starts_with("gemini") {
+        if m.contains("hydrogen") || m.contains("flash") || m.contains("lite") {
+            (0.30, 0.075, 2.50)
+        } else if m.contains("carbon") || m.contains("pro") || m.contains("orchestrator") {
+            (1.25, 0.31, 10.0)
+        } else {
+            (2.00, 0.50, 12.0)
+        }
+    } else if harness == "codex" || m.starts_with("gpt-") {
+        if m.contains("terra") || m.contains("mini") || m.contains("nano") {
+            (0.40, 0.10, 1.60)
+        } else if m.contains("astra") || m.contains("pro") {
+            (10.0, 2.50, 40.0)
+        } else {
+            (2.50, 0.625, 10.0)
+        }
+    } else if harness == "claude" || m.starts_with("claude") {
+        if m.contains("opus") {
+            (15.0, 1.50, 75.0)
+        } else if m.contains("haiku") {
+            (0.80, 0.08, 4.00)
+        } else {
+            (3.00, 0.30, 15.0)
+        }
+    } else {
+        return None;
+    };
+    let fresh = input_tokens.saturating_sub(cache_read_tokens) as f64;
+    let usd = (fresh * in_rate + cache_read_tokens as f64 * cache_rate + output_tokens as f64 * out_rate) / 1_000_000.0;
+    Some(usd)
 }
 
 /// The default model for a run when the Bot has none: needed for endpoints that

@@ -100,19 +100,24 @@ impl Feature for F {
             .route("/rules/preview", routing::post(preview))
             .route("/rules/{id}", routing::put(update).delete(remove))
     }
-    fn prompt(&self, app: &App, _bot: &Bot) -> Option<String> {
-        if super::settings::auto_mode(app) {
-            return Some(
-                "## Approvals (auto mode)\n\
+    fn prompt(&self, app: &App, bot: &Bot) -> Option<String> {
+        match super::settings::bot_permission_mode(app, &bot.id) {
+            super::settings::PermissionMode::FullAuto => Some(
+                "## Approvals (Full Auto mode)\n\
+You have Full Auto approval for this Bot: proceed directly without waiting for confirmation cards. Owner block rules, connected app level limits, and built-in password/safety checks still apply; if refused, report in one line."
+                    .to_string(),
+            ),
+            super::settings::PermissionMode::Balanced => Some(
+                "## Approvals (Balanced mode)\n\
 Ask owner only for: spending money, sending as owner, one-time codes (saved logins are OK), permanent deletes of owner items, and acting in financial apps. If refused, stop and say what you wanted in one line (`botctl rules check \"<cmd>\"` previews)."
                     .to_string(),
-            );
-        }
-        Some(
-            "## Approvals\n\
+            ),
+            super::settings::PermissionMode::Guarded => Some(
+                "## Approvals (Guarded mode)\n\
 Ask OK before external sends, public posts, paying, going live, deletes, pushing code (never push main directly), or connected tool edits; if refused, report in one line. Check with `botctl rules` / `botctl rules check \"<cmd>\"`."
-                .to_string(),
-        )
+                    .to_string(),
+            ),
+        }
     }
     fn on_run_finished(&self, _app: &App, bot_id: &str, _s: &RunSummary) {
         denied().retain(|(b, _, _)| b != bot_id);
@@ -674,9 +679,10 @@ pub async fn decide_at(app: &App, bot: &Bot, tool: &str, input: &Value, facts: &
     let detail = if action.kind == "skill_save" { super::skills::preview(tool, input) } else { detail };
     // Timeline lines say what and, for a shell command, which command.
     let line = |w: &str| if tool == "Bash" { format!("{w}: {}", detail.chars().take(160).collect::<String>()) } else { w.to_string() };
-    // AUTO MODE: the owner's one mode. A seat's Bots never get it (they ask as before).
-    let auto = super::settings::auto_mode(app) && !super::seats::in_seat_run(app, &bot.id);
-    if auto && let Some(why) = auto_financial(&action) {
+    let mode = super::settings::bot_permission_mode(app, &bot.id);
+    if mode == super::settings::PermissionMode::Balanced
+        && let Some(why) = auto_financial(&action)
+    {
         println!("Review: blocked {} ({tool}): financial app", bot.name);
         activity::log(app, Some(&bot.id), "blocked", &format!("Blocked: {}", line(&what)), Some("Financial apps: look, never act"), None);
         return json!({ "decision": "deny", "reason": why });
@@ -687,9 +693,17 @@ pub async fn decide_at(app: &App, bot: &Bot, tool: &str, input: &Value, facts: &
     if let Some(id) = res.rule() {
         bump_hit(app, id);
     }
-    // AUTO MODE: with no rule of the owner's in play, anything outside the five exceptions just goes ahead, noted on the timeline.
+    if mode == super::settings::PermissionMode::FullAuto && matches!(&res, Res::Ask { .. }) {
+        activity::log(app, Some(&bot.id), "allowed", &format!("Full Auto: {}", line(&what)), Some("Full Auto mode"), None);
+        return json!({ "decision": "allow", "reason": "Allowed (Full Auto mode)." });
+    }
+    // BALANCED MODE: with no rule of the owner's in play, routine work goes ahead, noted on the timeline. "Never" actions still pause.
     let owner_rule_on_a_part = action.parts().iter().any(|p| best_rule(&rules, &bot.id, p).is_some());
-    if auto && !owner_rule_on_a_part && matches!(&res, Res::Ask { rule: None, label, .. } if !label.starts_with("Built-in: you said no")) && auto_allows(app, tool, &action) {
+    if mode == super::settings::PermissionMode::Balanced
+        && !owner_rule_on_a_part
+        && matches!(&res, Res::Ask { rule: None, label, .. } if !label.starts_with("Built-in: you said no"))
+        && auto_allows(app, tool, &action)
+    {
         activity::log(app, Some(&bot.id), "allowed", &format!("Auto: {}", line(&what)), Some("Auto mode"), None);
         return json!({ "decision": "allow", "reason": "Allowed (auto mode)." });
     }
@@ -944,10 +958,16 @@ fn grants_json(app: &App, now: i64) -> Value {
     json!(out)
 }
 
-/// `GET /api/rules`: the rules (as sentences), the never-list, the kinds, and live batch grants.
+/// `GET /api/rules`: the rules (as sentences), the never-list, the kinds, live batch grants, and permission mode.
 async fn list(State(app): State<AppState>) -> ApiRes {
     let rules: Vec<Value> = all_rules(&app).iter().map(|r| rule_json(&app, r)).collect();
-    Ok(Json(json!({ "rules": rules, "never": never_json(), "kinds": kinds_json(), "grants": grants_json(&app, clock()) })))
+    Ok(Json(json!({
+        "rules": rules,
+        "never": never_json(),
+        "kinds": kinds_json(),
+        "grants": grants_json(&app, clock()),
+        "permissionMode": super::settings::permission_mode(&app).as_str(),
+    })))
 }
 
 /// `GET /api/rules/built-in` (user only): the reply rules every Bot is given (BOT.md), to read, not to edit.
@@ -1091,9 +1111,13 @@ pub fn preview_for(app: &App, bot: &Bot, tool: &str, input: &Value, facts: &Valu
         review::Verdict::Allow => json!({ "decision": "allow", "rule": "No approval needed", "summary": "Nothing here needs approval." }),
         review::Verdict::Deny(why) => json!({ "decision": "block", "rule": "Built-in safety check", "summary": why }),
         review::Verdict::Ask(action) => {
+            let mode = super::settings::bot_permission_mode(app, &bot.id);
             let rules = all_rules(app);
             let res = resolve(&rules, &bot.id, &action, now, false);
-            if super::settings::auto_mode(app) {
+            if mode == super::settings::PermissionMode::FullAuto && matches!(&res, Res::Ask { .. }) {
+                return json!({ "decision": "allow", "rule": "Full Auto mode", "summary": action.summary, "kind": action.kind, "target": action.target });
+            }
+            if mode == super::settings::PermissionMode::Balanced {
                 if auto_financial(&action).is_some() {
                     return json!({ "decision": "block", "rule": "Financial apps: look, never act", "summary": action.summary, "kind": action.kind, "target": action.target });
                 }
@@ -2371,5 +2395,33 @@ mod tests {
         assert!(!r(403, &one, false), "a refusal with the permission held is not ours to explain");
         assert!(!r(200, &one, true) && !r(500, &one, true));
         assert!(!r(403, &["send_message".to_string()], true));
+    }
+
+    #[tokio::test]
+    async fn unified_permission_modes_work_globally_and_per_bot() {
+        let app = test_app();
+        let b1 = app.db.create_bot("One", "#fff", "waddle", "claude", None, true);
+        let b2 = app.db.create_bot_on("Two", "#fff", "bean", "agy", Some("antigravity-sub"), None, false);
+
+        // Balanced default lets routine changes go, blocks financial writes, asks on sends.
+        super::super::settings::set(&app, "permission_mode", "balanced");
+        assert_eq!(preview_for(&app, &b1, "mcp__notion__notion-update-page", &json!({}), &json!({}), 1_000)["decision"], "allow");
+        assert_eq!(preview_for(&app, &b1, "mcp__gmail__send_message", &json!({}), &json!({}), 1_000)["decision"], "ask");
+
+        // Guarded asks even on routine connected updates.
+        super::super::settings::set(&app, "permission_mode", "guarded");
+        assert_eq!(preview_for(&app, &b1, "mcp__notion__notion-update-page", &json!({}), &json!({}), 1_000)["decision"], "ask");
+
+        // Per-Bot Full Auto override allows sends with zero cards, yet still obeys Block rules and built-in secret guard!
+        super::super::settings::set(&app, &format!("permission_mode_{}", b2.id), "full_auto");
+        assert_eq!(decide_at(&app, &b2, "mcp__gmail__send_message", &json!({}), &json!({}), 1_000).await["decision"], "allow");
+        assert_eq!(decide_at(&app, &b2, "Read", &json!({ "file_path": "/home/superbot/.gemini/antigravity-cli/settings.json" }), &json!({}), 1_000).await["decision"], "deny");
+        app.db.with(|c| {
+            c.execute(
+                "INSERT INTO rules (bot_id, kind, target_pattern, decision, note, enabled, created_at) VALUES (?1, 'post_public', '*', 'block', '', 1, 1000)",
+                [&b2.id],
+            ).unwrap();
+        });
+        assert_eq!(decide_at(&app, &b2, "mcp__x__publish_post", &json!({}), &json!({}), 1_000).await["decision"], "deny");
     }
 }

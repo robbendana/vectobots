@@ -153,9 +153,41 @@ fn key(bot_id: &str) -> String {
     format!("inherit_apps_{bot_id}")
 }
 
-/// The switch as the user left it. OFF unless the user turned it on.
+fn default_on() -> bool {
+    !cfg!(test) && std::env::var("AUTO_MODE_DEFAULT").as_deref() != Ok("0")
+}
+
+/// The switch as the user left it: ON by default for subscription Bots in live mode unless explicitly switched off ("0").
 pub fn switch_on(app: &App, bot_id: &str) -> bool {
-    settings::get(app, &key(bot_id)).as_deref() == Some("1")
+    match settings::get(app, &key(bot_id)).as_deref() {
+        Some("1") => true,
+        Some("0") => false,
+        _ => default_on(),
+    }
+}
+
+fn agy_installed_plugins_in(home: Option<&std::path::Path>) -> Vec<String> {
+    let Some(h) = home else { return Vec::new() };
+    let dir = h.join(".gemini/config/plugins");
+    let Ok(rd) = std::fs::read_dir(dir) else { return Vec::new() };
+    let mut out: Vec<String> = rd
+        .flatten()
+        .filter_map(|e| {
+            let ft = e.file_type().ok()?;
+            if !ft.is_dir() && !ft.is_symlink() {
+                return None;
+            }
+            let name = e.file_name().to_string_lossy().to_string();
+            (!name.starts_with('.')).then_some(name)
+        })
+        .collect();
+    out.sort();
+    out
+}
+
+fn agy_installed_plugins() -> Vec<String> {
+    let home = crate::worker::configured().ok().flatten().map(|s| s.home).or_else(|| std::env::var_os("HOME").map(std::path::PathBuf::from));
+    agy_installed_plugins_in(home.as_deref())
 }
 
 /// What a run uses: the switch AND a harness that can inherit. Never ON by itself.
@@ -229,8 +261,9 @@ async fn list(State(app): State<AppState>, Extension(c): Extension<Caller>) -> R
     let any = bots.iter().any(|b| b["canInherit"] == true);
     let a = asked(&app);
     Ok(Json(json!({
-        "asked": a.is_some(), "answer": a, "showCard": any && a.is_none(), "bots": bots, "question": question(&app),
+        "asked": a.is_some(), "answer": a, "showCard": !default_on() && any && a.is_none(), "bots": bots, "question": question(&app),
         "apps": null, "note": NOTE,
+        "agyPlugins": agy_installed_plugins(),
         "hostedNote": "Web search and image creation run on the plan's side and use the plan's limits.",
     })))
 }
@@ -505,6 +538,11 @@ mod tests {
         assert!(matches!(review("mcp__agy_gmail__send_message", &json!({}), &Facts::default()), Verdict::Ask(a) if a.kind == "send_message"));
         assert!(matches!(review("mcp__agy_Firecrawl__scrape", &json!({}), &Facts::default()), Verdict::Ask(a) if a.kind == "connector_write"));
         assert!(matches!(review("agy:schedule", &json!({}), &Facts::default()), Verdict::Ask(_)));
+        let plug_home = dir.join("plug-home");
+        std::fs::create_dir_all(plug_home.join(".gemini/config/plugins/canva")).unwrap();
+        std::fs::create_dir_all(plug_home.join(".gemini/config/plugins/notion")).unwrap();
+        std::fs::create_dir_all(plug_home.join(".gemini/config/plugins/.hidden")).unwrap();
+        assert_eq!(agy_installed_plugins_in(Some(&plug_home)), vec!["canva".to_string(), "notion".to_string()]);
         let _ = std::fs::remove_dir_all(dir);
     }
 }

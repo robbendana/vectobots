@@ -213,7 +213,7 @@
   // A reading is only what the sign-in last reported, with the time it said it; a missing figure is "Not reported".
   const U = { lim: null, jobs: null, jobsFor: "" };
   const OLD_MS = 0; // every plan line says when it was last read, so a stale figure never looks current
-  const PLAN = { claude: "Claude plan", codex: "ChatGPT plan" };
+  const PLAN = { claude: "Claude plan", codex: "ChatGPT plan", agy: "Gemini plan" };
   async function loadLimits() {
     try { U.lim = await MB.api("GET", "/api/limits"); } catch { U.lim = null; }
     try { U.plans = (await MB.api("GET", `/api/usage?offset=${MB.work.tzMinutes()}`)).plans || []; } catch { U.plans = U.plans || []; }

@@ -638,6 +638,18 @@ select.s-select { min-height: 40px; height: 40px; padding: 0 24px 0 10px; font-s
 .model-bar option { background: var(--bg-2); color: var(--text); }
 .mb-div { width: 1px; height: 14px; background: var(--line-3); flex-shrink: 0; }
 .model-bar:has(#effort-select[hidden]) .mb-div { display: none; }
+/* Permission mode switch inside the prompt box: matches control height and crisp radius, highlights Full Auto in amber. */
+.perm-pill { display: inline-flex; align-items: center; gap: 5px; height: var(--c-h-s, 28px); min-width: 0; max-width: 14rem; margin-left: 4px; padding: 0 9px 0 8px;
+  border-radius: var(--r-c); border: 1px solid var(--line-2); background: var(--well, var(--bg-3)); color: var(--text-2);
+  font: 600 .8125rem/1 var(--font); cursor: pointer; white-space: nowrap; transition: background var(--fast), color var(--fast), border-color var(--fast); }
+.perm-pill[hidden] { display: none; }
+.perm-pill:hover, .perm-pill:focus-visible { background: var(--bg-4); color: var(--text); border-color: var(--line-3); }
+.perm-pill .perm-ico { width: 14px; height: 14px; flex-shrink: 0; color: var(--text-2); }
+.perm-pill .perm-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.perm-pill .perm-chev { width: 13px; height: 13px; flex-shrink: 0; color: var(--text-3); }
+.perm-pill[data-mode="balanced"] .perm-ico { color: var(--text); }
+.perm-pill[data-mode="full_auto"] { border-color: color-mix(in srgb, var(--signal, #e2a33c) 55%, var(--line-2)); color: var(--text); }
+.perm-pill[data-mode="full_auto"] .perm-ico { color: var(--signal, #e2a33c); }
 /* Phone only (see the phone rules): the same two choices as chips above the box, and the sheet a chip opens. */
 .model-chips { display: none; }
 .mp-back { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(4, 5, 7, .6); animation: fade 120ms ease-out both; }
@@ -696,6 +708,15 @@ select.s-select { min-height: 40px; height: 40px; padding: 0 24px 0 10px; font-s
 .about .ln-edit { height: 24px; padding: 0 2px; background: none; border-color: transparent; color: var(--text-3); font-weight: 400; }
 .about .ln-edit:hover { background: none; border-color: transparent; color: var(--text); }
 .details select { min-height: 32px; background-color: var(--bg-1); border: 1px solid var(--line-2); border-radius: var(--r-md); padding-left: 10px; font-size: .8125rem; outline: none; }
+.pm-list { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 2px; }
+.pm-opt { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-1); color: var(--text); text-align: left; cursor: pointer; transition: background var(--fast), border-color var(--fast); }
+.pm-opt:hover { background: var(--hover); border-color: var(--line-2); }
+.pm-opt.on { background: var(--bg-3); border-color: var(--bone); }
+.pm-dot { width: 14px; height: 14px; margin-top: 3px; flex: none; border-radius: 50%; border: 2px solid var(--line-3); box-sizing: border-box; position: relative; }
+.pm-opt.on .pm-dot { border-color: var(--bone); }
+.pm-opt.on .pm-dot::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--bone); }
+.pm-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-t { font-size: .8125rem; font-weight: 600; color: var(--text); }
 
 /* ---------- The Bot's screen: a sheet beside the chat, or big ---------- */
 .screen { background: var(--bg-1); }
@@ -715,6 +736,14 @@ select.s-select { min-height: 40px; height: 40px; padding: 0 24px 0 10px; font-s
 /* The picture. The ring says whose turn it is. */
 .screen-view { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--frame);
   box-shadow: 0 0 0 1px var(--line-2), 0 0 0 4px transparent; transition: box-shadow var(--slow); }
+.screen.portrait .screen-view { aspect-ratio: 9 / 16; max-width: min(100%, 420px); max-height: calc(100dvh - 230px); width: auto; margin: 0 auto; }
+.screen-kbd { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--bg-2); }
+.screen-kbd[hidden] { display: none; }
+.screen-kbd-form { display: flex; gap: 8px; align-items: center; }
+.screen-kbd-form .mb-input { flex: 1; min-width: 0; min-height: 44px; font-size: .9375rem; }
+.screen-kbd-form .mb-btn { min-height: 44px; flex-shrink: 0; }
+.screen-kbd-keys { display: flex; gap: 6px; }
+.screen-kbd-keys .mb-btn { flex: 1; min-height: 44px; padding: 0 8px; font-size: .8125rem; }
 .screen.working .screen-view { box-shadow: 0 0 0 1px color-mix(in srgb, var(--cv) 55%, transparent), 0 0 0 4px color-mix(in srgb, var(--cv) 10%, transparent); }
 .screen.hands .screen-view { box-shadow: 0 0 0 1px var(--signal-line), 0 0 0 4px var(--signal-soft); }
 .screen.mine .screen-view { box-shadow: 0 0 0 2px var(--you), 0 0 0 6px var(--you-soft); }
@@ -735,6 +764,7 @@ select.s-select { min-height: 40px; height: 40px; padding: 0 24px 0 10px; font-s
 .app.screen-big .screen-main { overflow: hidden; }
 .app.screen-big .mon-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
 .app.screen-big .screen-view, .app.screen-big .screen-banner { width: min(100%, 1600px, calc((100dvh - 230px) * 1.6)); }
+.app.screen-big .screen.portrait .screen-view { width: min(100%, calc((100dvh - 240px) * 0.5625)); max-width: min(100%, 460px); max-height: calc(100dvh - 240px); }
 .app.screen-big .steps-live { display: none; }
 .screen:fullscreen { background: var(--frame); border-radius: 0; border: 0; }
 .app.screen-big .screen:fullscreen { inset: 0; width: 100%; height: 100%; }
@@ -905,6 +935,8 @@ select.s-select { min-height: 40px; height: 40px; padding: 0 24px 0 10px; font-s
   .composer .send { width: 40px; height: 40px; margin: 2px 4px 2px 0; position: relative; }
   .composer .send::before { content: ""; position: absolute; inset: -4px; }
   .composer .model-bar { display: none; }
+  .composer .perm-pill { height: var(--c-h, 36px); max-width: 11.5rem; margin-left: 2px; padding: 0 10px 0 9px; font-size: .875rem; position: relative; }
+  .composer .perm-pill::before { content: ""; position: absolute; inset: -5px 0; }
   /* The model and effort as one quiet line of two chips, only while the box is focused (or a chip's sheet is open). It fades in; it never slides. */
   .composer-wrap:is(:has(#input:focus, .mc-chip:focus), .picking) .model-chips:not([hidden]) { display: flex; gap: 8px; padding: 0 0 8px; animation: fade 120ms ease-out both; }
   .mc-chip { min-height: 44px; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 10px 0 16px; border-radius: var(--r-c); border: 1px solid var(--line); background: transparent; color: var(--text-2); font: 600 .875rem/1.2 var(--font); }
@@ -939,6 +971,11 @@ select.s-select { min-height: 40px; height: 40px; padding: 0 24px 0 10px; font-s
   .app.screen-big .screen-main { overflow-y: auto; }
   .app.screen-big .mon-wrap { flex: none; justify-content: flex-start; padding: 6px; }
   .app.screen-big .screen-view, .app.screen-big .screen-banner { width: 100%; }
+  .app.screen-big .screen.portrait .screen-view { width: min(100%, calc(64dvh * 0.5625)); max-height: 64dvh; margin: 0 auto; }
+  .screen-kbd-form .mb-input { font-size: 1rem; min-height: 46px; }
+  .screen-kbd-form .mb-btn, .screen-kbd-keys .mb-btn { min-height: 46px; }
+  #screen-orient { padding: 0 8px; gap: 4px; width: auto; }
+  #screen-orient .sc-lbl { display: inline; font-size: .75rem; }
   .app.screen-big .steps-live { display: flex; }
   .screen-banner .mb-btn { display: none; }
   .screen-foot { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }

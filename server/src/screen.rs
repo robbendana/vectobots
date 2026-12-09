@@ -28,6 +28,8 @@ pub struct Screens {
 struct Screen {
     slot: u16,
     display_num: u16,
+    orientation: String,
+    size: String,
     token: String,
     used: Instant,
     home: PathBuf,
@@ -40,6 +42,8 @@ pub struct Info {
     pub bus: String,
     pub port: u16,
     pub token: String,
+    pub orientation: String,
+    pub size: String,
     /// The Bot's own folder: Desktop, Downloads, Documents, Projects.
     pub home: PathBuf,
 }
@@ -98,35 +102,66 @@ impl Screens {
             bus: format!("unix:path={}", self.run_dir.join(format!("bus-{n}")).display()),
             port: 6800 + n,
             token: s.token.clone(),
+            orientation: s.orientation.clone(),
+            size: s.size.clone(),
             home: s.home.clone(),
         }
     }
 
-    /// The Bot's screen, started if needed. When all are in use, the least recently
-    /// used screen of a Bot that isn't working is stopped. None if none can be.
+    fn size_for(&self, orientation: &str) -> String {
+        if orientation == "portrait" {
+            let (w, h) = self.size.split_once('x').and_then(|(a, b)| Some((a.parse::<u32>().ok()?, b.parse::<u32>().ok()?))).unwrap_or((1280, 800));
+            let long = w.max(h).clamp(960, 1600);
+            let short = (((long * 9) / 16) & !1).clamp(480, 900);
+            format!("{short}x{long}")
+        } else {
+            self.size.clone()
+        }
+    }
+
+    /// The Bot's screen, started if needed. Preserves its active orientation when already running.
     pub async fn ensure(&self, bot_id: &str, name: &str, busy: impl Fn(&str) -> bool) -> Option<Info> {
-        let (crashed, evicted, missing_slot) = {
+        self.ensure_oriented(bot_id, name, None, busy).await
+    }
+
+    /// The Bot's screen in the requested orientation (`"portrait"` or `"landscape"`).
+    /// Restarts the display cleanly if already running in the opposite orientation.
+    pub async fn ensure_oriented(&self, bot_id: &str, name: &str, orientation: Option<&str>, busy: impl Fn(&str) -> bool) -> Option<Info> {
+        let want = match orientation.map(str::trim) {
+            Some("portrait") => Some("portrait"),
+            Some("landscape") => Some("landscape"),
+            _ => None,
+        };
+        let (crashed, reorient, evicted, missing_slot) = {
             let mut live = self.live.lock().await;
             let mut crashed = None;
+            let mut reorient = None;
             if let Some(s) = live.get_mut(bot_id) {
                 if s.procs.iter_mut().all(|c| matches!(c.try_wait(), Ok(None))) {
-                    s.used = Instant::now();
-                    return Some(self.info(s));
+                    if want.is_none_or(|o| o == s.orientation) {
+                        s.used = Instant::now();
+                        return Some(self.info(s));
+                    }
+                    reorient = live.remove(bot_id);
+                } else {
+                    crashed = live.remove(bot_id); // something crashed: start over
                 }
-                crashed = live.remove(bot_id); // something crashed: start over
             }
             let mut evicted = None;
             let mut no_slot = false;
-            if live.len() >= self.max as usize {
+            if crashed.is_none() && reorient.is_none() && live.len() >= self.max as usize {
                 if let Some(victim) = live.iter().filter(|(id, _)| !busy(id)).min_by_key(|(_, s)| s.used).map(|(id, _)| id.clone()) {
                     evicted = live.remove(&victim).map(|s| (victim, s));
                 } else {
                     no_slot = true;
                 }
             }
-            (crashed, evicted, no_slot)
+            (crashed, reorient, evicted, no_slot)
         };
         if let Some(s) = crashed {
+            stop(bot_id, s).await;
+        }
+        if let Some(s) = reorient {
             stop(bot_id, s).await;
         }
         if let Some((victim, s)) = evicted {
@@ -136,10 +171,11 @@ impl Screens {
             return None;
         }
 
+        let orient = want.unwrap_or("landscape");
         let (slot, used_displays) = {
             let mut live = self.live.lock().await;
             if let Some(s) = live.get_mut(bot_id) {
-                if s.procs.iter_mut().all(|c| matches!(c.try_wait(), Ok(None))) {
+                if s.procs.iter_mut().all(|c| matches!(c.try_wait(), Ok(None))) && s.orientation == orient {
                     s.used = Instant::now();
                     return Some(self.info(s));
                 }
@@ -152,7 +188,7 @@ impl Screens {
             (slot, used)
         };
 
-        match self.start(slot, &used_displays, bot_id, name).await {
+        match self.start(slot, &used_displays, bot_id, name, orient).await {
             Ok(s) => {
                 let mut live = self.live.lock().await;
                 if let Some(existing) = live.get(bot_id) {
@@ -172,7 +208,7 @@ impl Screens {
         }
     }
 
-    async fn start(&self, slot: u16, used_displays: &[u16], bot_id: &str, name: &str) -> std::io::Result<Screen> {
+    async fn start(&self, slot: u16, used_displays: &[u16], bot_id: &str, name: &str, orientation: &str) -> std::io::Result<Screen> {
         let n = (0..20)
             .map(|off| self.base + slot + off)
             .find(|cand| !used_displays.contains(cand) && clear_x11_files(*cand))
@@ -181,12 +217,13 @@ impl Screens {
         let token: String = crate::random_bytes(16).iter().map(|x| format!("{x:02x}")).collect();
         let home = bot_home(&self.workspace, name);
         make_home(&home);
-        let mut s = Screen { slot, display_num: n, token, used: Instant::now(), home: home.clone(), procs: Vec::new() };
+        let size = self.size_for(orientation);
+        let mut s = Screen { slot, display_num: n, orientation: orientation.to_string(), size: size.clone(), token, used: Instant::now(), home: home.clone(), procs: Vec::new() };
         let info = self.info(&s);
         let Info { display, bus, port, .. } = self.info(&s);
 
         let sock = PathBuf::from(format!("/tmp/.X11-unix/X{n}"));
-        let mut xvfb = spawn(Command::new("Xvfb").args([&display, "-screen", "0", &format!("{}x24", self.size), "-nolisten", "tcp"]))?;
+        let mut xvfb = spawn(Command::new("Xvfb").args([&display, "-screen", "0", &format!("{size}x24"), "-nolisten", "tcp"]))?;
         let mut ready = false;
         for _ in 0..50 {
             if matches!(xvfb.try_wait(), Ok(Some(_))) {
@@ -319,4 +356,28 @@ pub fn bot_env(info: &Info, bot_id: &str, bot_dir: &Path) -> HashMap<String, Str
         env.insert("AGENT_BROWSER_EXECUTABLE_PATH".into(), chrome);
     }
     env
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Screens;
+    use std::path::PathBuf;
+    use std::time::Duration;
+    use tokio::sync::Mutex;
+
+    #[test]
+    fn portrait_size_is_9_16_for_default_desktop() {
+        let screens = Screens {
+            max: 1,
+            idle: Duration::from_secs(60),
+            base: 100,
+            size: "1280x800".into(),
+            run_dir: PathBuf::from("/tmp"),
+            bots_dir: PathBuf::from("/tmp"),
+            workspace: PathBuf::from("/tmp"),
+            live: Mutex::default(),
+        };
+        assert_eq!(screens.size_for("portrait"), "720x1280");
+        assert_eq!(screens.size_for("landscape"), "1280x800");
+    }
 }

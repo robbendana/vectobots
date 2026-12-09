@@ -10,6 +10,9 @@
       rule: "Bots read without asking. They ask before they send, delete or change anything. To add or remove an app, open your {plan} settings.",
       askTitle: "Your {plan} account has apps connected. Let {bot} use them?", askSub: "{bot} can read with them. It asks you before it sends, deletes or changes anything. Other Bots stay off until you turn them on in their settings.",
       yes: "Yes", notNow: "Not now", appsTitle: "Apps from your AI account", failed: "Couldn't save that.", or: " or ", chatgpt: "ChatGPT", claude: "Claude", antigravity: "Antigravity",
+      agyHead: "Antigravity plugins on this server",
+      agyNone: "No extra marketplace plugins are installed on this server yet.",
+      agyNote: "Antigravity installs marketplace plugins separately on each computer (plugins on your laptop stay on your laptop). Any shared apps connected in VectoBots already work across every Bot.",
     },
     es: {
       uses: "Usa las apps conectadas a tu cuenta de {plan}", see: "Ver las apps", hide: "Ocultar las apps", allow: "Permitir que este Bot las use",
@@ -17,6 +20,9 @@
       rule: "Los Bots leen sin preguntar. Preguntan antes de enviar, borrar o cambiar algo. Para agregar o quitar una app, abre los ajustes de {plan}.",
       askTitle: "Tu cuenta de {plan} tiene apps conectadas. ¿Dejas que {bot} las use?", askSub: "{bot} puede leer con ellas. Te pregunta antes de enviar, borrar o cambiar algo. Los demás Bots siguen apagados hasta que los actives en sus ajustes.",
       yes: "Sí", notNow: "Ahora no", appsTitle: "Apps de tu cuenta de IA", failed: "No se pudo guardar.", or: " o ", chatgpt: "ChatGPT", claude: "Claude", antigravity: "Antigravity",
+      agyHead: "Plugins de Antigravity en este servidor",
+      agyNone: "Todavía no hay plugins extra del catálogo instalados en este servidor.",
+      agyNote: "Antigravity instala los plugins del catálogo por separado en cada computadora (los de tu laptop se quedan en tu laptop). Las apps compartidas que conectes en VectoBots ya funcionan en todos tus Bots.",
     },
   };
   const lang = () => {
@@ -55,9 +61,18 @@
     box.innerHTML = box.hidden ? "" : line(b);
   }
 
+  function paintAgy(el) {
+    const list = state?.agyPlugins;
+    if (!Array.isArray(list)) { el.innerHTML = ""; return; }
+    const chips = list.length ? `<div class="ih-agy-chips">${list.map((n) => `<span class="mb-chip">${esc(n)}</span>`).join("")}</div>`
+      : `<div class="mb-sub">${t("agyNone")}</div>`;
+    el.innerHTML = `<div class="ih-agy"><div class="ih-line">${t("agyHead")}</div>${chips}<p class="mb-sub ih-agy-note">${t("agyNote")}</p></div>`;
+  }
+
   function paintAll() {
     document.querySelectorAll("[data-inherit]").forEach(paintBox);
     document.querySelectorAll("[data-inherit-card]").forEach(paintCard);
+    document.querySelectorAll("[data-inherit-agy]").forEach(paintAgy);
   }
 
   // Called by the Bot settings sheet (app.js) for each box under "Runs on".
@@ -75,6 +90,11 @@
       });
     }
     paintBox(box);
+    if (!state) load();
+  };
+  MB.inheritAgyMount = (el) => {
+    if (!el) return;
+    paintAgy(el);
     if (!state) load();
   };
 

@@ -1,5 +1,16 @@
 /* MegaBots feature: approval rules. Uses the shared components in styles.css. */
 .rl { min-width: 0; }
+.rl-modes { margin-bottom: 18px; padding-bottom: 0; }
+.rl-mode-list { display: flex; flex-direction: column; padding: 8px; gap: 6px; }
+.rl-mode { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-1); color: var(--text); text-align: left; cursor: pointer; transition: background var(--fast), border-color var(--fast); }
+.rl-mode:hover { background: var(--hover); border-color: var(--line-2); }
+.rl-mode.on { background: var(--bg-3); border-color: var(--bone); }
+.rl-mode-dot { width: 16px; height: 16px; margin-top: 2px; flex: none; border-radius: 50%; border: 2px solid var(--line-3); box-sizing: border-box; position: relative; }
+.rl-mode.on .rl-mode-dot { border-color: var(--bone); }
+.rl-mode.on .rl-mode-dot::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--bone); }
+.rl-mode-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rl-mode-t { font-size: .875rem; font-weight: 600; color: var(--text); }
+.rl-mode-foot { padding: 0 14px 12px; }
 .rl-never { padding-bottom: 0; }
 .rl-chips { list-style: none; margin: 0; padding: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 .rl-chips .mb-chip { height: 28px; padding: 0 11px; font-size: .8125rem; }

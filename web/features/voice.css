@@ -46,6 +46,7 @@
 .vc[data-state="thinking"] .vc-dots span::before, .vc[data-state="working"] .vc-dots span::before { opacity: .5; }
 @keyframes vc-spin { to { transform: rotate(360deg); } }
 .vc-face { display: grid; place-items: center; animation: vc-breathe 5s ease-in-out infinite; }
+.vc-face svg { width: clamp(104px, 24vw, 156px); height: clamp(104px, 24vw, 156px); }
 @keyframes vc-breathe { 50% { transform: scale(1.025); } }
 .vc-name { margin: 14px 0 0; font: 700 1.5rem/1.2 var(--font); }
 .vc-state { margin: 0; color: var(--text-2); font-size: 1rem; min-height: 1.5em; }

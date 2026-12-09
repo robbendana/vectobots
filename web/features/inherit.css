@@ -15,6 +15,9 @@
 .ih-card { padding: 14px 16px; }
 .ih-card-t { font-size: .9375rem; font-weight: 600; margin-bottom: 4px; }
 .ih-card-b { display: flex; gap: 8px; margin-top: 12px; }
+.ih-agy { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ih-agy-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ih-agy-note { margin: 6px 0 0; line-height: 1.45; }
 @media (max-width: 760px) {
   .ih-main { flex-direction: column; align-items: stretch; gap: 8px; }
   .ih-switch { justify-content: space-between; }

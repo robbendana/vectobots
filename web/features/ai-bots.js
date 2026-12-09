@@ -15,11 +15,16 @@
     return hs.length > 1 ? `${hs.slice(0, -1).join(", ")} and ${hs[hs.length - 1]}` : hs[0] || "";
   };
 
+  function supportsEffort(b) {
+    return MB.provider(b.provider)?.supportsEffort !== false;
+  }
+
   // The models a Bot's harness offers, plus its own if the server holds an id the list does not know.
   function modelsFor(b) {
     const list = lists[key(b)] || [];
-    const all = [...new Set(list.flatMap((m) => m.efforts))];
-    const models = [{ id: "", label: "Default model", efforts: all }, ...list];
+    const effOn = supportsEffort(b);
+    const all = effOn ? [...new Set(list.flatMap((m) => m.efforts || []))] : [];
+    const models = [{ id: "", label: "Default model", efforts: all }, ...list.map((m) => (effOn ? m : { ...m, efforts: [] }))];
     if (b.model && !list.some((m) => MB.isModel(m, b))) models.push({ id: b.model, label: b.model, efforts: all });
     return models;
   }
@@ -34,9 +39,9 @@
       <div class="s-acts ai-sels">${hasProviders()
         ? `<select class="mb-input s-select" data-bot="${esc(b.id)}" data-k="provider" aria-label="AI for ${esc(b.name)}">${MB.providerOptions(b.provider)}</select>`
         : sel("harness", "AI", hs.map((h) => [h, MB.harnessName(h)]), b.harness)}
-        <details class="more ai-more" data-bot="${esc(b.id)}" ${(opened.has(b.id) ? opened.get(b.id) : !!(b.model || b.effort)) ? "open" : ""}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>Model and effort</span></summary>
+        <details class="more ai-more" data-bot="${esc(b.id)}" ${(opened.has(b.id) ? opened.get(b.id) : !!(b.model || (supportsEffort(b) && b.effort))) ? "open" : ""}><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>${supportsEffort(b) && (cur.efforts || []).length ? "Model and effort" : "Model"}</span></summary>
         ${sel("model", "Model", models.map((m) => [m.id, m.label]), cur.id)}
-        ${cur.efforts.length ? sel("effort", "Effort", [["", "Default effort"], ...cur.efforts.map((e) => [e, cap(e)])], b.effort || "") : ""}</details></div></div>`;
+        ${supportsEffort(b) && (cur.efforts || []).length ? sel("effort", "Effort", [["", "Default effort"], ...cur.efforts.map((e) => [e, cap(e)])], b.effort || "") : ""}</details></div></div>`;
   }
 
   async function load() {
@@ -60,7 +65,7 @@
     else if (select.dataset.k === "provider") patch = { provider: select.value }; // the server starts it from the new AI's defaults
     else if (select.dataset.k === "model") {
       const m = modelsFor(b).find((x) => x.id === select.value);
-      patch = { model: select.value || null, effort: m && b.effort && !m.efforts.includes(b.effort) ? null : b.effort || null }; // keep the effort only if the new model has it
+      patch = { model: select.value || null, effort: !supportsEffort(b) || (m && b.effort && !(m.efforts || []).includes(b.effort)) ? null : b.effort || null }; // keep the effort only if the provider and new model have it
     } else patch = { effort: select.value || null };
     try {
       const saved = await MB.saveBot(id, patch);

@@ -84,7 +84,11 @@ impl Feature for F {
         let now_ms = now();
         let mut lines = Vec::new();
         for a in accounts.iter().filter(|a| a["billing"] == "subscription" && a["harness"].as_str() == Some(bot.harness.as_str())) {
-            let name = if a["harness"] == "codex" { "ChatGPT plan (Codex)" } else { "Claude plan" };
+            let name = match a["harness"].as_str() {
+                Some("codex") => "ChatGPT plan (Codex)",
+                Some("agy") => "Gemini / Antigravity plan",
+                _ => "Claude plan",
+            };
             let mut parts = Vec::new();
             for w in a["windows"].as_array().into_iter().flatten() {
                 let label = if w["key"] == "five_hour" { "5-hour window" } else { "weekly window" };
@@ -181,6 +185,7 @@ pub fn checks(app: &App) -> Value {
 
 async fn check_all(app: &Arc<App>, mode: Mode) {
     codex_check(app).await;
+    agy_check(app).await;
     claude_check(app, mode).await;
     // After fresh readings: the point-person Bot may give one heads-up (the dial decides).
     let a = app.clone();
@@ -230,6 +235,77 @@ async fn codex_check(app: &Arc<App>) {
             }
         }
     }
+}
+
+/// Antigravity / Gemini: ask `agy usage --json` for the account's live 5h and weekly limits.
+static LAST_AGY: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(0);
+const AGY_BACKOFF_MS: i64 = 30 * 60_000;
+
+async fn agy_check(app: &Arc<App>) {
+    if !claim(&LAST_AGY, 90_000) {
+        return;
+    }
+    let failed_at: Option<i64> = app.db.with(|c| c.query_row("SELECT checked_at FROM plan_checks WHERE harness = 'agy' AND ok = 0", [], |r| r.get(0)).ok());
+    if failed_at.is_some_and(|t| now() - t < AGY_BACKOFF_MS) {
+        return;
+    }
+    if !have_bin("agy") {
+        return;
+    }
+    match agy_live().await {
+        Ok(info) => {
+            limits::store_reading(app, "agy", "subscription", &info, now());
+            app.send(json!({ "type": "limits" }));
+            record(app, "agy", true, "live");
+        }
+        Err(why) => record(app, "agy", false, &why),
+    }
+}
+
+async fn agy_live() -> Result<Value, String> {
+    let mut cmd = tokio::process::Command::new("agy");
+    crate::adapters::strip_env(&mut cmd);
+    let fut = cmd.args(["usage", "--json"]).stdin(std::process::Stdio::null()).output();
+    let out = tokio::time::timeout(Duration::from_secs(20), fut)
+        .await
+        .map_err(|_| "Antigravity quota check timed out".to_string())?
+        .map_err(|e| format!("Couldn't start agy: {e}"))?;
+    if !out.status.success() {
+        return Err("Antigravity is not signed in".to_string());
+    }
+    let raw = String::from_utf8_lossy(&out.stdout);
+    let v: Value = serde_json::from_str(raw.trim()).map_err(|_| "Antigravity sent unreadable quota data".to_string())?;
+    parse_agy_limits(&v).ok_or_else(|| "Antigravity sent no Gemini plan limits".to_string())
+}
+
+pub fn parse_agy_limits(v: &Value) -> Option<Value> {
+    let groups = v["command"]["data"]["groups"].as_array()?;
+    let gemini = groups
+        .iter()
+        .find(|g| g["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case("Gemini Models")))
+        .or_else(|| groups.iter().find(|g| g["buckets"].as_array().is_some_and(|bs| bs.iter().any(|b| b["id"].as_str().is_some_and(|id| id.starts_with("gemini-"))))));
+    let buckets = gemini?["buckets"].as_array()?;
+    let mut windows = serde_json::Map::new();
+    for b in buckets {
+        let Some(rem) = b["remaining_fraction"].as_f64().filter(|x| x.is_finite()) else { continue };
+        let key = match b["window"].as_str() {
+            Some("5h") => "five_hour",
+            Some("weekly") => "seven_day",
+            _ => continue,
+        };
+        let used = (1.0 - rem).clamp(0.0, 1.0);
+        let resets = b["reset_time"]
+            .as_str()
+            .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+            .map(|dt| dt.timestamp());
+        let status = if used >= 1.0 { "rejected" } else { "allowed" };
+        windows.entry(key).or_insert_with(|| json!({ "utilization": used, "resetsAt": resets, "status": status }));
+    }
+    if windows.is_empty() {
+        return None;
+    }
+    let status = if windows.values().any(|w| w["status"] == "rejected") { "rejected" } else { "allowed" };
+    Some(json!({ "status": status, "unifiedWindows": windows, "source": "agy" }))
 }
 
 /// Is this program on the PATH? Asked once per 10 minutes at most (a shell is started to ask).
@@ -765,5 +841,36 @@ mod tests {
         let last = std::sync::atomic::AtomicI64::new(0);
         assert!(claim(&last, 60_000));
         assert!(!claim(&last, 60_000));
+    }
+
+    #[test]
+    fn parses_agy_usage_json_windows() {
+        let sample = json!({
+            "status": "SUCCESS",
+            "command": {
+                "name": "usage",
+                "data": {
+                    "groups": [{
+                        "name": "Gemini Models",
+                        "buckets": [
+                            { "id": "gemini-weekly", "window": "weekly", "remaining_fraction": 0.88, "reset_time": "2026-12-13T02:20:29Z" },
+                            { "id": "gemini-5h", "window": "5h", "remaining_fraction": 0.95, "reset_time": "2026-12-09T17:19:54Z" }
+                        ]
+                    }]
+                }
+            }
+        });
+        let info = parse_agy_limits(&sample).unwrap();
+        let r = limits::reading_json("agy:subscription", "agy", "subscription", &info.to_string(), 1);
+        let five = r["windows"][0]["used"].as_f64().unwrap();
+        let week = r["windows"][1]["used"].as_f64().unwrap();
+        assert!((five - 0.05).abs() < 1e-6 && (week - 0.12).abs() < 1e-6);
+        assert!(r["windows"][0]["resetsAt"].is_i64() && r["windows"][1]["resetsAt"].is_i64());
+
+        let w = world();
+        let agy_bot = w.app.db.create_bot_on("Anchor", "#fff", "bean", "agy", Some("antigravity-sub"), None, false);
+        limits::store_reading(&w.app, "agy", "subscription", &info, now());
+        let p = F.prompt(&w.app, &agy_bot).unwrap();
+        assert!(p.contains("Gemini / Antigravity plan") && p.contains("5% used"));
     }
 }

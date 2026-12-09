@@ -530,9 +530,20 @@
     q("faces").classList.toggle("has-speaker", !!speaking);
     const FS = T.members.length <= 3 ? 88 : T.members.length <= 6 ? 64 : 48;
     q("faces").style.setProperty("--f", FS + "px");
-    q("faces").innerHTML = T.members.map((m) => { const b = MB.bot(m.id); if (!b) return ""; const on = m.id === speaking;
+    const nextKeys = T.members.map((m) => { const b = MB.bot(m.id); if (!b) return null; const on = m.id === speaking;
       const face = on ? "idle" : T.thinking && (T.targets || []).includes(m.id) ? "thinking" : "idle";
-      return `<span class="vt-m${on ? " on" : ""}" style="--c:${esc(b.color || "var(--text-2)")}"><span class="vt-ring">${MB.faceHtml(b, FS, face, { still: true, dot: false })}</span><b>${esc(b.name)}</b></span>`; }).join("");
+      return { m, b, on, face, k: `${b.id}:${face}` }; }).filter(Boolean);
+    const sig = nextKeys.map((x) => x.k).join("|");
+    const box = q("faces");
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig;
+      box.innerHTML = nextKeys.map(({ m, b, on, face }) =>
+        `<span class="vt-m${on ? " on" : ""}" data-id="${esc(m.id)}" style="--c:${esc(b.color || "var(--text-2)")}"><span class="vt-ring">${MB.faceHtml(b, FS, face, { still: true, dot: false })}</span><b>${esc(b.name)}</b></span>`).join("");
+    } else {
+      for (const el of box.querySelectorAll(".vt-m")) {
+        el.classList.toggle("on", el.dataset.id === speaking);
+      }
+    }
     q("stop").disabled = !speaking;
     paintNeed();
     q("state").textContent = T.muted ? "Microphone off" : speaking ? `${MB.bot(speaking)?.name || "A Bot"} is speaking…` : T.thinking ? "Thinking…" : "Listening…";

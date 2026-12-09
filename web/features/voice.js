@@ -672,7 +672,11 @@
     if (call) closeScreen();
     const bot = MB.bot(botId);
     if (!bot) return;
-    const v2 = await MB.api("GET", "/api/voice/v2/status").catch(() => null);
+    if (v2Status?.engine === "v2" && MB.voiceV2?.start) {
+      void loadV2Status();
+      return MB.voiceV2.start(botId);
+    }
+    const v2 = v2Status ?? await loadV2Status();
     if (v2?.engine === "v2" && MB.voiceV2?.start) return MB.voiceV2.start(botId);
     if (!(await loadStatus())) return MB.toast("Voice isn't available on this server.", { kind: "error" });
     const p = status.providers.find((x) => x.id === status.provider);

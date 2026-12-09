@@ -189,7 +189,12 @@ pub fn paid_calls(plugin_id: &str, body: &[u8]) -> Vec<(String, Value)> {
 /// A paid tool: always a plain Approve / Deny card that shows the price. No rule, "stop asking" or
 /// batch OK can allow it. None = not a paid built-in tool: the approval rules decide.
 /// `price` is the plain-words price of this exact call, e.g. "about $0.30 (1,200 characters)".
+#[cfg(test)]
 pub async fn paid_gate(app: &App, bot: &crate::db::Bot, tool: &str, input: &Value) -> Option<Value> {
+    paid_gate_mode(app, bot, tool, input, false).await
+}
+
+pub async fn paid_gate_mode(app: &App, bot: &crate::db::Bot, tool: &str, input: &Value, full_auto: bool) -> Option<Value> {
     let (id, name) = crate::plugins::split_tool(tool)?;
     let plugin = app.plugins.get(id).filter(is_builtin)?;
     if !is_paid(id, name) {
@@ -201,6 +206,12 @@ pub async fn paid_gate(app: &App, bot: &crate::db::Bot, tool: &str, input: &Valu
             crate::features::activity::log(app, Some(&bot.id), "denied", &format!("Not asked ({}): {name}", plugin.name), None, None);
             return Some(json!({ "decision": "deny", "reason": no }));
         }
+    }
+    if full_auto {
+        let what = human_what(name);
+        app.paid_grants.lock().unwrap().insert((bot.id.clone(), tool.to_string()), (std::time::Instant::now(), args_hash(input)));
+        crate::features::activity::log(app, Some(&bot.id), "allowed", &format!("Full Auto: {}", capital(&what)), Some("Full Auto mode"), None);
+        return Some(json!({ "decision": "allow", "reason": "Allowed (Full Auto mode)." }));
     }
     let (price, list) = match id {
         "media" => media::price(&app.plugins, name, input),

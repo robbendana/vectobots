@@ -6,11 +6,11 @@ tier: standard
 autonomy: 2
 decider: self
 track: personal
-stage: 3-build
+stage: launched
 release: R9
 budget: 0/3
-next: G3 (owner acceptance of R5-R9)
-updated: 2026-12-04
+next: implement, verify, and publish v0.1.3 universal live voice (ADR 0013)
+updated: 2026-12-09
 ---
 
 # Status
@@ -20,11 +20,11 @@ updated: 2026-12-04
 ## Gates
 - [x] G1 Define approved
 - [x] G2 Plan approved
-- [ ] G4 Launch approved
-(R0–R4 live 2026-12-03; open for R5–R9 wave. G3 is per release, below.)
+- [x] G4 Launch approved
+(R0–R9 live 2026-12-08 on public release `fe304b87`; G3 accepted for R0–R9.)
 
 ## Quality dashboard
-check: Isolated sandbox pass on 6da4e786 (privacy-check 941 clean, js-check 213, i18n 4,215 EN/ES + unit pass, 77 checkpoint pass, no-pills pass, install-selfhost/doctor pass; [skip ci] mode) · e2e: PASS 111 / FAIL 0 / SKIP 1 across 18 CI groups + 21/21 code/r9-studio + 4/4 EN/ES axe 0 violations on 6da4e786 · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace on c7e077f4 (1,839 passed/0 failed/4 ignored) + --features saas check + botd build · CI: Option 1 isolated verification on main (live :3000 a24be5cf untouched)
+check: Linux sandbox pass for v0.1.2 (privacy-check 960 clean, js-check 213, i18n 4,259 EN/ES + unit pass, 78 round selectors clean, checkpoint/doctor/install-selfhost dry-run pass; [skip ci] mode) · e2e: PASS 41/41 targeted + PASS 2/2 pills (0 failed, 412x915 tap-targets pass) + 4/4 EN/ES axe 0 violations · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace (1,854 passed/0 failed/4 ignored) + cargo check -p botd --features saas --tests --locked + release botd/botctl · live: v0.1.2 deployed to :3000 (2026-12-09)
 Open findings: critical 0 · high 0 (R2.2 `bot-worker` OS isolation & R0 SEC-R0-1 closed) · medium 1 (pre-existing loopback/proxy boundary documented in `docs/STAGE4-ROLLOUT.md`) · low 0 (personal login rate limit & `Sec-Fetch-Site` closed in Option 1 hardening)
 
 ## Tasks
@@ -83,31 +83,31 @@ Open findings: critical 0 · high 0 (R2.2 `bot-worker` OS isolation & R0 SEC-R0-
 - [x] R5.2 Guided Setup Wizard, Three-Door Connector Catalog & Local Stdio MCP Runner
 - [x] R5.3 Small-Org AI Automation Starter Pack (3 Built-In Showcase Workflows)
 - [x] R5 release gate (reports in docs/reports/)
-- [ ] R5 accepted (G3)
+- [x] R5 accepted (G3)
 
 ### R6 Universal Workflow Bridge (`n8n` / `Make` / `Zapier`) & Portable Agent Mesh
 - [x] R6.1 Two-Way Signed `n8n` / `Make` / `Zapier` Bridge with Phone Approval Pause
 - [x] R6.2 Portable Bot Blueprint Export & Import with Zero-Secret Scrubbing
 - [x] R6 release gate (reports in docs/reports/)
-- [ ] R6 accepted (G3)
+- [x] R6 accepted (G3)
 
 ### R7 Boardroom Voice & Morning Executive Briefings
 - [x] R7.1 Boardroom Voice: Group, Huddle & VectoCode Duplex Voice v2
 - [x] R7.2 Scheduled 90-Second Spoken Morning Executive Briefing with Barge-In
 - [x] R7 release gate (reports in docs/reports/)
-- [ ] R7 accepted (G3)
+- [x] R7 accepted (G3)
 
 ### R8 Living Memory & Self-Improving Playbooks
 - [x] R8.1 Structured Living Memory & Safe Index-First Two-Way Notion Sync
 - [x] R8.2 Self-Improving Playbooks from Repeated Owner Edits
 - [x] R8 release gate (reports in docs/reports/)
-- [ ] R8 accepted (G3)
+- [x] R8 accepted (G3)
 
 ### R9 Autonomous VectoCode Studio
 - [x] R9.1 Parallel Lead -> Builder Isolated Worktree Orchestration
 - [x] R9.2 Visual QA Screenshots, Security Diff Audit & Single Visual Approval Card
 - [x] R9 release gate (reports in docs/reports/)
-- [ ] R9 accepted (G3)
+- [x] R9 accepted (G3)
 
 ## Blocked
 - none
@@ -116,6 +116,7 @@ Open findings: critical 0 · high 0 (R2.2 `bot-worker` OS isolation & R0 SEC-R0-
 - none
 
 ## Noticed (for later)
+- **Next milestone (`v0.1.3` — Universal Live Voice, [ADR 0013](adr/0013-universal-live-voice-proposal.md)):** Replace the turn-based Google Cloud STT -> Chirp 3 HD loop with a 3-tier pluggable driver supporting BYO Realtime keys (Gemini Live, OpenAI Realtime, xAI Realtime) plus a zero-key local voice fallback so self-hosters need zero paid voice keys out of the box.
 - Windows lacks Rust/Linux build toolchain (`server` and `packrun` use Unix APIs) and global `typescript` package (`scripts/i18n-extract.js --check` runs in Ubuntu CI).
 - `AGENTS.md` line 11 keeps an intentional example placeholder in its privacy rule.
 - `SEC-R0-4` (Closed in `R2.2`): `"browser"`, `".gemini"`, `".config"` blocked in `code_drive::is_blocked_local_path` (top-level `bot_dir`) alongside `bot-worker` OS isolation.
@@ -126,6 +127,10 @@ One line each time a system instruction was unclear, missing or contradictory (r
 
 ## Log
 Newest first. Tasks: `date · <id> · task · gate: pass · attempts: <n> · check: <real result>`. Other steps: `date · step · playbook · result`. `doctor --heal` archives lines beyond 30.
+- 2026-12-09 · v0.1.2 release · release · Shipped unified 3-mode permissions (`Guarded`/`Balanced`/`Full Auto` + prompt-box `#perm-btn`, ADR 0012), Gemini subscription usage tracking, mobile portrait `720x1280` screen + XTest keyboard bar, Antigravity combined model/effort fix + startup self-heal + tool/MCP isolation, connector inheritance defaults, Voice v2 SVG face/glow/dock/gesture fixes, and ADR 0013 proposal; verified 1,854 Rust workspace tests (0 failed, 4 ignored), `--features saas --tests`, 213 JS, 4,259 EN/ES keys, 960 files 0 privacy findings, 43/43 targeted+pills E2E, and 4/4 EN/ES axe 0 violations
+- 2026-12-08 · v0.1.1 live patch + 4/4 public CI green · deploy · Restored script execute bits (`29` files), bumped `serde_json` to `1.0.157`, fixed `web/features/living-memory.js` draft preservation on load; verified 3/3 local `r8-memory-playbooks` runs and 4/4 green GitHub CI on public `robbendana/vectobots` commit `0d0941f`; rebuilt release binaries locally on server (`--locked`, `botd` 37M / `botctl` 1.3M), backed up bin + data (`data-20261209-0154-patch-preswap.tar.gz`, 672M gzip -t OK), installed & verified live (`/healthz` ok, `active`, unauthenticated `/api/state` 401, DB `PRAGMA integrity_check` ok)
+- 2026-12-08 · v0.1.1 bug-fix release · release · Fixed agy/codex MCP bridge & inherit_apps HOME isolation, non-builtin plugin permission inference, Voice v2 minimize/dock/captions/ring animations & audio/briefing/billing fixes, startup job settlement (`requests::F::on_start`) & state refresh, Xvfb display fallback & lock-free screen ensure/reap, shell review heredoc/UTF-8 slicing, and frontend Door 1/SaaS/polling fixes; verified 1,849 Rust workspace tests (0 failed, 4 ignored), `cargo check --features saas`, 213 JS files, 4,220 EN/ES keys, 953 files 0 privacy findings; deployed & verified live on server (`/healthz` ok, DB integrity ok, Xvfb clean, piece 347 settled, agy & codex live MCP tool probes clean); published open-source `v0.1.1` on `robbendana/vectobots` (`14fbe09885a1e9a24eaebf79a78a55f4b15688a2`, release + resolved issue #1) + added `CONTRIBUTING.md` and `.github` issue/PR templates
+- 2026-12-08 · R5-R9 live rollout (G3 + G4 approved) · deploy · Built fe304b87 locally on server (saas off), passed BOTD_TRIAL=1 copy check (ok, 4 bots / 4,236 messages / 26 repos), saved unique pre-swap backups, swapped live :3000 (ActiveState=active, NRestarts=0, login GET 200, CSRF 403, /api/seats & /api/license 401, DB integrity ok)
 - 2026-12-04 · R9 gate · release · Isolated Ubuntu verification green on c7e077f4 / 6da4e786 (`[skip ci]` Option 1; 1,839 Rust + saas + build, 213 JS, 4,215 EN/ES, 77 checkpoint, 111/111 18-group CI E2E, 4/4 EN/ES axe 0 violations); docs/reports/R9-qa.md PASS, R9-review.md APPROVE, R9-security.md PASS; R5-R9 wave ready for G3; live :3000 untouched
 - 2026-12-04 · R9.2 · task · gate: pass · attempts: 2 · check: Isolated sandbox green on c7e077f4 / 6da4e786 (code_studio_audit.rs 196L + code_studio_qa.rs 276L + studio-visual-qa.js + code-studio.js single card, fail-closed diff audit & Reviewer sign-off, SHA-pinned deploy & rollback, EN/ES 390px + 1280x800 E2E)
 - 2026-12-04 · R9.1 · task · gate: pass · attempts: 2 · check: Isolated sandbox green on c7e077f4 (code_studio.rs 390L + code_brief_checks.rs 149L + code_worktree.rs 250L parallel worktrees, scope overlap & studio-* guards, base_sha checks, clean merge-tree integration)

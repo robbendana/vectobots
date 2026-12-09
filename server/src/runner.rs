@@ -206,13 +206,17 @@ impl App {
             let t = adapters::short(&t);
             if t.is_empty() { m.question.and_then(|q| q["title"].as_str().map(String::from)).unwrap_or_default() } else { t }
         });
+        let effort_view = adapters::supports_effort(&b.harness).then_some(b.effort.as_deref()).flatten();
         let mut v = json!({
-            "id": b.id, "name": b.name, "color": b.color, "shape": b.shape, "harness": b.harness, "model": b.model, "effort": b.effort, "temper": b.temper,
+            "id": b.id, "name": b.name, "color": b.color, "shape": b.shape, "harness": b.harness, "model": b.model, "effort": effort_view, "temper": b.temper,
             "provider": providers::of(b.provider.as_deref(), &b.harness).map(|p| p.id.as_str()),
             "providerLabel": providers::of(b.provider.as_deref(), &b.harness).map(|p| p.label.as_str()),
             "primary": b.primary, "hidden": b.hidden, "unread": b.unread, "createdAt": b.created_at, "preview": preview.unwrap_or_default(), "working": false,
             "control": self.controls.held(&b.id),
             "job": crate::features::bot_job(self, &b.id),
+            "permissionMode": crate::features::settings::bot_permission_mode(self, &b.id).as_str(),
+            "permissionOverride": crate::features::settings::bot_permission_override(self, &b.id).map(|m| m.as_str()),
+            "defaultPermissionMode": crate::features::settings::permission_mode(self).as_str(),
         });
         // Sprint Bots: sent only for a Bot made for a Sprint, so other Bots' JSON stays as it was.
         let (sprint_id, let_go_at, choice) = self.db.bot_sprint(&b.id);
@@ -462,7 +466,11 @@ impl App {
             } else {
                 self.session_for_rules(&bot)
             };
-            let effort = bot.effort.clone().or_else(|| use_warm.then(|| "low".into()));
+            let effort = if adapters::supports_effort(&bot.harness) {
+                bot.effort.clone().or_else(|| use_warm.then(|| "low".into()))
+            } else {
+                None
+            };
             let (input, run_model) = self
                 .build_run_input(&bot, provider, prompt.clone(), session_id, run_token.as_deref(), seat.as_ref(), effort)
                 .await;
@@ -687,7 +695,7 @@ impl App {
             session_id,
             cwd: self.cfg.workspace.clone(),
             model: model.clone(),
-            effort,
+            effort: if adapters::supports_effort(&bot.harness) { effort } else { None },
             env,
             state_dir: self.bot_dir(&bot.id),
             mcp_config,
@@ -711,7 +719,11 @@ impl App {
         if providers::not_ready(provider).is_some() {
             return;
         }
-        let effort = bot.effort.clone().or_else(|| Some("low".into()));
+        let effort = if adapters::supports_effort(&bot.harness) {
+            bot.effort.clone().or_else(|| Some("low".into()))
+        } else {
+            None
+        };
         let session_id = if crate::features::voice_v2::is_call_live(bot_id) {
             self.session_for_rules(&bot)
         } else {

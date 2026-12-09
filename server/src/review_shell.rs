@@ -49,6 +49,28 @@ pub(super) fn secret_guard(text: &str) -> Option<Verdict> {
     None
 }
 
+/// Safe read-only exceptions for Antigravity's generated MCP tool schemas and brain artifacts inside `agy-home/.gemini/antigravity-cli/{mcp,brain}`.
+pub(super) fn is_safe_agy_read(raw: &str) -> bool {
+    let t = raw.trim();
+    if t.is_empty() || t.contains("..") || t.contains('\0') || t.chars().any(|c| matches!(c, '*' | '?' | '[' | '{')) {
+        return false;
+    }
+    let norm = norm_secret_text(t);
+    if norm.contains("..") {
+        return false;
+    }
+    let parts: Vec<&str> = norm.split('/').filter(|s| !s.is_empty() && *s != ".").collect();
+    let Some(pos) = parts.windows(3).position(|w| w[0] == ".gemini" && w[1] == "antigravity-cli" && matches!(w[2], "mcp" | "brain")) else {
+        return false;
+    };
+    if pos + 3 >= parts.len() {
+        return false;
+    }
+    let marker = format!(".gemini/antigravity-cli/{}", parts[pos + 2]);
+    let stripped = norm.replace(&marker, "");
+    !SECRET_PATHS.iter().any(|p| stripped.contains(p)) && !globbed(t) && !globbed(&norm)
+}
+
 fn clean_path(raw: &str) -> String {
     let mut parts: Vec<&str> = Vec::new();
     for seg in raw.split('/').filter(|s| !s.is_empty() && *s != ".") {

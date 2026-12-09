@@ -50,17 +50,21 @@ impl Adapter for Agy {
             out.push(AgentEvent::Error(format!("Couldn't prepare Antigravity system rules: {e}")));
             return Vec::new();
         }
-        // Pass only the user prompt on argv (keeping Bot identity/rules/memory out of `/proc/cmdline` and under `MAX_ARG_STRLEN`).
-        // `agy` has no `--mcp-config` flag; `inherit::off_gate` enforces `inherit_apps = false` on MCP calls via `PreToolUse`.
-        let mut a = vec![format!("--print={}", input.prompt), "--output-format".into(), "stream-json".into(), "--disable-slash-commands".into()];
+        // Skip Antigravity's own interactive permission prompt so headless `read_file` on
+        // `agy-home/.gemini/antigravity-cli/{mcp,brain}` works; every tool call still goes
+        // through VectoBots's `PreToolUse` hook (`botctl review --format agy`).
+        let mut a = vec![
+            format!("--print={}", input.prompt),
+            "--output-format".into(),
+            "stream-json".into(),
+            "--disable-slash-commands".into(),
+            "--dangerously-skip-permissions".into(),
+        ];
         if let Some(id) = safe_flag_val(input.session_id.as_deref()) {
             a.extend(["--conversation".into(), id.into()]);
         }
         if let Some(m) = safe_flag_val(input.model.as_deref()) {
             a.extend(["--model".into(), m.into()]);
-        }
-        if let Some(e) = safe_flag_val(input.effort.as_deref()) {
-            a.extend(["--effort".into(), e.into()]);
         }
         a
     }
@@ -90,6 +94,10 @@ impl Adapter for Agy {
 
     fn reviews(&self) -> bool {
         true
+    }
+
+    fn supports_effort(&self) -> bool {
+        false
     }
 
     fn models(&self) -> Vec<ModelOption> {
@@ -272,7 +280,6 @@ fn parse_usage(r: &Value, model: Option<String>) -> Option<Usage> {
 }
 
 fn parse_models(raw: &str) -> Vec<ModelOption> {
-    let efforts: Vec<String> = ["low", "medium", "high", "xhigh", "max"].map(String::from).into();
     raw.lines()
         .filter_map(|line| {
             let t = line.trim();
@@ -284,7 +291,7 @@ fn parse_models(raw: &str) -> Vec<ModelOption> {
             if id.is_empty() || label.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')) {
                 return None;
             }
-            Some(ModelOption { id: id.into(), label: label.into(), efforts: efforts.clone(), aliases: vec![] })
+            Some(ModelOption { id: id.into(), label: label.into(), efforts: vec![], aliases: vec![] })
         })
         .collect()
 }
@@ -353,8 +360,31 @@ fn prepare_agy_home_with(
     crate::worker::share_with_worker(&cfg, true);
 
     if let Some(rh) = real_home {
-        for name in ["antigravity-cli", "antigravity"] {
+        for name in ["antigravity"] {
             sync_symlink(&rh.join(".gemini").join(name), &gemini.join(name))?;
+        }
+        // Keep shared auth/install/cache linked to real_home, while isolating per-Bot runtime
+        // directories (`mcp`, `brain`, `conversations`, `log`) so concurrent Bots never overwrite
+        // each other's generated MCP tool schemas.
+        let cli_dst = gemini.join("antigravity-cli");
+        if fs::symlink_metadata(&cli_dst).is_ok_and(|m| m.file_type().is_symlink()) {
+            remove_entry(&cli_dst)?;
+        }
+        fs::create_dir_all(&cli_dst).map_err(|e| format!("create antigravity-cli dir failed: {e}"))?;
+        crate::worker::share_with_worker(&cli_dst, true);
+        let cli_src = rh.join(".gemini/antigravity-cli");
+        if fs::symlink_metadata(&cli_src).is_ok() {
+            for name in ["antigravity-oauth-token", "installation_id", "jetski_state.pbtxt", "bin", "builtin", "cache", "implicit", "updater"] {
+                sync_symlink(&cli_src.join(name), &cli_dst.join(name))?;
+            }
+        }
+        for name in ["mcp", "brain", "conversations", "log", "annotations", "crashes", "presence"] {
+            let sub = cli_dst.join(name);
+            if fs::symlink_metadata(&sub).is_ok_and(|m| m.file_type().is_symlink()) {
+                remove_entry(&sub)?;
+            }
+            fs::create_dir_all(&sub).map_err(|e| format!("create agy {name} dir failed: {e}"))?;
+            crate::worker::share_with_worker(&sub, true);
         }
         for name in ["config.json", "projects", ".migrated", "settings.json", "oauth_creds.json"] {
             sync_symlink(&rh.join(".gemini/config").join(name), &cfg.join(name))?;
@@ -441,10 +471,10 @@ mod tests {
         let mut input = base_input(dir.clone(), state.clone());
         let mut a = Agy::default();
         let first = a.args(&input, &mut out);
-        assert!(out.is_empty() && !first.iter().any(|x| x.contains("dangerously-skip-permissions")));
+        assert!(out.is_empty() && first.iter().any(|x| x == "--dangerously-skip-permissions"));
         assert_eq!(first[0], "--print=Hello there");
         assert!(!first.iter().any(|x| x.contains("You are Anchor.")));
-        assert!(first.windows(2).any(|w| w == ["--model", "gemini-4-neon-high"]) && first.windows(2).any(|w| w == ["--effort", "high"]));
+        assert!(first.windows(2).any(|w| w == ["--model", "gemini-4-neon-high"]) && !first.iter().any(|x| x == "--effort"));
         assert!(a.run_env(&input).iter().any(|(k, v)| k == "AGY_SYSTEM_FILE" && v.ends_with("agy-system.txt")));
         assert_eq!(fs::read_to_string(state.join("agy-system.txt")).unwrap(), "You are Anchor.");
         let hooks: Value = serde_json::from_str(&fs::read_to_string(dir.join(".agents/hooks.json")).unwrap()).unwrap();
@@ -520,7 +550,8 @@ mod tests {
         let list = parse_models("gemini-4-neon-high            Gemini 4 Neon (High)\ngemini-4-hydrogen-medium      Gemini 4 Hydrogen (Medium)\n");
         assert_eq!(list.len(), 2);
         assert_eq!((list[0].id.as_str(), list[0].label.as_str()), ("gemini-4-neon-high", "Gemini 4 Neon (High)"));
-        assert!(list[0].efforts.contains(&"high".to_string()));
+        assert!(list[0].efforts.is_empty() && list[1].efforts.is_empty());
+        assert!(!Agy::default().supports_effort());
     }
 
     #[test]

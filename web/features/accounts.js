@@ -688,9 +688,10 @@
       const p = MB.provider?.(b.provider) || MB.providers?.().find((x) => !x.usesKey && x.harness === b.harness);
       return (!p || !p.usesKey) && ["claude", "codex", "agy"].includes(b.harness);
     });
+    const hasAgyBot = MB.bots().some((b) => b.harness === "agy");
     const door2Body = `<section class="vb-door-card"><h5>${esc(t("door2Title"))}</h5><p>${esc(t("door2Sub"))}</p>${canPlanBots.length
       ? `<div class="ap-door-bots">${canPlanBots.map((b) => `<div class="ap-door-bot"><div class="ap-door-bothead">${MB.avatarP(b, 24, { identity: true })}<span>${esc(b.name)}</span></div><div data-inherit="${esc(b.id)}"></div></div>`).join("")}</div>`
-      : `<p class="mb-hint">${esc(t("door2Empty"))}</p>`}</section>`;
+      : `<p class="mb-hint">${esc(t("door2Empty"))}</p>`}${hasAgyBot ? `<div data-inherit-agy></div>` : ""}</section>`;
     const door3Body = door === "door3" ? renderDoor3() : "";
     const catalogSec = `<section class="ap-sec-rest" aria-label="${esc(t("addAnApp"))}"><div class="ap-resthead"><h4 class="ap-h">${esc(t("addAnApp"))} <span class="ap-count">${rest.length}</span></h4>
         <input type="search" class="mb-input ap-search" placeholder="${esc(t("searchApps"))}" aria-label="${esc(t("searchApps"))}" autocomplete="off" spellcheck="false" value="${esc(query)}" /></div>
@@ -704,6 +705,7 @@
     applyFilter();
     if (hadFocus) { const s = host.querySelector(".ap-search"); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
     host.querySelectorAll("[data-inherit]").forEach((box) => MB.inheritMount?.(box));
+    host.querySelectorAll("[data-inherit-agy]").forEach((el) => MB.inheritAgyMount?.(el));
     if (showDoor1Cards) {
       // The question about apps from the AI account (features/inherit.js) and the "Email and calendar" card (features/mail.js) sit under "Your apps".
       MB.inheritCard?.(host.querySelector(".ap-ih"));

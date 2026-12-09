@@ -125,7 +125,8 @@
       const tok = p.inputTokens + p.outputTokens;
       const bots = p.bots.length ? `Used by ${p.bots.join(", ")}` : "No Bot uses it now";
       const month = p.tasks ? `${p.tasks} task${p.tasks === 1 ? "" : "s"} · ${tokens(tok)} tokens this month` : "No runs yet this month";
-      return `<div class="mb-row srow"><div class="grow"><div class="s-t">${esc(p.label)}</div><div class="mb-sub s-data">${esc(month)}</div><div class="mb-sub s-data">${esc(bots)}</div></div><span class="s-amt">Plan</span></div>`;
+      const amt = p.estimateUsd >= 0.01 ? MB.t("~{0} est.", money(p.estimateUsd)) : MB.t("Plan");
+      return `<div class="mb-row srow"><div class="grow"><div class="s-t">${esc(p.label)}</div><div class="mb-sub s-data">${esc(month)}</div><div class="mb-sub s-data">${esc(bots)}</div></div><span class="s-amt">${esc(amt)}</span></div>`;
     }).join("");
     const vc = data.voice || { calls: 0 };
     const voiceAll = vc.totalUsd != null ? vc.totalUsd : vc.costUsd;

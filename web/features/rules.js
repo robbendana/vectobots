@@ -10,6 +10,11 @@
     ["ask", "Always ask first"],
     ["block", "Never allow"],
   ];
+  const MODES = [
+    ["guarded", "Guarded", "Asks before changing apps, sending messages, posting, deleting, pushing code, going live, or running risky commands."],
+    ["balanced", "Balanced", "Runs everyday work and routine app edits on its own. Still asks before sending as you, posting publicly, going live, deleting files, or spending money."],
+    ["full_auto", "Full Auto", "Zero approval cards. Bots act immediately across tools and connected apps. Never-allow rules and password protection always stay active."],
+  ];
   const HINTS = {
     push_main: "superbot-*", push_branch: "superbot-*", deploy_prod: "my-project*", deploy_preview: "my-project*",
     send_message: "*@example.com", post_public: "*.example.com", pay: "*.example.com", browser_submit: "*.example.com",
@@ -63,7 +68,22 @@
     }
     const open = document.activeElement?.id;
     const taught = d.rules.filter((r) => r.note === TAUGHT), own = d.rules.filter((r) => r.note !== TAUGHT);
+    const modeNow = d.permissionMode || "balanced";
+    const modesHtml = `<div class="rl-modes d-card">
+      <div class="mb-card-head">${MB.icon("lock")}${MB.t("Permission mode")}<span class="mb-sub s-hint">${MB.t("Default for every Bot")}</span></div>
+      <div class="rl-mode-list" role="radiogroup" aria-label="${MB.esc(MB.t("Permission mode"))}">
+        ${MODES.map(([id, title, desc]) => {
+          const on = modeNow === id;
+          return `<button type="button" class="rl-mode${on ? " on" : ""}" role="radio" aria-checked="${on}" data-r="mode" data-mode="${id}">
+            <span class="rl-mode-dot" aria-hidden="true"></span>
+            <span class="rl-mode-txt"><span class="rl-mode-t">${MB.esc(MB.t(title))}</span><span class="mb-sub">${MB.esc(MB.t(desc))}</span></span>
+          </button>`;
+        }).join("")}
+      </div>
+      <div class="rl-mode-foot mb-sub">${MB.t("You can override this for any single Bot inside its settings.")}</div>
+    </div>`;
     body.innerHTML = `<div class="rl">
+      ${modesHtml}
       <h3 class="mb-section-title">You taught them</h3>
       <div class="rl-list d-card">${taught.length ? taught.map(taughtRow).join("")
         : `<div class="mb-row srow"><div class="grow"><div class="s-t">Nothing yet.</div></div></div>`}</div>
@@ -205,6 +225,16 @@
       if (st.builtOpen && !st.builtText) MB.api("GET", "/api/rules/built-in").then((r) => { st.builtText = r.text || ""; draw(); }).catch(() => { st.builtText = "The built-in rules didn't load."; draw(); });
     }
     else if (act === "cancel") { st.editing = null; st.error = ""; draw(); }
+    else if (act === "mode") {
+      const m = b.dataset.mode;
+      if (!m || m === st.data.permissionMode) return;
+      const prev = st.data.permissionMode;
+      st.data.permissionMode = m;
+      draw();
+      MB.api("PUT", "/api/settings", { permission_mode: m })
+        .then(() => MB.toast(MB.t("Permission mode set to {0}.", MB.t(MODES.find((x) => x[0] === m)?.[1] || m))))
+        .catch((err) => { st.data.permissionMode = prev; draw(); MB.toast(err.message || MB.t("Couldn't save the permission mode."), { kind: "error" }); });
+    }
     else if (act === "edit" && rule) startForm(rule);
     else if (act === "on" && rule) MB.api("PUT", `/api/rules/${id}`, { enabled: true }).then(() => MB.toast("Turned on.")).catch((err) => MB.toast(err.message, { kind: "error" })).then(load);
     else if (act === "undo" && rule) MB.api("DELETE", `/api/rules/${id}`).then(() => MB.toast("Undone. It will ask again.")).catch((err) => MB.toast(err.message, { kind: "error" })).then(load);
@@ -234,8 +264,10 @@
     words: "rules approval always ask allow block taught undo try a command what bots may do",
     async summary() {
       const d = await MB.api("GET", "/api/rules");
+      const modeName = MB.t(MODES.find((x) => x[0] === (d.permissionMode || "balanced"))?.[1] || "Balanced");
       const n = d.rules.length, taught = d.rules.filter((r) => r.note === TAUGHT).length;
-      return `${n ? `${n} ${n === 1 ? "rule" : "rules"}${taught ? `, ${taught} taught` : ""}` : "No rules yet"} · ${d.never.length} always ask you first`;
+      const rulesPart = n ? `${n} ${n === 1 ? "rule" : "rules"}${taught ? `, ${taught} taught` : ""}` : "No rules yet";
+      return `${modeName} · ${rulesPart}`;
     },
     render(el) {
       body = el;
@@ -248,4 +280,5 @@
     },
   });
   MB.on("rules", () => { if (body?.isConnected && st.editing == null) load(); });
+  MB.on("settings", () => { if (body?.isConnected && st.editing == null) load(); });
 })();

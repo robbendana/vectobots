@@ -163,7 +163,7 @@
   for (const id of SECS) { const h = $(id); if (h) obs.observe(h, { childList: true, subtree: false }); }
 
   // ---- spend and plan lines -----------------------------------------------------------------
-  const PLAN = { claude: "Claude plan", codex: "ChatGPT plan" };
+  const PLAN = { claude: "Claude plan", codex: "ChatGPT plan", agy: "Gemini plan" };
   const S = { usage: null, lim: null };
   const NEAR = 0.8; // the share of the monthly limit from which the left column shows the spend line
   const money = (x) => `$${x >= 100 ? Math.round(x) : x.toFixed(2).replace(/\.00$/, "")}`;

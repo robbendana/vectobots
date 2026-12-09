@@ -265,20 +265,37 @@ pub fn build_summary(app: &App, at: i64, offset_min: i32) -> Value {
     // Per day: the size of all runs (costUsd, as before), what was paid on keys (paidUsd) and what plans covered (planUsd).
     let mut by_day: HashMap<String, (f64, i64, f64, f64)> = HashMap::new();
     app.db.with(|c| {
-        let mut s = c.prepare("SELECT at, cost_usd, input_tokens + output_tokens, billing FROM usage WHERE at >= ?").unwrap();
-        for (t, cost, tok, billing) in s
-            .query_map([first_ms], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Option<f64>>(1)?, r.get::<_, i64>(2)?, r.get::<_, Option<String>>(3)?)))
+        let mut s = c.prepare("SELECT at, cost_usd, input_tokens, output_tokens, billing, provider, model FROM usage WHERE at >= ?").unwrap();
+        for (t, cost, tin_r, tout_r, billing, prov, model) in s
+            .query_map([first_ms], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, Option<f64>>(1)?,
+                    r.get::<_, i64>(2)?,
+                    r.get::<_, i64>(3)?,
+                    r.get::<_, Option<String>>(4)?,
+                    r.get::<_, String>(5)?,
+                    r.get::<_, Option<String>>(6)?,
+                ))
+            })
             .unwrap()
             .flatten()
         {
             let d = DateTime::from_timestamp_millis(t).unwrap_or_default().with_timezone(&tz).date_naive().to_string();
             let e = by_day.entry(d).or_default();
             let x = cost.unwrap_or(0.0);
+            let tok = tin_r + tout_r;
             e.0 += x;
             e.1 += tok;
             match billing.as_deref() {
                 Some("api") => e.2 += x,
-                Some("subscription") => e.3 += x,
+                Some("subscription") => {
+                    let est = cost.unwrap_or_else(|| {
+                        let harness = crate::providers::get(&prov).map(|p| p.harness.as_str()).unwrap_or(prov.as_str());
+                        crate::providers::estimate_plan_cost(harness, model.as_deref(), tin_r.max(0) as u64, tout_r.max(0) as u64, 0).unwrap_or(0.0)
+                    });
+                    e.3 += est;
+                }
                 _ => {}
             }
         }
@@ -303,12 +320,30 @@ pub fn build_summary(app: &App, at: i64, offset_min: i32) -> Value {
                 .map(|b| b.name.clone())
                 .collect();
             let (tasks, tin, tout, est, last) = app.db.with(|c| {
-                c.query_row(
-                    "SELECT COUNT(*), COALESCE(SUM(input_tokens), 0), COALESCE(SUM(output_tokens), 0), COALESCE(SUM(cost_usd), 0), COALESCE(MAX(at), 0) FROM usage WHERE provider = ? AND at >= ? AND at < ?",
-                    params![p.id, start, end],
-                    |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?, r.get::<_, f64>(3)?, r.get::<_, i64>(4)?)),
-                )
-                .unwrap_or_default()
+                let mut s = c
+                    .prepare("SELECT model, input_tokens, output_tokens, cost_usd, at FROM usage WHERE provider = ? AND at >= ? AND at < ?")
+                    .unwrap();
+                let mut n = 0_i64;
+                let mut i_sum = 0_i64;
+                let mut o_sum = 0_i64;
+                let mut e_sum = 0.0_f64;
+                let mut last_at = 0_i64;
+                for (m, i, o, cost, at_row) in s
+                    .query_map(params![p.id, start, end], |r| Ok((r.get::<_, Option<String>>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?, r.get::<_, Option<f64>>(3)?, r.get::<_, i64>(4)?)))
+                    .unwrap()
+                    .flatten()
+                {
+                    n += 1;
+                    i_sum += i;
+                    o_sum += o;
+                    e_sum += cost.unwrap_or_else(|| {
+                        crate::providers::estimate_plan_cost(&p.harness, m.as_deref(), i.max(0) as u64, o.max(0) as u64, 0).unwrap_or(0.0)
+                    });
+                    if at_row > last_at {
+                        last_at = at_row;
+                    }
+                }
+                (n, i_sum, o_sum, e_sum, last_at)
             });
             if on.is_empty() && tasks == 0 {
                 return None;

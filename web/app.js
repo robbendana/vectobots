@@ -103,7 +103,7 @@ const IC = {
 const STAR = '<svg class="star" viewBox="0 0 24 24" aria-label="Main Bot"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"/></svg>';
 // Icons for the two pages in the left column, by id. Other pages bring their own.
 const NAV_ICONS = { waiting: IC.home, library: IC.folder, make: IC.boards };
-const HARNESS_NAMES = { claude: "Claude Code", codex: "Codex", pi: "Pi" };
+const HARNESS_NAMES = { claude: "Claude Code", codex: "Codex", agy: "Antigravity", pi: "Pi" };
 
 // ---- Links inside replies ----
 // A Bot names a file or a Board with [Title](file:3) or [Title](board:7). A long web address shows only its host name.
@@ -372,7 +372,7 @@ const aiName = (p) => (p.harness === "pi" ? "Pi" : planWord(p.label));
 const aiKind = (p) => (p.harness === "pi" || p.local ? "own" : p.apiKey ? "key" : "plan");
 const AI_MONEY = { plan: "No extra cost", key: "Pay per use", own: "Uses its own settings" };
 // Each AI has its own tile colour (a hue); an unknown one falls back to plan = blue-ish, key = violet-ish.
-const AI_HUE = { "claude-sub": 14, "anthropic-api": 14, "chatgpt-sub": 175, deepseek: 235, openrouter: 275, pi: 145 };
+const AI_HUE = { "claude-sub": 14, "anthropic-api": 14, "chatgpt-sub": 175, "antigravity-sub": 220, deepseek: 235, openrouter: 275, pi: 145 };
 const aiHue = (p) => AI_HUE[p.id] ?? (p.apiKey ? 270 : 215);
 const TIER_NAME = { smart: "Smartest", balanced: "Balanced", fast: "Fastest" };
 // Smartest / Balanced / Fastest from a provider's own model list: by name where the usual tiers exist, else by order. A provider with fewer tiers shows fewer.
@@ -1788,6 +1788,7 @@ function render(keepScroll) {
   renderChat(keepScroll);
   renderView();
   renderModelBar();
+  renderPermBtn();
   renderScreen();
   if (details.open && document.activeElement?.id !== "d-name") renderDetails();
 }
@@ -1819,17 +1820,20 @@ async function renderModelBar() {
   if (key === modelBarKey) return;
   modelBarKey = key;
 
-  const all = [...new Set(list.flatMap((m) => m.efforts))];
+  const prov = provById(b.provider);
+  const supportsEffort = prov?.supportsEffort !== false;
+  const all = supportsEffort ? [...new Set(list.flatMap((m) => m.efforts || []))] : [];
   const models = [{ id: "", label: "Default model", efforts: all }, ...list];
   // A Bot saved with an alias (e.g. "opus") shows as its exact model.
   const isCurrent = (m) => isModel(m, b);
   if (b.model && !list.some(isCurrent)) models.push({ id: b.model, label: b.model, efforts: all });
   const current = models.find(isCurrent);
+  const effs = supportsEffort ? (current.efforts || []) : [];
   $("model-select").innerHTML = models.map((m) =>
     `<option value="${esc(m.id)}" ${m === current ? "selected" : ""}>${esc(m.label)}</option>`).join("");
-  $("effort-select").innerHTML = ["", ...current.efforts].map((e) =>
+  $("effort-select").innerHTML = ["", ...effs].map((e) =>
     `<option value="${esc(e)}" ${e === (b.effort || "") ? "selected" : ""}>${e ? (e === "xhigh" ? "Extra high" : cap(e)) : "Default effort"}</option>`).join("");
-  $("effort-select").hidden = !current.efforts.length;
+  $("effort-select").hidden = !effs.length;
   $("model-bar").hidden = false;
   syncChips();
 }
@@ -1843,10 +1847,12 @@ async function saveModel(patch) {
 
 $("model-select").addEventListener("change", async (e) => {
   const b = bot(activeId);
+  if (!b) return;
   const list = await loadModels(provKey(b));
   const m = list.find((x) => x.id === e.target.value);
-  // Keep the effort only if the new model supports it.
-  const effort = m && b.effort && !m.efforts.includes(b.effort) ? null : b.effort;
+  const supportsEffort = provById(b.provider)?.supportsEffort !== false;
+  // Keep the effort only if the provider and new model support it.
+  const effort = !supportsEffort || (m && b.effort && !(m.efforts || []).includes(b.effort)) ? null : b.effort;
   saveModel({ model: e.target.value || null, effort });
 });
 $("effort-select").addEventListener("change", (e) => saveModel({ effort: e.target.value || null }));
@@ -1866,6 +1872,45 @@ for (const id of ["model-select", "effort-select"]) $(id).addEventListener("chan
 // A tap on a chip must not take the focus from the message box first (the row would go away before the tap lands).
 $("model-chips").addEventListener("mousedown", (e) => { if (e.target.closest(".mc-chip")) e.preventDefault(); });
 $("model-chips").addEventListener("click", (e) => { const c = e.target.closest(".mc-chip"); if (c) openPicker(c); });
+
+const PERM_LABELS = { guarded: "Guarded", balanced: "Balanced", full_auto: "Full Auto" };
+const PERM_ICONS = {
+  guarded: '<path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9.5 11.5h5v3.5h-5z"/><path d="M10.5 11.5V10a1.5 1.5 0 0 1 3 0v1.5"/>',
+  balanced: '<path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/>',
+  full_auto: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+};
+function renderPermBtn() {
+  const b = bot(activeId), btn = $("perm-btn");
+  if (!btn) return;
+  if (!b) { btn.hidden = true; return; }
+  const eff = b.permissionMode || b.defaultPermissionMode || "balanced";
+  const lbl = MB.t(PERM_LABELS[eff] || "Balanced");
+  btn.hidden = false;
+  btn.dataset.mode = eff;
+  btn.querySelector(".perm-t").textContent = lbl;
+  btn.querySelector(".perm-ico").innerHTML = PERM_ICONS[eff] || PERM_ICONS.balanced;
+  btn.title = btn.ariaLabel = MB.t("Permissions: {0}", lbl);
+}
+$("perm-btn")?.addEventListener("click", () => {
+  const b = bot(activeId), btn = $("perm-btn");
+  if (!b || !btn) return;
+  const defMode = b.defaultPermissionMode || "balanced";
+  const eff = b.permissionMode || defMode;
+  const pickMode = async (v) => {
+    await patchBot({ permissionOverride: v === "default" ? null : v });
+    renderPermBtn();
+    $("input").focus({ preventScroll: true });
+  };
+  const items = [
+    { label: MB.t("Guarded"), value: MB.t("Ask first"), checked: eff === "guarded", attrs: 'data-perm-mode="guarded"', onClick: () => pickMode("guarded") },
+    { label: MB.t("Balanced"), value: MB.t("Everyday auto"), checked: eff === "balanced", attrs: 'data-perm-mode="balanced"', onClick: () => pickMode("balanced") },
+    { label: MB.t("Full Auto"), value: MB.t("No cards"), checked: eff === "full_auto", attrs: 'data-perm-mode="full_auto"', onClick: () => pickMode("full_auto") },
+    "-",
+    ...(b.permissionOverride ? [{ label: MB.t("Follow default"), value: MB.t(PERM_LABELS[defMode] || "Balanced"), attrs: 'data-perm-mode="default"', onClick: () => pickMode("default") }] : []),
+    { label: MB.t("All Bots default"), attrs: 'data-perm-mode="all"', onClick: () => MB.openSettings(MB._tabs.find((x) => x.id === "approval-rules" || x.id === "rules")?.id || "rules") },
+  ];
+  MB.menu(btn, items, { title: MB.t("Permissions"), label: MB.t("Permissions"), cls: "k-picker" });
+});
 // Model and effort: the shared menu (a small list under the button on a laptop, a sheet on a phone).
 // The choice is written to its select and "change" is sent, so the selects stay the source of truth.
 function openPicker(chip, anchor) {
@@ -1980,6 +2025,9 @@ function syncRail() {
   appEl.classList.toggle("menu-hidden", laptop && v === "hidden");
 }
 
+const screenAutoOrient = () => ((innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth < 1000)) ? "portrait" : "landscape");
+let screenOrient = screenAutoOrient(), screenOrientManual = false, screenKbdOpen = false;
+
 function renderScreen() {
   const b = bot(screenBotId);
   const shown = !$("screen").hidden && b;
@@ -1993,6 +2041,7 @@ function renderScreen() {
   if (mine) driveSince[b.id] ||= Date.now(); else delete driveSince[b.id];
   const scr = $("screen");
   scr.style.setProperty("--c", b.color);
+  scr.classList.toggle("portrait", screenOrient === "portrait");
   for (const k of ["working", "hands", "mine"]) scr.classList.toggle(k, mode === k);
   // Head: who, and a chip that says the state in words.
   const chip = off ? `<span class="mb-chip mono">OFF</span>` : mine ? `<span class="mb-chip mono info">YOU'RE DRIVING · <span data-since="${driveSince[b.id]}">0:00</span></span>`
@@ -2020,6 +2069,18 @@ function renderScreen() {
   $("screen-size").classList.toggle("big", showBig);
   $("screen-size").hidden = narrow();
   $("screen-full").hidden = !document.fullscreenEnabled;
+  const isPort = screenOrient === "portrait";
+  const orientBtn = $("screen-orient");
+  orientBtn.disabled = off;
+  orientBtn.title = MB.t(isPort ? "Switch to desktop layout" : "Switch to vertical phone layout");
+  orientBtn.setAttribute("aria-label", MB.t(isPort ? "Desktop view" : "Phone view"));
+  { const l = orientBtn.querySelector(".sc-lbl"); if (l) l.textContent = MB.t(isPort ? "Desktop view" : "Phone view"); }
+  const kbdAuto = narrow() || matchMedia("(pointer: coarse)").matches;
+  const showKbd = mine && !off && (kbdAuto || screenKbdOpen);
+  $("screen-kbd").hidden = !showKbd;
+  const kbdBtn = $("screen-kbd-btn");
+  kbdBtn.hidden = !mine || off || kbdAuto;
+  kbdBtn.setAttribute("aria-pressed", String(!!showKbd));
   renderDoing();
   tickClocks();
 }
@@ -2030,8 +2091,10 @@ async function loadScreen() {
   const frame = $("screen-frame");
   if (screenOff && Date.now() - screenOffAt < 5 * 60000) { $("screen-msg").textContent = screenOffText(); $("screen-msg").hidden = false; return; }
   try {
-    const { url } = await api("GET", `/api/bots/${id}/screen`); // starts it, keeps it running, renews control
+    const res = await api("GET", `/api/bots/${id}/screen?orientation=${encodeURIComponent(screenOrient)}`); // starts it, keeps it running, renews control
+    const { url } = res;
     if (id !== screenBotId || $("screen").hidden) return;
+    if (res.orientation && res.orientation !== screenOrient) { screenOrient = res.orientation; renderScreen(); }
     if (frame.dataset.url !== url) { frame.dataset.url = url; frame.src = url; }
     $("screen-msg").hidden = true;
     if (screenOff) { screenOff = false; renderScreen(); }
@@ -2064,6 +2127,8 @@ function openScreen(opts = {}) {
   if (details.open) closeDetails(); // one right-hand panel at a time
   if (screenBotId && screenBotId !== activeId && bot(screenBotId)?.control) setControl(false);
   screenBotId = activeId;
+  screenOrientManual = false;
+  screenOrient = screenAutoOrient();
   if (opts.big) screenBig = true;
   $("screen").hidden = false;
   renderScreen();
@@ -2112,7 +2177,58 @@ $("screen-full").addEventListener("click", () => {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else $("screen").requestFullscreen?.().catch(() => {});
 });
-addEventListener("resize", renderScreen);
+$("screen-orient").addEventListener("click", async () => {
+  const id = screenBotId;
+  if (!id || screenOff) return;
+  const next = screenOrient === "portrait" ? "landscape" : "portrait";
+  screenOrientManual = true;
+  screenOrient = next;
+  renderScreen();
+  try {
+    const res = await api("POST", `/api/bots/${id}/screen/orientation`, { orientation: next });
+    if (id !== screenBotId || $("screen").hidden) return;
+    const frame = $("screen-frame");
+    if (res.url && frame.dataset.url !== res.url) { frame.dataset.url = res.url; frame.src = res.url; }
+    $("screen-msg").hidden = true;
+  } catch (err) {
+    MB.toast(err.message, { kind: "error" });
+  }
+});
+$("screen-kbd-btn").addEventListener("click", () => {
+  screenKbdOpen = !screenKbdOpen;
+  renderScreen();
+  if (screenKbdOpen) $("screen-kbd-in")?.focus();
+});
+async function sendScreenInput(payload) {
+  const id = screenBotId;
+  if (!id) return;
+  try {
+    await api("POST", `/api/bots/${id}/screen/input`, payload);
+  } catch (err) {
+    MB.toast(err.message, { kind: "error" });
+  }
+}
+$("screen-kbd-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = $("screen-kbd-in");
+  const text = inp.value;
+  if (!text) return;
+  inp.value = "";
+  sendScreenInput({ text });
+  inp.focus({ preventScroll: true });
+});
+$("screen-kbd").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-sk]");
+  if (!btn) return;
+  sendScreenInput({ key: btn.dataset.sk });
+});
+addEventListener("resize", () => {
+  if (!$("screen").hidden && !screenOrientManual && !screenOff) {
+    const auto = screenAutoOrient();
+    if (auto !== screenOrient) { screenOrient = auto; loadScreen(); }
+  }
+  renderScreen();
+});
 document.addEventListener("fullscreenchange", renderScreen);
 // Esc steps the big view back to the side pane (the browser's own full screen already answers Esc itself).
 addEventListener("keydown", (e) => { if (e.key === "Escape" && screenBig && !$("screen").hidden && !narrow() && !document.fullscreenElement && !e.defaultPrevented && !document.querySelector("dialog[open], .mb-sheet, #react-picker, .modal-backdrop:not([hidden])")) { screenBig = false; store.set("screenBig", "0"); renderScreen(); } });
@@ -2232,7 +2348,7 @@ function scheduleRender(chatToo) {
   renderTimer = setTimeout(() => {
     renderTimer = null; const t0 = performance.now();
     const chat = renderChatDue; renderChatDue = false;
-    chat ? render(true) : (renderSidebar(), renderView(), renderModelBar(), renderScreen());
+    chat ? render(true) : (renderSidebar(), renderView(), renderModelBar(), renderPermBtn(), renderScreen());
     if (MB.lag) { const t1 = performance.now(); void document.body.offsetHeight; const lay = performance.now() - t1; if (t1 - t0 + lay > 60) MB.lag("draw", { js: Math.round(t1 - t0), layout: Math.round(lay), chat }); } // how a slow draw splits: our code, or the browser laying the page out
     renderCost = performance.now() - t0; renderAt = Date.now(); // counted from the end of the draw, so slow draws never run back to back
   }, wait);
@@ -2906,8 +3022,8 @@ function renderDetails() {
   const mem = details.memory?.id === b.id ? details.memory : null;
   const taught = details.taught?.id === b.id ? details.taught : null;
   const list = harnesses.length ? harnesses : Object.keys(HARNESS_NAMES);
-  const runsOn = [modelName(b), b.effort ? cap(b.effort) : ""].filter(Boolean).join(" · ");
   const prov = provById(b.provider);
+  const runsOn = [modelName(b), prov?.supportsEffort !== false && b.effort ? cap(b.effort) : ""].filter(Boolean).join(" · ");
   const taughtText = !taught ? "" : taught.n ? `${taught.n} ${taught.n === 1 ? "thing" : "things"} it no longer asks about` : taught.all ? `${taught.all} ${taught.all === 1 ? "rule" : "rules"} for ${b.name}` : "Nothing yet. When you say stop asking, it lands here.";
   const keep = el.querySelector(".d-body")?.scrollTop || 0;
   const role = roles[b.id] || "";
@@ -2947,6 +3063,24 @@ function renderDetails() {
       <div class="d-list">
         ${row("runs", "Runs on", esc(runsValue), aiBody)}
         <div class="d-inherit" data-inherit="${esc(b.id)}" hidden></div>
+        ${(() => {
+          const labels = { guarded: "Guarded", balanced: "Balanced", full_auto: "Full Auto" };
+          const defMode = b.defaultPermissionMode || "balanced";
+          const ov = b.permissionOverride || null;
+          const eff = b.permissionMode || defMode;
+          const permVal = ov ? MB.t(labels[ov] || ov) : `${MB.t(labels[eff] || eff)} · ${MB.t("Default")}`;
+          const opts = [
+            ["default", `${MB.t("Follow default")} (${MB.t(labels[defMode] || defMode)})`, MB.t("Follows the default mode in Settings > Rules.")],
+            ["guarded", MB.t("Guarded"), MB.t("Asks before app edits, sends, posts, deletes, deploys, or spending.")],
+            ["balanced", MB.t("Balanced"), MB.t("Runs everyday work automatically; still asks before sends or spending.")],
+            ["full_auto", MB.t("Full Auto"), MB.t("Zero approval cards. Never-allow rules and password protection stay active.")],
+          ];
+          const body = `<div class="pm-list" role="radiogroup" aria-label="${esc(MB.t("Permissions"))}">${opts.map(([k, t, d]) => {
+            const on = (ov || "default") === k;
+            return `<button type="button" class="pm-opt${on ? " on" : ""}" role="radio" aria-checked="${on}" data-perm-pick="${k}"><span class="pm-dot" aria-hidden="true"></span><span class="pm-txt"><span class="pm-t">${esc(t)}</span><span class="mb-sub">${esc(d)}</span></span></button>`;
+          }).join("")}</div>`;
+          return row("perm", MB.t("Permissions"), esc(permVal), body);
+        })()}
         ${hasView("library") ? row("library", "Library", "", "", 'data-go="library"') : ""}
         <div class="d-fold"><button type="button" class="d-frow d-computer" id="d-computer" title="Open this Bot's screen"><span class="d-fl">Computer</span><span class="d-fv ell">${awake ? (b.control ? "You're driving" : b.working ? esc(b.status || "Working") : "Awake") : "Asleep"}</span>${ICONS.chevron}</button></div>
         ${MB.appsTabs().length ? row("apps", "Apps", "", "", 'data-go="apps"') : ""}
@@ -3152,6 +3286,12 @@ $("details").addEventListener("click", async (e) => {
   if (t.dataset.dfold) { const id = t.dataset.dfold; if (details.fold.has(id)) details.fold.delete(id); else details.fold.add(id); renderDetails(); return void $("details").querySelector(`[data-dfold="${id}"]`)?.focus({ preventScroll: true }); }
   if (t.dataset.go) { if (narrow() || innerWidth <= 760) closeDetails(); return void (t.dataset.go === "apps" ? openApps() : MB.openView(t.dataset.go)); }
   if (t.id === "d-cap-off") return saveCap(null);
+  if (t.dataset.permPick != null) {
+    const v = t.dataset.permPick;
+    await patchBot({ permissionOverride: v === "default" ? null : v });
+    $("details").querySelector(`[data-perm-pick="${v}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   if (t.dataset.routine) {
     const r = details.routines.find((x) => x.id === t.dataset.routine);
     try { Object.assign(r, await api("PATCH", `/api/routines/${r.id}`, { enabled: !r.enabled })); } catch (err) { MB.toast(err.message, { kind: "error" }); }
@@ -3176,7 +3316,8 @@ async function saveAiModel(model) {
   const b = bot(activeId);
   if (!b) return;
   const m = (modelDone[provKey(b)] || []).find((x) => x.id === model);
-  await patchBot({ model: model || null, effort: m && b.effort && !m.efforts.includes(b.effort) ? null : b.effort || null });
+  const supportsEffort = provById(b.provider)?.supportsEffort !== false;
+  await patchBot({ model: model || null, effort: !supportsEffort || (m && b.effort && !(m.efforts || []).includes(b.effort)) ? null : b.effort || null });
 }
 $("details").addEventListener("keydown", (e) => { if (e.target.id === "d-name" && e.key === "Enter") e.target.blur(); });
 $("details").addEventListener("focusout", (e) => {
@@ -3498,6 +3639,7 @@ const MB = {
   },
   _allViews() { return [...this._views, SETTINGS_VIEW, MORE_VIEW]; },
 };
+window.MB = MB;
 
 // Settings: an overview (one row per page, each saying how things are set now) and the pages.
 // A section (MB.settingsTab) says which page it sits on. One without a page gets a page of its own at the end.

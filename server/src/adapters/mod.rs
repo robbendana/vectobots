@@ -104,6 +104,11 @@ pub trait Adapter: Send {
     fn is_turn_done(&self, _e: &Value) -> bool {
         false
     }
+    /// True when this harness accepts a separate `--effort` flag alongside `--model`.
+    /// Harnesses whose model IDs bundle thinking effort (like Antigravity) return `false`.
+    fn supports_effort(&self) -> bool {
+        true
+    }
 }
 
 /// Approvals are on unless `REVIEW=off`. While on, only harnesses that support them can run.
@@ -124,6 +129,11 @@ thread_local! {
 /// A harness Bots may use here: it exists, and it supports approvals while they are on.
 pub fn usable(name: &str) -> bool {
     get(name).is_some_and(|a| !review_on() || a.reviews())
+}
+
+/// True when `name` accepts a separate `--effort` flag alongside `--model`.
+pub fn supports_effort(name: &str) -> bool {
+    get(name).is_none_or(|a| a.supports_effort())
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -219,10 +229,13 @@ pub type AbortReason = Option<&'static str>;
 /// Runs the harness, calling `emit` for every event, until it exits or `abort` fires.
 pub async fn run(
     mut adapter: Box<dyn Adapter>,
-    input: RunInput,
+    mut input: RunInput,
     mut abort: watch::Receiver<AbortReason>,
     mut emit: impl FnMut(AgentEvent),
 ) {
+    if !adapter.supports_effort() {
+        input.effort = None;
+    }
     let mut out = Vec::new();
     let args = adapter.args(&input, &mut out);
     let has_err = out.iter().any(|e| matches!(e, AgentEvent::Error(_)));

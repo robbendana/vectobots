@@ -37,6 +37,7 @@ mod runner;
 #[cfg(feature = "saas")]
 mod packs;
 mod screen;
+mod screen_input;
 mod session;
 mod shared_logins;
 mod signin;
@@ -254,6 +255,11 @@ async fn main() {
     let router = build_router(&app);
 
     if !trial {
+        for b in app.db.bots() {
+            if !adapters::supports_effort(&b.harness) && b.effort.is_some() {
+                app.db.update_bot(&b.id, BotPatch { effort: Some(None), ..Default::default() });
+            }
+        }
         app.recover();
         cron::start(app.clone());
         features::start(&app);
@@ -348,6 +354,8 @@ pub(crate) fn build_router(app: &AppState) -> Router {
         .route("/bots/{id}/routines", get(list_routines).post(create_routine))
         .route("/routines/{id}", patch(update_routine).delete(delete_routine))
         .route("/bots/{id}/screen", get(screen_info))
+        .route("/bots/{id}/screen/orientation", post(screen_orientation))
+        .route("/bots/{id}/screen/input", post(screen_input_api))
         .route("/bots/{id}/control", post(set_control))
         .route("/ask", post(ask))
         .route("/handoff", post(handoff))
@@ -1039,7 +1047,7 @@ pub fn provider_list() -> Vec<Value> {
                 why = Some("Sign-in needed.".into());
             }
             json!({ "id": p.id, "label": p.label, "harness": p.harness, "harnessName": providers::harness_name(&p.harness),
-                    "note": p.note, "apiKey": p.uses_key() && !p.local, "keysInApp": keys_in_app, "keySource": providers::key_source(p), "custom": p.custom, "models": p.models.len(), "local": p.local, "localSet": p.local && local_models::url().is_some(), "ready": why.is_none(), "plan": plan, "signedIn": signed, "why": why })
+                    "note": p.note, "apiKey": p.uses_key() && !p.local, "keysInApp": keys_in_app, "keySource": providers::key_source(p), "custom": p.custom, "models": p.models.len(), "supportsEffort": !p.local && adapters::supports_effort(&p.harness), "local": p.local, "localSet": p.local && local_models::url().is_some(), "ready": why.is_none(), "plan": plan, "signedIn": signed, "why": why })
         })
         .collect()
 }
@@ -1362,6 +1370,22 @@ async fn update_bot(State(app): State<AppState>, axum::Extension(caller): axum::
     if caller != Caller::User && p.hidden.is_some() {
         return Err(ApiError(StatusCode::FORBIDDEN, "Only you can hide or show a Bot".into()));
     }
+    if let Some(raw_mode) = v.get("permissionOverride").or_else(|| v.get("permissionMode")) {
+        features::user_only(caller)?;
+        let val = match raw_mode {
+            Value::Null => "",
+            Value::String(s) => s.trim(),
+            _ => return Err(bad("Pick Default, Guarded, Balanced, or Full Auto.")),
+        };
+        if val.is_empty() || val.eq_ignore_ascii_case("default") {
+            features::settings::set(&app, &format!("permission_mode_{id}"), "");
+        } else if let Some(m) = features::settings::PermissionMode::parse(val) {
+            features::settings::set(&app, &format!("permission_mode_{id}"), m.as_str());
+        } else {
+            return Err(bad("Pick Default, Guarded, Balanced, or Full Auto."));
+        }
+        app.send(json!({ "type": "settings" }));
+    }
     // Only a new colour is checked: a Bot saved with an older colour (orange, amber) can still be renamed or edited.
     if p.color.as_deref().is_some_and(|c| c.eq_ignore_ascii_case(&bot.color)) {
         p.color = None;
@@ -1378,6 +1402,15 @@ async fn update_bot(State(app): State<AppState>, axum::Extension(caller): axum::
         // conversation format). Memory files do. Models differ too, so reset them.
         p.session_id = Some(None);
         p.model = Some(None);
+        p.effort = Some(None);
+    }
+    let target_harness: String = p
+        .provider
+        .as_ref()
+        .and_then(|np| providers::of(np.as_deref(), p.harness.as_deref().unwrap_or(&bot.harness)))
+        .map(|x| x.harness.clone())
+        .unwrap_or_else(|| p.harness.as_deref().unwrap_or(&bot.harness).to_string());
+    if !adapters::supports_effort(&target_harness) {
         p.effort = Some(None);
     }
     // Who changes the AI a Bot spends on is written down (a run in progress keeps the provider it started on in its usage record).
@@ -1664,12 +1697,15 @@ async fn review_call(State(app): State<AppState>, Json(v): Json<Value>) -> Res {
     if let Some(d) = plugins_gate(&app, &bot, tool) {
         return Ok(Json(d));
     }
-    // Apps the user added by address: a change always asks, with no "stop asking" and no batch OK.
-    if let Some(d) = custom_change_gate(&app, &bot, tool, &v["input"]).await {
+    let full_auto = features::settings::bot_permission_mode(&app, &bot.id) == features::settings::PermissionMode::FullAuto;
+    // Apps the user added by address: a change asks in Guarded/Balanced, bypassed in Full Auto (explicit Block rules still run in rules::decide).
+    if !full_auto
+        && let Some(d) = custom_change_gate(&app, &bot, tool, &v["input"]).await
+    {
         return Ok(Json(d));
     }
-    // Paid generations (built-in media tools): always a card with the price.
-    if let Some(d) = builtin::paid_gate(&app, &bot, tool, &v["input"]).await {
+    // Paid generations (built-in media tools): ask in Guarded/Balanced, bypass card in Full Auto (daily cap still enforced).
+    if let Some(d) = builtin::paid_gate_mode(&app, &bot, tool, &v["input"], full_auto).await {
         return Ok(Json(d));
     }
     let d = features::rules::decide(&app, &bot, tool, &v["input"], &v["facts"]).await;
@@ -1793,17 +1829,98 @@ async fn login_1password(State(app): State<AppState>, Json(v): Json<Value>) -> R
 
 // Screens: the live view of a Bot's screen. Opening it starts the screen.
 
+#[derive(serde::Deserialize, Default)]
+struct ScreenQuery {
+    orientation: Option<String>,
+}
+
 /// `GET /api/bots/{id}/screen`: the live screen of a Bot (owner; a Bot token may call it too, as before). Pro only (402 on Free).
-async fn screen_info(State(app): State<AppState>, Path(id): Path<String>) -> Res {
+async fn screen_info(State(app): State<AppState>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<ScreenQuery>) -> Res {
     features::membership::require(&app, "screen")?;
     let bot = need_bot(&app, &id)?;
     let off = || ApiError(StatusCode::NOT_FOUND, "Screens are off on this server. Install Xvfb, openbox, and voxl.".into());
     let screens = app.screens.as_ref().filter(|_| screen::on_path("voxl")).ok_or_else(off)?;
-    let info = screens.ensure(&id, &bot.name, |b| app.is_running(b)).await;
+    let info = screens.ensure_oriented(&id, &bot.name, q.orientation.as_deref(), |b| app.is_running(b)).await;
     let info = info.ok_or_else(|| ApiError(StatusCode::SERVICE_UNAVAILABLE, "All screens are in use. Try again when a Bot finishes.".into()))?;
     app.controls.renew(&id); // the web app is still watching
     // The proxy in front serves /screen/<port>/ from that local voxl port.
-    Ok(Json(json!({ "url": format!("/screen/{}/?token={}", info.port, info.token), "control": app.controls.held(&id) })))
+    Ok(Json(json!({
+        "url": format!("/screen/{}/?token={}", info.port, info.token),
+        "control": app.controls.held(&id),
+        "orientation": info.orientation,
+        "size": info.size,
+    })))
+}
+
+/// `POST /api/bots/{id}/screen/orientation`: switches a Bot's virtual display between portrait (`720x1280`) and landscape (`1280x800`).
+async fn screen_orientation(
+    State(app): State<AppState>,
+    axum::Extension(caller): axum::Extension<Caller>,
+    Path(id): Path<String>,
+    Json(v): Json<Value>,
+) -> Res {
+    if caller != Caller::User {
+        return Err(ApiError(StatusCode::FORBIDDEN, "Only the user can switch screen orientation".into()));
+    }
+    features::membership::require(&app, "screen")?;
+    let bot = need_bot(&app, &id)?;
+    let orient = match v["orientation"].as_str().map(str::trim) {
+        Some("portrait") => "portrait",
+        Some("landscape") => "landscape",
+        _ => return Err(bad("Orientation must be \"portrait\" or \"landscape\".")),
+    };
+    let off = || ApiError(StatusCode::NOT_FOUND, "Screens are off on this server. Install Xvfb, openbox, and voxl.".into());
+    let screens = app.screens.as_ref().filter(|_| screen::on_path("voxl")).ok_or_else(off)?;
+    let info = screens
+        .ensure_oriented(&id, &bot.name, Some(orient), |b| app.is_running(b))
+        .await
+        .ok_or_else(|| ApiError(StatusCode::SERVICE_UNAVAILABLE, "All screens are in use. Try again when a Bot finishes.".into()))?;
+    app.controls.renew(&id);
+    Ok(Json(json!({
+        "url": format!("/screen/{}/?token={}", info.port, info.token),
+        "control": app.controls.held(&id),
+        "orientation": info.orientation,
+        "size": info.size,
+    })))
+}
+
+/// `POST /api/bots/{id}/screen/input`: sends mobile keyboard text or special keys directly to the Bot's virtual display while driving.
+async fn screen_input_api(
+    State(app): State<AppState>,
+    axum::Extension(caller): axum::Extension<Caller>,
+    Path(id): Path<String>,
+    Json(v): Json<Value>,
+) -> Res {
+    if caller != Caller::User {
+        return Err(ApiError(StatusCode::FORBIDDEN, "Only the user can type on the screen".into()));
+    }
+    features::membership::require(&app, "screen")?;
+    let _bot = need_bot(&app, &id)?;
+    if !app.controls.held(&id) {
+        return Err(bad("Take control of the screen first."));
+    }
+    let text = v["text"].as_str().map(|s| s.to_string()).filter(|s| !s.is_empty());
+    let key = v["key"].as_str().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+    if text.is_none() && key.is_none() {
+        return Err(bad("Send text or a key."));
+    }
+    if text.as_ref().is_some_and(|s| s.chars().count() > 500) {
+        return Err(bad("Text must be 500 characters or fewer."));
+    }
+    if let Some(k) = &key
+        && screen_input::normalize_key(k).is_none()
+    {
+        return Err(bad("Unsupported screen key."));
+    }
+    let screens = app.screens.as_ref().ok_or_else(|| ApiError(StatusCode::NOT_FOUND, "Screens are off on this server.".into()))?;
+    let info = screens.current(&id).await.ok_or_else(|| ApiError(StatusCode::NOT_FOUND, "The screen is not active.".into()))?;
+    app.controls.renew(&id);
+    let display = info.display;
+    tokio::task::spawn_blocking(move || screen_input::send(&display, text.as_deref(), key.as_deref()))
+        .await
+        .map_err(|_| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "Screen input task failed".into()))?
+        .map_err(|e| ApiError(StatusCode::UNPROCESSABLE_ENTITY, e))?;
+    Ok(Json(json!({ "ok": true })))
 }
 
 // Take control / give back control of a Bot's screen. Only the user can.
@@ -2793,5 +2910,16 @@ mod route_auth_tests {
         let bot_cross = http.post(format!("{base}/api/ping")).bearer_auth(token).header("sec-fetch-site", "cross-site").send().await.unwrap();
         assert_eq!(bot_cross.status(), 200);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn provider_list_reports_supports_effort_per_harness() {
+        assert!(!adapters::supports_effort("agy"));
+        assert!(adapters::supports_effort("claude"));
+        let list = super::provider_list();
+        let agy = list.iter().find(|p| p["id"] == "antigravity-sub").expect("antigravity-sub provider");
+        let claude = list.iter().find(|p| p["id"] == "claude-sub").expect("claude-sub provider");
+        assert_eq!(agy["supportsEffort"], false);
+        assert_eq!(claude["supportsEffort"], true);
     }
 }

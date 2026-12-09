@@ -154,7 +154,16 @@ pub fn review(tool: &str, input: &Value, facts: &Facts) -> Verdict {
     let s = |k: &str| input[k].as_str().unwrap_or("");
     match tool {
         "Bash" => review_shell(s("command"), facts),
-        "Read" | "Write" | "Edit" | "MultiEdit" | "NotebookEdit" => {
+        "Read" => {
+            let path = if s("file_path").is_empty() { s("notebook_path") } else { s("file_path") };
+            if !shell::is_safe_agy_read(path)
+                && let Some(v) = secret_guard(path)
+            {
+                return v;
+            }
+            Verdict::Allow
+        }
+        "Write" | "Edit" | "MultiEdit" | "NotebookEdit" => {
             let path = if s("file_path").is_empty() { s("notebook_path") } else { s("file_path") };
             if let Some(v) = secret_guard(path) {
                 return v;

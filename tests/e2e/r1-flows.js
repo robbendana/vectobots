@@ -27,9 +27,22 @@ module.exports = (t, H) => {
 
   t("r1-flows", "antigravity mock harness echoes and routes PreToolUse approvals", async ({ newPage }) => {
     await withR1Bot(async (bot) => {
+      const provs = await H.api("GET", "/api/providers");
+      const agyProv = (provs.body || []).find((p) => p.id === "antigravity-sub");
+      if (!agyProv || agyProv.supportsEffort !== false) {
+        throw new Error(`Expected antigravity-sub supportsEffort === false, got ${JSON.stringify(agyProv)}`);
+      }
+      const patched = await H.api("PATCH", `/api/bots/${bot.id}`, { effort: "medium" });
+      if (!patched.ok || patched.body?.effort != null) {
+        throw new Error(`Expected agy PATCH effort to normalize to null, got ${JSON.stringify(patched.body)}`);
+      }
+
       const page = await newPage("desktop");
       await H.openApp(page);
       await H.openChat(page, bot.name);
+      const effHidden = await page.locator("#effort-select").evaluate((el) => el.hidden);
+      if (!effHidden) throw new Error("Expected #effort-select to be hidden for Antigravity Bot");
+
       await H.sendViaApi(bot.id, "hello antigravity");
       await botSaid(page, "Agy echo: hello antigravity");
 
@@ -145,19 +158,33 @@ module.exports = (t, H) => {
 
         const metrics = await page.evaluate(() => {
           const vc = document.querySelector(".vc.vc-v2");
+          const ring = vc?.querySelector('[data-vc="ring"]');
+          const faceSvg = vc?.querySelector('[data-vc="face"] svg.face');
           const stopBtn = vc?.querySelector('[data-vc="stop"]');
           const hangBtn = vc?.querySelector('[data-vc="hang"]');
           const ae = document.activeElement?.tagName || "";
+          const gVal = vc ? getComputedStyle(vc).getPropertyValue("--g").trim() : "";
           return {
             overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
             stopVisible: !!stopBtn && stopBtn.getBoundingClientRect().height > 0,
             hangVisible: !!hangBtn && hangBtn.getBoundingClientRect().height > 0,
+            hasSvgFace: !!faceSvg,
+            temper: ring?.getAttribute("data-temper") || "",
+            gUnitless: gVal !== "" && !gVal.endsWith("px") && !Number.isNaN(Number(gVal)),
             inputFocused: ae === "INPUT" || ae === "TEXTAREA",
           };
         });
         if (metrics.overflow) throw new Error("Phone 390px voice v2 has horizontal overflow");
         if (!metrics.stopVisible || !metrics.hangVisible) throw new Error("Phone Stop/Hang up button missing");
+        if (!metrics.hasSvgFace) throw new Error("Voice v2 rendered initial letter instead of animated <svg class='face'>");
+        if (!metrics.temper) throw new Error("Voice v2 missing ring data-temper");
+        if (!metrics.gUnitless) throw new Error("Voice v2 --g must be unitless on .vc.vc-v2");
         if (metrics.inputFocused) throw new Error("Text input kept focus when voice screen opened");
+
+        await page.locator('.vc.vc-v2 [data-vc="min"]').click();
+        await page.waitForSelector(".phone-call:not([hidden])", { state: "visible", timeout: 5000 });
+        await page.evaluate(() => MB.voiceV2.reopen());
+        await page.waitForSelector(".vc.vc-v2", { state: "visible", timeout: 5000 });
         await H.shot(page, "r1-voice-v2-phone");
       } finally {
         await page.evaluate(() => MB.voiceV2?.stop?.()).catch(() => {});

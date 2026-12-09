@@ -39,7 +39,7 @@ impl WarmKey {
             harness: harness.to_string(),
             session_id: input.session_id.clone(),
             model: input.model.clone(),
-            effort: input.effort.clone(),
+            effort: if super::supports_effort(harness) { input.effort.clone() } else { None },
             mcp_config: input.mcp_config.clone(),
             mcp_hash,
             provider_sig: sig_parts.join(";"),
@@ -70,8 +70,11 @@ pub fn drop_all() {
     for proc in all { terminate(proc); }
 }
 
-pub fn prewarm(bot_id: &str, harness: &str, input: RunInput) {
+pub fn prewarm(bot_id: &str, harness: &str, mut input: RunInput) {
     let Some(mut adapter) = super::get(harness) else { return };
+    if !adapter.supports_effort() {
+        input.effort = None;
+    }
     let mut out = Vec::new();
     let Some(args) = adapter.persistent_args(&input, &mut out) else { return };
     let key = WarmKey::from_input(harness, &input);
@@ -85,9 +88,12 @@ pub async fn run_turn(bot_id: &str, harness: &str, input: RunInput, abort: watch
 
 async fn run_turn_with(
     bot_id: &str, harness: &str, factory: fn(&str) -> Option<Box<dyn Adapter>>,
-    input: RunInput, mut abort: watch::Receiver<AbortReason>, mut emit: impl FnMut(AgentEvent),
+    mut input: RunInput, mut abort: watch::Receiver<AbortReason>, mut emit: impl FnMut(AgentEvent),
 ) {
     let Some(mut adapter) = factory(harness) else { return };
+    if !adapter.supports_effort() {
+        input.effort = None;
+    }
     let mut pre_out = Vec::new();
     let turn_id = super::new_uuid();
     let (Some(args), Some(line)) = (adapter.persistent_args(&input, &mut pre_out), adapter.stdin_turn(&input.prompt, &turn_id)) else {
@@ -328,6 +334,7 @@ mod tests {
         assert_eq!(WarmKey::from_input("claude", &a), WarmKey::from_input("claude", &b));
         b.effort = Some("high".into());
         assert_ne!(WarmKey::from_input("claude", &a), WarmKey::from_input("claude", &b));
+        assert_eq!(WarmKey::from_input("agy", &a), WarmKey::from_input("agy", &b));
     }
 
     #[tokio::test]

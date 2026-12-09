@@ -138,10 +138,12 @@ async fn restore(State(app): State<AppState>, Extension(caller): Extension<Calle
         return Err(bad("That Bot is already back."));
     }
     let s = |k: &str| v[k].as_str().map(String::from);
+    let harness = s("harness").unwrap_or_default();
+    let effort = if crate::adapters::supports_effort(&harness) { s("effort") } else { None };
     let ok = app.db.with(|c| {
         c.execute(
             "INSERT INTO bots (id, name, color, shape, harness, provider, model, effort, temper, primary_bot, hidden, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
-            rusqlite::params![id, s("name").unwrap_or_else(|| "Bot".into()), s("color").unwrap_or_else(|| "#7a7a7a".into()), s("shape").unwrap_or_else(|| "visor".into()), s("harness").unwrap_or_default(), s("provider"), s("model"), s("effort"), s("temper"), v["hidden"].as_bool().unwrap_or(false), v["createdAt"].as_i64().unwrap_or_else(now)],
+            rusqlite::params![id, s("name").unwrap_or_else(|| "Bot".into()), s("color").unwrap_or_else(|| "#7a7a7a".into()), s("shape").unwrap_or_else(|| "visor".into()), harness, s("provider"), s("model"), effort, s("temper"), v["hidden"].as_bool().unwrap_or(false), v["createdAt"].as_i64().unwrap_or_else(now)],
         )
         .is_ok()
     });

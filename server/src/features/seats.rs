@@ -1850,7 +1850,7 @@ async fn owner_new_bot(Extension(caller): Extension<Caller>, State(app): State<A
     .ok_or_else(|| sbad("no_template", "Set up one Bot with an AI key first, then make a Bot like it for this person."))?;
     let colors = &super::looks::BLOCKS_COLORS;
     let bot = app.db.create_bot_on(&name, crate::pick(colors), &template.shape, &template.harness, template.provider.as_deref(), template.model.as_deref(), false);
-    if template.effort.is_some() {
+    if template.effort.is_some() && crate::adapters::supports_effort(&template.harness) {
         app.db.update_bot(&bot.id, crate::db::BotPatch { effort: Some(template.effort.clone()), ..Default::default() });
     }
     app.init_bot_files(&bot);

@@ -7,6 +7,10 @@ if (args[0] === "models") {
   process.stdout.write("gemini-4-neon-high  Gemini 4 Neon High\ngemini-4-flash  Gemini 4 Flash\n");
   process.exit(0);
 }
+if (args.some((a) => a === "--effort" || a.startsWith("--effort="))) {
+  process.stderr.write("invalid model selection: --effort is not supported\n");
+  process.exit(2);
+}
 
 const flagVal = (name, def = "") => {
   const eq = args.find((a) => a.startsWith(`${name}=`));

@@ -26,13 +26,13 @@ async fn the_screen_is_pro_but_giving_control_back_is_free() {
     let w = world();
     let bot = w.app.db.create_bot("Anchor", "#fff", "visor", "none", None, true);
     w.free();
-    assert!(is_402(&screen_info(State(w.app.clone()), Path(bot.id.clone())).await));
+    assert!(is_402(&screen_info(State(w.app.clone()), Path(bot.id.clone()), axum::extract::Query(ScreenQuery::default())).await));
     let take = |on: bool, c: Caller| set_control(State(w.app.clone()), axum::Extension(c), Path(bot.id.clone()), Json(json!({ "take": on })));
     assert!(is_402(&take(true, Caller::User).await));
     assert_eq!(take(true, Caller::Bot).await.err().unwrap().0, StatusCode::FORBIDDEN);
     assert!(!is_402(&take(false, Caller::User).await), "giving back is never blocked");
     w.pro();
-    assert!(!is_402(&screen_info(State(w.app.clone()), Path(bot.id.clone())).await));
+    assert!(!is_402(&screen_info(State(w.app.clone()), Path(bot.id.clone()), axum::extract::Query(ScreenQuery::default())).await));
     assert!(!is_402(&take(true, Caller::User).await));
 }
 

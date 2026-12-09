@@ -18,7 +18,7 @@ Run these from the repository root:
 cargo test --workspace --no-fail-fast
 
 # Verify optional SaaS compilation paths remain green
-cargo check --features saas
+cargo check -p botd --features saas
 
 # Frontend syntax & static analysis
 node scripts/js-check.js
