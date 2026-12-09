@@ -2,6 +2,16 @@
 
 Format: one entry per accepted release. Newest first.
 
+## [v0.1.3] - 2026-12-09
+
+_Verified across `1,859` Rust workspace tests (`0` failed, `4` ignored), `cargo check -p botd --features saas --tests --locked`, `213` static-checked JS files, `4,277` EN/ES translation keys (+ i18n unit checks), `961` files `0` privacy-check findings, `78` sober-corner selectors + `45/45` targeted/pills Playwright E2E checks (`0` failed), and `4/4` EN/ES desktop/phone axe accessibility checks (`0` violations, `0` overflow)._
+
+### Added
+- **Universal Live Voice Architecture ([ADR 0013](docs/adr/0013-universal-live-voice-proposal.md)):**
+  - **BYO Realtime Live Keys (`Settings -> Voice`):** Enabled **Gemini Live**, **OpenAI Realtime**, and **xAI Realtime** with encrypted key validation, ephemeral token minting (`/api/voice/session`, `/api/voice/test`), browser WebSocket subprotocol auth (`openai-insecure-api-key.*`, `xai-client-secret.*`), 24 kHz PCM16 streaming, live voice-activity barge-in, single-brain `ask_bot` + `hand_off` tool routing honoring `Guarded`/`Balanced`/`Full Auto` + Vault rules, and unified daily usage/spend limit rollup across all realtime providers.
+  - **Free Local Streaming Voice (`$0` Out-of-the-Box):** Implemented zero-key local voice (`local.rs`, `SpeechBackend::Local`, `SpeechRecognition` + sentence-by-sentence `SentenceChunker` -> `local_tts` / `piper` PCM playback) with instant barge-in, verbal card-approval blocking, Stop non-resumption, animated SVG face glow (`--g` / `--lvl`), and `$0.00` billing skipping paid usage limits.
+  - **4-Mode Voice Engine Picker:** Replaced the 2-mode toggle with **Auto (Best available)** (`auto`), **Live voice key (Instant duplex)** (`realtime`), **Free local voice ($0)** (`local`), and **Google Cloud Chirp v2** (`v2`), plus dynamic key placeholders, live active-engine indicator, and full English/Spanish translations.
+
 ## [v0.1.2] - 2026-12-09
 
 _Verified across `1,854` Rust workspace tests (`0` failed, `4` ignored), `cargo check -p botd --features saas --tests --locked`, `213` static-checked JS files, `4,259` EN/ES translation keys (+ i18n unit checks), `960` files `0` privacy-check findings, `78` sober-corner selectors + `43/43` targeted/pills Playwright E2E checks (`0` failed, including 412x915 tap-target audit), and `4/4` EN/ES desktop/phone axe accessibility checks (`0` violations, `0` overflow)._

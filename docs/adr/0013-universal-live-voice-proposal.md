@@ -1,6 +1,6 @@
-# ADR 0013: Universal Live Voice Architecture (Next Milestone)
+# ADR 0013: Universal Live Voice Architecture
 
-- **Status:** Proposed (`v0.1.3` / Post-`v0.1.2` Next Level)
+- **Status:** Implemented (`v0.1.3`)
 - **Context:** Voice v2 (`server/src/features/voice_v2/`) proved single-brain Bot calling and barge-in, but its turn-by-turn `Google Cloud STT -> CLI text turn -> Chirp 3 HD TTS` pipeline still behaves like a walkie-talkie and requires a Google Cloud Service Account JSON before a self-hosted user can speak to a Bot. Meanwhile, native speech-to-speech realtime APIs (Gemini Live, OpenAI Realtime, and xAI Realtime) allow full-duplex, low-latency conversation where users can interrupt mid-sentence and hear responses immediately—and self-hosters who don't want paid cloud voice keys need a zero-cost local fallback.
 
 ## Proposal

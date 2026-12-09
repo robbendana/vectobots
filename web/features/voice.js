@@ -80,6 +80,17 @@
 
   async function loadStatus() { try { status = await MB.api("GET", "/api/voice"); } catch { /* not there */ } return status; }
 
+  function openVoiceWs(sess, alt) {
+    if (sess.protocol === "realtime") {
+      const sub = sess.provider === "xai"
+        ? [`xai-client-secret.${sess.token}`]
+        : ["realtime", `openai-insecure-api-key.${sess.token}`, "openai-beta.realtime-v1"];
+      return new WebSocket(sess.wsUrl, sub);
+    }
+    const url = alt && sess.wsUrl.includes(".v1beta.") ? sess.wsUrl.replace(".v1beta.", ".v1alpha.") : sess.wsUrl;
+    return new WebSocket(`${url}?access_token=${encodeURIComponent(sess.token)}`);
+  }
+
   // ---------- The call: microphone in, speech out, the provider in between ----------
   const WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("cap",P)`;
 
@@ -108,13 +119,17 @@
     async mic() {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     }
+    get isRealtime() { return this.sess?.protocol === "realtime"; }
+
     async open() {
       this.analyserOut = this.out.createAnalyser(); this.analyserOut.fftSize = 512;
       this.analyserOut.connect(this.out.destination);
       const src = this.inCtx.createMediaStreamSource(this.stream);
       this.analyserIn = this.inCtx.createAnalyser(); this.analyserIn.fftSize = 512;
       src.connect(this.analyserIn);
-      this.ratio = this.inCtx.sampleRate / 16000;
+      const targetRate = this.isRealtime ? 24000 : 16000;
+      this.chunkSamples = this.isRealtime ? 2400 : 1600;
+      this.ratio = this.inCtx.sampleRate / targetRate;
       const feed = (f) => this.capture(f);
       if (this.inCtx.audioWorklet) {
         const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
@@ -191,7 +206,15 @@
     // A call note the voice answers out loud. What it says in answer is not posted to the chat (the chat already has the words, or a filler is not worth a message).
     // What the voice says next (its answer to a note, or its reading of a chat result) is not posted: the chat already has it, or a filler is not worth a message.
     hideSpeech() { const l = this.turns[this.turns.length - 1]; if (l && l.role === "bot" && !l.done && this.turns.indexOf(l) >= this.posted) l.skip = true; this.quietNext = Date.now(); }
-    noteSay(text) { this.hideSpeech(); this.send({ realtimeInput: { text } }); }
+    noteSay(text) {
+      this.hideSpeech();
+      if (this.isRealtime) {
+        this.send({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text }] } });
+        this.send({ type: "response.create" });
+      } else {
+        this.send({ realtimeInput: { text } });
+      }
+    }
     pushUnread() {
       if (this.closing || !this.live || !this.unread.length || this.pending > 0 || this.speaking || this.muted || this.state === "reconnecting") return;
       const now = Date.now();
@@ -225,19 +248,23 @@
     connect(resume, alt) {
       return new Promise((resolve, reject) => {
         const s = this.sess;
-        const url = alt ? s.wsUrl.replace(".v1beta.", ".v1alpha.") : s.wsUrl;
-        const ws = new WebSocket(`${url}?access_token=${encodeURIComponent(s.token)}`);
+        const ws = openVoiceWs(s, alt);
         this.ws = ws; let ready = false;
-        const failTimer = setTimeout(() => { if (!ready) { try { ws.close(); } catch { /* gone */ } report("connect-timeout", 0, ""); reject(new Error("Google didn't answer in time. Check the internet and try again.")); } }, 12000);
+        const failTimer = setTimeout(() => { if (!ready) { try { ws.close(); } catch { /* gone */ } report("connect-timeout", 0, ""); reject(new Error("The voice service didn't answer in time. Check the internet and try again.")); } }, 12000);
         ws.onopen = () => {
-          const setup = JSON.parse(JSON.stringify(s.setup));
-          if (resume && this.handle) setup.sessionResumption = { handle: this.handle };
-          ws.send(JSON.stringify({ setup }));
+          if (s.protocol === "realtime") {
+            ws.send(JSON.stringify({ type: "session.update", session: s.setup }));
+          } else {
+            const setup = JSON.parse(JSON.stringify(s.setup));
+            if (resume && this.handle) setup.sessionResumption = { handle: this.handle };
+            ws.send(JSON.stringify({ setup }));
+          }
         };
         ws.onmessage = async (ev) => {
           let m;
           try { m = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch { return; }
-          if (m.setupComplete && !ready) { ready = true; clearTimeout(failTimer); this.live = true; this.set(this.muted ? "muted" : "listening"); resolve(); }
+          if ((m.setupComplete || m.type === "session.created" || m.type === "session.updated") && !ready) { ready = true; clearTimeout(failTimer); this.live = true; this.set(this.muted ? "muted" : "listening"); resolve(); }
+          if (!ready && m.type === "error") { clearTimeout(failTimer); try { ws.close(); } catch { /* gone */ } return reject(new Error(m.error?.message || "Voice connection failed.")); }
           if (CAPLOG) capLog(this, m);
           this.message(m);
         };
@@ -247,7 +274,7 @@
           if (!ready) {
             report("connect-closed" + (alt ? "-v1alpha" : ""), ev.code, ev.reason);
             // The socket closed before setup: try the other API version once.
-            if (!alt && !this.closing && s.wsUrl.includes(".v1beta.")) return this.connect(resume, true).then(resolve, reject);
+            if (!alt && !this.closing && s.protocol !== "realtime" && s.wsUrl.includes(".v1beta.")) return this.connect(resume, true).then(resolve, reject);
             return reject(new Error(closeReason(ev.code, ev.reason)));
           }
           if (this.closing || ws !== this.ws) return;
@@ -261,24 +288,43 @@
 
     send(o) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
 
-    // Microphone frames: down to 16 kHz, 16-bit, sent in about 100 ms pieces.
+    // Microphone frames: sent in about 100 ms PCM16 pieces (16 kHz Gemini, 24 kHz OpenAI/xAI).
     capture(f) {
       if (!this.live || this.muted) return;
       for (let i = 0; i < f.length; i++) this.inBuf.push(f[i]);
-      const need = Math.round(1600 * this.ratio);
+      const chunkSamples = this.chunkSamples || 1600, need = Math.round(chunkSamples * this.ratio);
       while (this.inBuf.length >= need) {
-        const chunk = this.inBuf.splice(0, need), out = new Int16Array(1600);
-        for (let i = 0; i < 1600; i++) {
+        const chunk = this.inBuf.splice(0, need), out = new Int16Array(chunkSamples);
+        for (let i = 0; i < chunkSamples; i++) {
           const a = Math.floor(i * this.ratio), b = Math.max(a + 1, Math.floor((i + 1) * this.ratio));
           let sum = 0; for (let j = a; j < b && j < chunk.length; j++) sum += chunk[j];
           const v = Math.max(-1, Math.min(1, sum / (b - a)));
           out[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
         }
-        this.send({ realtimeInput: { audio: { data: b64.enc(new Uint8Array(out.buffer)), mimeType: "audio/pcm;rate=16000" } } });
+        const payload = b64.enc(new Uint8Array(out.buffer));
+        if (this.isRealtime) this.send({ type: "input_audio_buffer.append", audio: payload });
+        else this.send({ realtimeInput: { audio: { data: payload, mimeType: "audio/pcm;rate=16000" } } });
       }
     }
 
     message(m) {
+      if (this.isRealtime) {
+        if (m.type === "input_audio_buffer.speech_started") { this.stopSpeech(); this.userSpoke = true; this.lastVoice = Date.now(); return; }
+        if ((m.type === "response.audio.delta" || m.type === "response.output_audio.delta") && m.delta) { this.play(m.delta); return; }
+        if (m.type === "conversation.item.input_audio_transcription.delta" && m.delta != null) { this.interim += m.delta; this.emit(); return; }
+        if (m.type === "conversation.item.input_audio_transcription.completed" && m.transcript) { this.interim = ""; this.words("user", m.transcript); return; }
+        if ((m.type === "response.audio_transcript.delta" || m.type === "response.output_audio_transcript.delta") && m.delta) { this.words("bot", m.delta); return; }
+        if (m.type === "response.function_call_arguments.done") {
+          let args = {}; try { args = JSON.parse(m.arguments || "{}"); } catch { args = {}; }
+          this.tool({ id: m.call_id, name: m.name, args }); return;
+        }
+        if (m.type === "response.done") {
+          const u = m.response?.usage;
+          if (u) { this.prompt += u.input_tokens || 0; this.resp += u.output_tokens || 0; }
+          this.flush(); return;
+        }
+        return;
+      }
       if (m.usageMetadata) { this.prompt += m.usageMetadata.promptTokenCount || 0; this.resp += m.usageMetadata.responseTokenCount || 0; }
       if (m.sessionResumptionUpdate?.newHandle) this.handle = m.sessionResumptionUpdate.newHandle;
       if (m.goAway && this.handle) { /* the socket closes soon; onclose picks up with the handle */ }
@@ -354,12 +400,22 @@
     stopSpeech() { this.sources.forEach((s) => { try { s.stop(); } catch { /* done */ } }); this.sources.clear(); this.next = 0; }
     get speaking() { return this.out && this.next > this.out.currentTime; }
 
+    sendToolResult(fc, responseObj) {
+      if (this.isRealtime) {
+        const out = responseObj?.result != null ? String(responseObj.result) : JSON.stringify(responseObj || {});
+        this.send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: fc.id, output: out } });
+        this.send({ type: "response.create" });
+      } else {
+        this.send({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: responseObj, scheduling: "WHEN_IDLE" }] } });
+      }
+    }
+
     async tool(fc) {
       const heard = [...this.turns].reverse().find((t) => t.role === "user")?.text?.trim() || "";
       if (fc.name === "hand_off") return this.handOff(String(fc.args?.bot || ""), fc);
-      if (fc.name !== "ask_bot") return this.send({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: { error: "Unknown tool" } }] } });
+      if (fc.name !== "ask_bot") return this.sendToolResult(fc, { error: "Unknown tool" });
       const req = String(fc.args?.request || ""), T0 = Date.now();
-      const reply = (result) => this.send({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: { result }, scheduling: "WHEN_IDLE" }] } });
+      const reply = (result) => this.sendToolResult(fc, { result });
       // Never start work from words that are not English or Spanish (a mis-hearing) or from a bare okay.
       if (foreign(req)) { this.turns.forEach((t) => { if (t.role === "user" && foreign(t.text)) t.skip = true; }); this.hideSpeech(); return reply("I did not catch that. Ask the owner to say it again in English or Spanish."); }
       if (this.isAck(req.trim())) { this.hideSpeech(); return reply("Nothing to do. Just answer in a few words."); }
@@ -383,7 +439,7 @@
     async handOff(name, fc) {
       const want = name.trim().toLowerCase();
       const to = MB.bots().find((b) => !b.hidden && b.id !== this.bot.id && String(b.name).trim().toLowerCase() === want);
-      if (!to || this.switching) return this.send({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: { error: "There is no such Bot to put the owner through to." } }] } });
+      if (!to || this.switching) return this.sendToolResult(fc, { error: "There is no such Bot to put the owner through to." });
       return this.switchTo(to);
     }
     // The call goes on with a different Bot: the first call is ended and its words go to its own chat, a new one starts with the new Bot's voice,
@@ -406,7 +462,7 @@
         this.mine = new Set();
         await this.connect(false);
         this.handing = null;
-        this.send({ realtimeInput: { text: `[Call note, not from the owner] You were just handed this call from ${from.name}. Say hello to the owner in one short sentence in your own voice and ask how you can help. Do not read this note aloud. Do not call any tool.` } });
+        this.noteSay(`[Call note, not from the owner] You were just handed this call from ${from.name}. Say hello to the owner in one short sentence in your own voice and ask how you can help. Do not read this note aloud. Do not call any tool.`);
         tellShell({ botId: to.id, name: to.name, since: this.since, muted: this.muted });
         this.emit();
       } catch (e) {
@@ -495,7 +551,10 @@
 
     mute(on) {
       this.muted = on; if (on) this.interim = "";
-      if (on) this.send({ realtimeInput: { audioStreamEnd: true } });
+      if (on) {
+        if (this.isRealtime) this.send({ type: "input_audio_buffer.clear" });
+        else this.send({ realtimeInput: { audioStreamEnd: true } });
+      }
       this.stream?.getAudioTracks().forEach((t) => (t.enabled = !on));
       this.emit();
       if (call === this) tellShell({ botId: this.bot.id, name: this.bot.name, since: this.t0 || this.since || Date.now(), muted: !!on });
@@ -529,6 +588,16 @@
   class Listener extends Call {
     constructor(onText, onFail) { super({ id: "", name: "", color: "" }, null); this.onText = onText; this.onFail = onFail; this.quiet = true; }
     message(m) {
+      if (this.isRealtime) {
+        if (m.type === "conversation.item.input_audio_transcription.delta" && m.delta != null) this.onInterim?.(m.delta);
+        if (m.type === "conversation.item.input_audio_transcription.completed" && m.transcript) this.onText(m.transcript);
+        if (m.type === "response.done") {
+          const u = m.response?.usage;
+          if (u) { this.prompt += u.input_tokens || 0; this.resp += u.output_tokens || 0; }
+          this.stopSpeech();
+        }
+        return;
+      }
       if (m.usageMetadata) { this.prompt += m.usageMetadata.promptTokenCount || 0; this.resp += m.usageMetadata.responseTokenCount || 0; }
       if (m.sessionResumptionUpdate?.newHandle) this.handle = m.sessionResumptionUpdate.newHandle;
       const sc = m.serverContent;
@@ -537,7 +606,7 @@
       if (sc && (sc.turnComplete || sc.interrupted)) this.stopSpeech();
     }
     play() { /* its one-word answer is never played */ }
-    async tool(fc) { this.send({ toolResponse: { functionResponses: [{ id: fc.id, name: fc.name, response: { error: "No tools here" } }] } }); }
+    async tool(fc) { this.sendToolResult(fc, { error: "No tools here" }); }
     async flush() { /* nothing is written to a chat from here */ }
     async end(why) { const was = this.closing; await super.end(why); if (!was && why && this.onFail) this.onFail(why); }
   }
@@ -589,13 +658,25 @@
         const sess = job.sess = await MB.api("POST", "/api/voice/session", { mode: "say", botId: job.botId }).catch((e) => { this.why = (e && e.message) || MB.t("the server said no"); report("say", 0, "session refused: " + this.why); throw e; });
         if (this.dead || job.cancel) { job.failed = false; this.finish(job); return false; }
         await new Promise((resolve, reject) => {
-          const ws = job.ws = new WebSocket(`${sess.wsUrl}?access_token=${encodeURIComponent(sess.token)}`);
-          const t = setTimeout(() => { this.why = this.why || MB.t("Google did not answer in time"); report("say", 0, "no answer in 12s"); reject(new Error("no answer")); }, 12000);
-          ws.onopen = () => ws.send(JSON.stringify({ setup: sess.setup }));
+          const ws = job.ws = openVoiceWs(sess, false);
+          let sentPrompt = false;
+          const t = setTimeout(() => { this.why = this.why || MB.t("The voice service didn't answer in time"); report("say", 0, "no answer in 12s"); reject(new Error("no answer")); }, 12000);
+          ws.onopen = () => ws.send(JSON.stringify(sess.protocol === "realtime" ? { type: "session.update", session: sess.setup } : { setup: sess.setup }));
           ws.onerror = () => { /* the close has the reason */ };
-          ws.onclose = (ev) => { clearTimeout(t); job.ended = true; job.live?.(); if (!job.buf.length && !job.got) { job.failed = true; this.why = this.why || MB.t("Google closed the voice{0}", ""); report("say", ev && ev.code, ev && ev.reason); reject(new Error("closed")); } };
+          ws.onclose = (ev) => { clearTimeout(t); job.ended = true; job.live?.(); if (!job.buf.length && !job.got) { job.failed = true; this.why = this.why || MB.t("Voice service closed the call"); report("say", ev && ev.code, ev && ev.reason); reject(new Error("closed")); } };
           ws.onmessage = async (ev) => {
             let m; try { m = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text()); } catch { return; }
+            if (sess.protocol === "realtime") {
+              if ((m.type === "session.created" || m.type === "session.updated") && !sentPrompt) {
+                sentPrompt = true; clearTimeout(t); resolve();
+                ws.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text: `Read this aloud: "${String(text).replace(/"/g, "'").slice(0, 1500)}"` }] } }));
+                ws.send(JSON.stringify({ type: "response.create" }));
+              }
+              const delta = (m.type === "response.audio.delta" || m.type === "response.output_audio.delta") ? m.delta : "";
+              if (delta) { job.got = true; job.audio = (job.audio || 0) + delta.length * 0.75 / 2 / 24000; job.buf.push(delta); job.live?.(); }
+              if (m.type === "response.done") { job.ended = true; job.live?.(); try { ws.close(); } catch { /* gone */ } }
+              return;
+            }
             if (m.setupComplete) { clearTimeout(t); resolve(); ws.send(JSON.stringify({ realtimeInput: { text: `Read this aloud: "${String(text).replace(/"/g, "'").slice(0, 1500)}"` } })); }
             for (const p of m.serverContent?.modelTurn?.parts || []) if (p.inlineData?.data) { job.got = true; job.audio = (job.audio || 0) + p.inlineData.data.length * 0.75 / 2 / 24000; job.buf.push(p.inlineData.data); job.live?.(); }
             if (m.serverContent?.turnComplete) { job.ended = true; job.live?.(); try { ws.close(); } catch { /* gone */ } }
@@ -672,15 +753,17 @@
     if (call) closeScreen();
     const bot = MB.bot(botId);
     if (!bot) return;
-    if (v2Status?.engine === "v2" && MB.voiceV2?.start) {
-      void loadV2Status();
-      return MB.voiceV2.start(botId);
-    }
-    const v2 = v2Status ?? await loadV2Status();
-    if (v2?.engine === "v2" && MB.voiceV2?.start) return MB.voiceV2.start(botId);
+    const v2 = (await loadV2Status()) || v2Status;
+    const eng = v2?.engine || "auto";
+    if (eng === "local" && MB.voiceV2?.start) return MB.voiceV2.start(botId, { mode: "local" });
+    if (eng === "v2" && MB.voiceV2?.start) return MB.voiceV2.start(botId, { mode: v2?.gcpReady ? "v2" : "local" });
     if (!(await loadStatus())) return MB.toast("Voice isn't available on this server.", { kind: "error" });
     const p = status.providers.find((x) => x.id === status.provider);
-    if (!p?.key && !(v2?.engine === "v2" && v2?.ready)) { MB.toast("Add your voice key first."); return MB.openSettings("voice"); }
+    if (!p?.key) {
+      if (eng === "auto" && v2?.gcpReady && MB.voiceV2?.start) return MB.voiceV2.start(botId, { mode: "v2" });
+      if ((eng === "auto" || eng === "realtime" || eng === "legacy") && MB.voiceV2?.start) return MB.voiceV2.start(botId, { mode: "local" });
+      MB.toast("Add your voice key first, or switch to Free local voice."); return MB.openSettings("voice");
+    }
     if (!navigator.mediaDevices?.getUserMedia) return MB.toast("This browser can't use the microphone here. Open the app over its secure address.", { kind: "error" });
     // Show the screen at once, so the tap answers right away.
     const c = new Call(bot, null);
@@ -1100,22 +1183,41 @@
     const got = [];
     try {
       const v2 = await MB.api("GET", "/api/voice/v2/status").catch(() => null);
-      if (v2?.engine === "v2" && v2?.ready) {
+      if (v2?.effectiveEngine === "v2" && v2?.gcpReady) {
         const r = await MB.api("POST", "/api/voice/v2/preview", { voice: voiceId });
         btn.classList.remove("loading");
         voiceNote("");
         if (r?.audio) { sampleCache.set(voiceId, [r.audio]); return playSample([r.audio], btn); }
         return;
       }
+      await loadStatus();
+      const activeKey = status?.providers?.find((x) => x.id === status.provider)?.key;
+      if (v2?.engine === "local" || !activeKey) {
+        btn.classList.remove("loading");
+        const ss = window.speechSynthesis, Utter = window.SpeechSynthesisUtterance;
+        if (ss && Utter) {
+          ss.cancel();
+          const u = new Utter("Hi, I'm your Bot. This is how I sound.");
+          u.rate = Math.max(0.75, Math.min(1.4, Number(status?.speed || 1)));
+          u.onend = () => btn.classList.remove("playing");
+          u.onerror = () => btn.classList.remove("playing");
+          btn.classList.add("playing");
+          previewing = { stop: () => { ss.cancel(); btn.classList.remove("playing"); } };
+          ss.speak(u);
+        } else {
+          voiceNote("Free local voice works on calls in browsers that support speech.");
+        }
+        return;
+      }
       const AC = window.AudioContext || window.webkitAudioContext;
       const ctx = new AC({ sampleRate: 24000 }); ctx.resume?.();
       const sess = await MB.api("POST", "/api/voice/session", { preview: true, voice: voiceId });
-      const ws = new WebSocket(`${sess.wsUrl}?access_token=${encodeURIComponent(sess.token)}`);
-      let next = 0, srcs = [], t0 = Date.now(), closed = false;
+      const ws = openVoiceWs(sess, false);
+      let next = 0, srcs = [], t0 = Date.now(), closed = false, sentPrompt = false;
       let heard = false;
       const stop = () => { if (closed) return; closed = true; srcs.forEach((s) => { try { s.stop(); } catch { /* done */ } }); try { ws.close(); } catch { /* gone */ } try { ctx.close(); } catch { /* gone */ } btn.classList.remove("loading", "playing"); MB.api("POST", "/api/voice/end", { callId: sess.callId, seconds: (Date.now() - t0) / 1000 }).catch(() => {}); };
       previewing = { stop };
-      ws.onopen = () => ws.send(JSON.stringify({ setup: sess.setup }));
+      ws.onopen = () => ws.send(JSON.stringify(sess.protocol === "realtime" ? { type: "session.update", session: sess.setup } : { setup: sess.setup }));
       ws.onerror = () => { /* the close that follows has the reason */ };
       ws.onclose = (ev) => {
         if (!heard && !closed) { report("preview-closed", ev.code, ev.reason); voiceNote(closeReason(ev.code, ev.reason), true); }
@@ -1123,15 +1225,27 @@
       };
       ws.onmessage = async (ev) => {
         const m = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text());
-        if (m.setupComplete) ws.send(JSON.stringify({ realtimeInput: { text: `Say exactly this, warmly: "Hi, I'm your Bot. This is how I sound."` } }));
-        for (const p of m.serverContent?.modelTurn?.parts || []) if (p.inlineData?.data) {
-          heard = true; voiceNote(""); got.push(p.inlineData.data);
+        const pushAudio = (b64Data) => {
+          heard = true; voiceNote(""); got.push(b64Data);
           btn.classList.remove("loading"); btn.classList.add("playing");
-          const bytes = b64.dec(p.inlineData.data), n = bytes.length >> 1, pcm = new Int16Array(bytes.buffer, bytes.byteOffset, n);
+          const bytes = b64.dec(b64Data), n = bytes.length >> 1, pcm = new Int16Array(bytes.buffer, bytes.byteOffset, n);
           const buf = ctx.createBuffer(1, n, 24000), ch = buf.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = pcm[i] / 32768;
           const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = (status?.speed || 1); s.connect(ctx.destination);
           const at = Math.max(ctx.currentTime + 0.02, next); s.start(at); next = at + buf.duration / s.playbackRate.value; srcs.push(s);
+        };
+        if (sess.protocol === "realtime") {
+          if ((m.type === "session.created" || m.type === "session.updated") && !sentPrompt) {
+            sentPrompt = true;
+            ws.send(JSON.stringify({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text: `Say exactly this, warmly: "Hi, I'm your Bot. This is how I sound."` }] } }));
+            ws.send(JSON.stringify({ type: "response.create" }));
+          }
+          const delta = (m.type === "response.audio.delta" || m.type === "response.output_audio.delta") ? m.delta : "";
+          if (delta) pushAudio(delta);
+          if (m.type === "response.done") { if (got.length) sampleCache.set(voiceId, got); ws.close(); }
+          return;
         }
+        if (m.setupComplete) ws.send(JSON.stringify({ realtimeInput: { text: `Say exactly this, warmly: "Hi, I'm your Bot. This is how I sound."` } }));
+        for (const p of m.serverContent?.modelTurn?.parts || []) if (p.inlineData?.data) pushAudio(p.inlineData.data);
         if (m.serverContent?.turnComplete) { if (got.length) sampleCache.set(voiceId, got); ws.close(); }
       };
       setTimeout(() => { if (previewing && previewing.stop === stop) stop(); }, 20000);
@@ -1194,13 +1308,21 @@
     el.innerHTML = `<div class="mb-empty"><div class="s">Loading…</div></div>`;
     if (!(await loadStatus())) { el.innerHTML = `<div class="mb-empty"><div class="t">Voice isn't available</div><div class="s">This server doesn't have voice calls.</div></div>`; return; }
     const s = status;
-    const v2 = (await loadV2Status()) || { engine: "legacy", ready: false };
-    const v2Eng = v2?.engine === "v2" ? "v2" : "legacy";
+    const v2 = (await loadV2Status()) || { engine: "auto", ready: true, localReady: true, gcpReady: false };
+    const v2Eng = v2?.engine === "legacy" ? "realtime" : (v2?.engine || "auto");
+    const hasRtKey = !!(s.providers || []).find((x) => x.id === s.provider)?.key;
+    const effMode = v2Eng === "local" ? "local" : v2Eng === "v2" ? (v2?.gcpReady ? "v2" : "local") : (hasRtKey ? "realtime" : (v2Eng === "auto" && v2?.gcpReady ? "v2" : "local"));
+    const effNote = effMode === "realtime"
+      ? MB.t("Active now: {0}", s.providers.find((x) => x.id === s.provider)?.label || MB.t("Live voice"))
+      : effMode === "v2"
+        ? MB.t("Active now: {0}", "Google Cloud Chirp v2")
+        : MB.t("Active now: {0}", v2?.localTtsMode === "piper" ? MB.t("Free local voice ($0, Piper)") : MB.t("Free local voice ($0)"));
     const br = await MB.api("GET", "/api/briefing").catch(() => ({ settings: { enabled: false, timeHhmm: "08:00", timezone: "America/Mexico_City", botId: "" }, latest: null }));
     const bSet = br?.settings || { enabled: false, timeHhmm: "08:00", timezone: "America/Mexico_City", botId: "" };
     const tzs = ["America/Mexico_City", "America/New_York", "America/Chicago", "America/Los_Angeles", "Europe/Madrid", "UTC"];
     if (bSet.timezone && !tzs.includes(bSet.timezone)) tzs.push(bSet.timezone);
     const botsNow = MB.bots().filter((b) => !b.hidden);
+    const keyHint = (id) => (id === "openai" ? "Paste your OpenAI key" : id === "xai" ? "Paste your xAI key" : "Paste your Google AI key");
     const row = (p) => `
       <div class="mb-row srow vs-prov${p.ready ? "" : " off"}" data-prov="${esc(p.id)}">
         <label class="grow vs-pick"><input type="radio" name="vs-prov" value="${esc(p.id)}" ${p.id === s.provider ? "checked" : ""} ${p.ready ? "" : "disabled"}>
@@ -1210,13 +1332,16 @@
         <div class="s-acts">${p.key
           ? `<button type="button" class="mb-btn" data-vs="test" data-p="${esc(p.id)}">Test voice key</button>${p.key === "app" ? `<button type="button" class="mb-btn" data-vs="remove" data-p="${esc(p.id)}">Remove</button>` : ""}`
           : (s.keysInApp
-            ? `<input type="password" class="mb-input" autocomplete="off" spellcheck="false" placeholder="Paste your Google AI key" data-vs-key="${esc(p.id)}" aria-label="Google AI key"><button type="button" class="mb-btn primary" data-vs="save" data-p="${esc(p.id)}">Save key</button>`
+            ? `<input type="password" class="mb-input" autocomplete="off" spellcheck="false" placeholder="${keyHint(p.id)}" data-vs-key="${esc(p.id)}" aria-label="${keyHint(p.id)}"><button type="button" class="mb-btn primary" data-vs="save" data-p="${esc(p.id)}">Save key</button>`
             : `<span class="mb-sub">Keys can't be added until the server has its encryption key.</span>`)}</div></div>` : ""}`;
     el.innerHTML = `
       <div class="d-card"><div class="mb-card-head">Voice engine</div>
-        <div class="mb-row srow vs-prov"><label class="grow vs-pick"><input type="radio" name="vs-engine" value="legacy" ${v2Eng === "legacy" ? "checked" : ""}><span><span class="s-t">Standard (Gemini Live)</span></span></label></div>
-        <div class="mb-row srow vs-prov"><label class="grow vs-pick"><input type="radio" name="vs-engine" value="v2" ${v2Eng === "v2" ? "checked" : ""}><span><span class="s-t">Direct duplex v2 (Beta)</span></span></label></div>
-        ${v2?.ready ? "" : `<div class="mb-row srow"><div class="grow"><div class="mb-sub">Google Cloud voice credentials are not set up on the server yet.</div></div></div>`}</div>
+        <div class="mb-row srow vs-prov"><label class="grow vs-pick"><input type="radio" name="vs-engine" value="auto" ${v2Eng === "auto" ? "checked" : ""}><span><span class="s-t">Auto (Best available)</span><span class="mb-sub">Uses your live voice key first, then Google Cloud voice, or free local voice ($0).</span></span></label></div>
+        <div class="mb-row srow vs-prov"><label class="grow vs-pick"><input type="radio" name="vs-engine" value="realtime" ${v2Eng === "realtime" ? "checked" : ""}><span><span class="s-t">Live voice key (Instant duplex)</span><span class="mb-sub">Lowest latency with your Gemini, OpenAI, or xAI key.</span></span></label></div>
+        <div class="mb-row srow vs-prov"><label class="grow vs-pick"><input type="radio" name="vs-engine" value="local" ${v2Eng === "local" ? "checked" : ""}><span><span class="s-t">Free local voice ($0)</span><span class="mb-sub">Runs with zero extra voice API cost out of the box.</span></span></label></div>
+        <div class="mb-row srow vs-prov"><label class="grow vs-pick"><input type="radio" name="vs-engine" value="v2" ${v2Eng === "v2" ? "checked" : ""}><span><span class="s-t">Google Cloud Chirp v2</span><span class="mb-sub">Server-side streaming speech with Google Cloud credentials.</span></span></label></div>
+        <div class="mb-row srow"><div class="grow"><div class="mb-sub" data-vs-eff>${esc(effNote)}</div></div></div>
+        ${v2Eng === "v2" && !v2?.gcpReady ? `<div class="mb-row srow"><div class="grow"><div class="mb-sub">Google Cloud voice credentials are not set up on the server yet.</div></div></div>` : ""}</div>
       <div class="d-card" data-vs-briefing><div class="mb-card-head">Morning briefing</div>
         <div class="mb-row srow"><div class="grow"><div class="s-t">Enable daily briefing</div><div class="mb-sub">Builds a 90-second spoken executive summary each morning.</div></div>
           <div class="s-acts br-acts"><label class="vs-pick br-toggle"><input type="checkbox" data-vs-br="enabled" ${bSet.enabled ? "checked" : ""} aria-label="Enable daily briefing"></label></div></div>
@@ -1269,14 +1394,14 @@
       } else if (b.dataset.vs === "save") {
         const input = el.querySelector(`[data-vs-key="${b.dataset.p}"]`);
         b.disabled = true; b.textContent = "Checking…";
-        if (await put(`/api/voice/key/${b.dataset.p}`, "PUT", { key: input.value })) { input.value = ""; MB.toast("Key saved."); renderSettings(el); } else { b.disabled = false; b.textContent = "Save key"; }
+        if (await put(`/api/voice/key/${b.dataset.p}`, "PUT", { key: input.value })) { input.value = ""; await Promise.all([loadStatus(), loadV2Status()]); MB.toast("Key saved."); renderSettings(el); } else { b.disabled = false; b.textContent = "Save key"; }
       } else if (b.dataset.vs === "test") {
-        // Asks Google for one throw-away pass. No sound, no call, no cost.
+        // Asks the active provider for one throw-away pass. No sound, no call, no cost.
         b.disabled = true; const was = b.textContent; b.textContent = "Testing…"; voiceNote("");
-        try { await MB.api("POST", "/api/voice/test", {}); voiceNote("Google accepted the key and gave a one-use pass. Make a short call to finish the check."); }
+        try { await MB.api("POST", "/api/voice/test", { provider: b.dataset.p }); voiceNote("Voice key accepted and a one-use call pass was issued. Make a short call to finish the check."); }
         catch (err) { voiceNote(plainError(err), true); }
         b.disabled = false; b.textContent = was;
-      } else if (b.dataset.vs === "remove") { if (await put(`/api/voice/key/${b.dataset.p}`, "DELETE")) renderSettings(el); }
+      } else if (b.dataset.vs === "remove") { if (await put(`/api/voice/key/${b.dataset.p}`, "DELETE")) { await Promise.all([loadStatus(), loadV2Status()]); renderSettings(el); } }
       else if (b.dataset.vs === "briefing-play" && MB.voiceV2?.playBriefing) {
         b.disabled = true; b.textContent = MB.t("Preparing…");
         try {
@@ -1291,9 +1416,9 @@
       }
     };
     el.onchange = async (e) => {
-      if (e.target.name === "vs-prov") await put("/api/voice/settings", "PUT", { provider: e.target.value });
+      if (e.target.name === "vs-prov") { if (await put("/api/voice/settings", "PUT", { provider: e.target.value })) { await Promise.all([loadStatus(), loadV2Status()]); renderSettings(el); MB.toast("Saved."); } }
       else if (e.target.matches("[data-vs-mic]")) { try { localStorage.setItem(micKey, e.target.value); } catch {} if (micNow) micNow.textContent = e.target.options[e.target.selectedIndex]?.textContent || MB.t("System default"); MB.toast("Saved."); }
-      else if (e.target.name === "vs-engine") { if (await put("/api/voice/v2/settings", "PUT", { engine: e.target.value })) { await loadV2Status(); MB.toast("Saved."); } }
+      else if (e.target.name === "vs-engine") { if (await put("/api/voice/v2/settings", "PUT", { engine: e.target.value })) { await loadV2Status(); renderSettings(el); MB.toast("Saved."); } }
       else if (e.target.matches("[data-vs-bv]")) { if (await put("/api/voice/settings", "PUT", { voice: e.target.value, botId: e.target.dataset.vsBv })) { s.botVoices = { ...(s.botVoices || {}), [e.target.dataset.vsBv]: e.target.value }; MB.toast("Saved."); } }
       else if (e.target.matches("[data-vs-br]")) {
         const body = {
@@ -1313,8 +1438,12 @@
     id: "voice", title: "Voice", order: 44, page: "voice", lead: "Talk to your Bots out loud.",
     words: "voice call phone speak talk microphone gemini live speed key limit",
     summary() {
-      if (v2Status?.engine === "v2" && v2Status?.ready) return status?.voice ? `Direct duplex v2, ${status.voice}` : "Direct duplex v2";
-      return status ? (status.providers.find((p) => p.id === status.provider)?.key ? `Ready, ${status.voice}` : { text: "Add your key to make calls", needs: true }) : "Calls, voice and speed";
+      const eff = v2Status?.effectiveEngine || (v2Status?.engine === "local" ? "local" : v2Status?.engine === "v2" && v2Status?.gcpReady ? "v2" : null);
+      if (eff === "local") return status?.voice ? `Free local voice, ${status.voice}` : "Free local voice";
+      if (eff === "v2" && v2Status?.gcpReady) return status?.voice ? `Google Cloud Chirp v2, ${status.voice}` : "Google Cloud Chirp v2";
+      if (status?.providers?.find((p) => p.id === status.provider)?.key) return `Ready, ${status.voice}`;
+      if (v2Status?.localReady) return "Free local voice ready";
+      return "Calls, voice and speed";
     },
     render: renderSettings,
   });

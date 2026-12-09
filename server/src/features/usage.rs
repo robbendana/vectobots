@@ -232,7 +232,7 @@ pub fn build_summary(app: &App, at: i64, offset_min: i32) -> Value {
     // Live voice (Gemini Live) is its own line under each Bot: what the Bot's AI cost (thinking) and what talking out loud cost (voice).
     let mut voice_per: HashMap<String, (i64, f64)> = HashMap::new();
     app.db.with(|c| {
-        let mut s = c.prepare("SELECT bot_id, COUNT(*), COALESCE(SUM(cost_usd), 0) FROM usage WHERE provider = 'gemini-live' AND at >= ? AND at < ? GROUP BY bot_id").unwrap();
+        let mut s = c.prepare("SELECT bot_id, COUNT(*), COALESCE(SUM(cost_usd), 0) FROM usage WHERE provider IN ('gemini-live', 'openai-realtime', 'xai-realtime', 'google-voice-v2') AND at >= ? AND at < ? GROUP BY bot_id").unwrap();
         for r in s.query_map(params![start, end], |r| Ok((r.get::<_, String>(0)?, (r.get::<_, i64>(1)?, r.get::<_, f64>(2)?)))).unwrap().flatten() {
             voice_per.insert(r.0, r.1);
         }

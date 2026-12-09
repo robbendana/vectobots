@@ -819,10 +819,10 @@ pub(crate) fn totals(app: &App, at: i64, offset_min: i32) -> Value {
         .unwrap_or_default()
     });
     // Live voice (provider gemini-live) apart from the Bots' own AI: today, this week, this month, and per Bot today and this month.
-    let voice_sum = |from: i64, to: i64| app.db.with(|c| c.query_row("SELECT COALESCE(SUM(cost_usd), 0) FROM usage WHERE provider = 'gemini-live' AND at >= ? AND at < ?", [from, to], |r| r.get::<_, f64>(0)).unwrap_or(0.0));
+    let voice_sum = |from: i64, to: i64| app.db.with(|c| c.query_row("SELECT COALESCE(SUM(cost_usd), 0) FROM usage WHERE provider IN ('gemini-live', 'openai-realtime', 'xai-realtime', 'google-voice-v2') AND at >= ? AND at < ?", [from, to], |r| r.get::<_, f64>(0)).unwrap_or(0.0));
     let voice_by_bot = |from: i64, to: i64| -> serde_json::Map<String, Value> {
         app.db.with(|c| {
-            c.prepare("SELECT bot_id, SUM(cost_usd) FROM usage WHERE provider = 'gemini-live' AND at >= ? AND at < ? GROUP BY bot_id")
+            c.prepare("SELECT bot_id, SUM(cost_usd) FROM usage WHERE provider IN ('gemini-live', 'openai-realtime', 'xai-realtime', 'google-voice-v2') AND at >= ? AND at < ? GROUP BY bot_id")
                 .and_then(|mut s| s.query_map([from, to], |r| Ok((r.get::<_, String>(0)?, json!(r.get::<_, f64>(1)?)))).map(|rows| rows.flatten().collect()))
                 .unwrap_or_default()
         })

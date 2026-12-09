@@ -75,7 +75,9 @@ impl Drop for TrackGuard {
 }
 
 pub async fn run_ws(mut sock: WebSocket, p: SessionParams) {
-    let call_id = super::open_call_row(&p.app, &p.bot_id, p.started_ms);
+    let is_local = p.backend.is_local();
+    let local_tts = p.backend.local_tts_mode();
+    let call_id = super::open_call_row_for(&p.app, &p.bot_id, p.started_ms, is_local);
     super::track_call(&p.bot_id, call_id);
     let _track_guard = TrackGuard { bot_id: p.bot_id.clone(), call_id };
     let (ctrl_tx, mut ctrl_rx) = mpsc::channel::<Value>(64);
@@ -96,14 +98,21 @@ pub async fn run_ws(mut sock: WebSocket, p: SessionParams) {
         turn_t0: None, user_speaking: false, stt_order: SttOrderer::default(), pending_speech: Vec::new(),
         flush_at: None, cue_at: None, cue_stage: 0, cues, stt_hints,
     };
-    let ready = json!({ "type": "ready", "callId": ctx.call_id, "sampleRate": 24000, "mock": is_mock });
+    let ready = json!({
+        "type": "ready",
+        "callId": ctx.call_id,
+        "sampleRate": 24000,
+        "mock": is_mock,
+        "mode": if is_local { "local" } else { "v2" },
+        "localTts": local_tts,
+    });
     if send_ws_json(&mut sock, &ready).await.is_err() {
         return cleanup_session(&mut ctx, worker).await;
     }
     let (warm, pre_app, pre_bot) = (ctx.backend.clone(), ctx.app.clone(), ctx.bot_id.clone());
     tokio::spawn(async move {
         warm.warmup().await;
-        if !is_mock { pre_app.prewarm_voice(&pre_bot).await; }
+        if !is_mock && !super::gcp::mock_mode() { pre_app.prewarm_voice(&pre_bot).await; }
     });
     event_loop(&mut sock, &mut ctx, &mut app_rx, &mut ctrl_rx, &mut audio_rx, &mut stt_rx, &mut brief_rx).await;
     cleanup_session(&mut ctx, worker).await;
@@ -211,6 +220,7 @@ async fn handle_text_cmd(ctx: &mut SessionCtx, raw: &str) -> ControlFlow<()> {
         Some("end_utterance") => { ctx.user_speaking = false; turns::spawn_recognize(ctx, true); }
         Some("clear_pcm") => { ctx.user_speaking = false; ctx.pcm_buf.clear(); turns::schedule_or_flush(ctx); }
         Some("utterance") => turns::handle_mock_utterance(ctx, &v),
+        Some("local_utterance") => turns::handle_local_utterance(ctx, &v),
         Some("play_briefing") => {
             if ctx.state.active_msg_id.is_some() {
                 let _ = halt_bot_turn(&ctx.app, &ctx.bot_id, &mut ctx.state, &ctx.gen_tx);
@@ -276,16 +286,26 @@ async fn tts_worker(
         if *gen_rx.borrow() != req.generation { continue; }
         let t0 = std::time::Instant::now();
         let res = tokio::select! {
-            r = backend.synthesize(&req.text, &req.voice, req.speed, &req.lang) => Some(r),
+            r = backend.synthesize_or_browser(&req.text, &req.voice, req.speed, &req.lang) => Some(r),
             _ = wait_gen_change(&mut gen_rx, req.generation) => None,
         };
         match res {
-            Some(Ok(mut pcm)) if *gen_rx.borrow() == req.generation && !pcm.is_empty() => {
+            Some(Ok(Some(mut pcm))) if *gen_rx.borrow() == req.generation && !pcm.is_empty() => {
                 eprintln!("[voice_v2] tts_synth={}ms chars={} audio_bytes={}", t0.elapsed().as_millis(), req.text.chars().count(), pcm.len());
                 if req.is_cue {
                     pcm.resize(pcm.len() + CUE_TRAIL_SILENCE_BYTES, 0);
                 }
                 let _ = audio_tx.send(OutAudio { generation: req.generation, pcm }).await;
+            }
+            Some(Ok(None)) if *gen_rx.borrow() == req.generation && !req.text.trim().is_empty() => {
+                emit_ctrl(&ctrl_tx, json!({
+                    "type": "local_tts",
+                    "gen": req.generation,
+                    "text": req.text,
+                    "lang": super::gcp::detect_lang(&req.text, Some(&req.lang)),
+                    "speed": req.speed,
+                    "cue": req.is_cue,
+                }));
             }
             Some(Err(e)) if *gen_rx.borrow() == req.generation => {
                 emit_ctrl(&ctrl_tx, json!({ "type": "error", "message": e }));
@@ -306,7 +326,13 @@ fn touch_beat(app: &App, call_id: i64) {
 fn check_beat(ctx: &SessionCtx) -> bool {
     touch_beat(&ctx.app, ctx.call_id);
     let elapsed_secs = ((now() - ctx.started_ms).max(0)) / 1000;
-    if elapsed_secs / 60 >= ctx.max_minutes || super::super::all_limits::over(&ctx.app, "voice", "day") { return false; }
+    if elapsed_secs / 60 >= ctx.max_minutes {
+        return false;
+    }
+    if ctx.backend.is_local() {
+        return true;
+    }
+    if super::super::all_limits::over(&ctx.app, "voice", "day") { return false; }
     if let Some(cap) = super::super::all_limits::rule(&ctx.app, "voice", "day").map(|r| r.amount).filter(|&c| c > 0.0) {
         if super::super::all_limits::spent(&ctx.app, "voice", "day") + calc_cost_usd(elapsed_secs) >= cap { return false; }
     }

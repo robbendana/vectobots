@@ -61,15 +61,17 @@ fn settings_and_status_reject_bot_caller() {
                 .await
                 .is_err()
         );
-        let res = put_settings(
-            State(w.app.clone()),
-            Extension(Caller::User),
-            Json(json!({ "engine": "v2" })),
-        )
-        .await
-        .unwrap();
-        assert_eq!(res.0["engine"], "v2");
-        assert_eq!(engine(&w.app), "v2");
+        for mode in ["auto", "realtime", "local", "v2", "legacy"] {
+            let res = put_settings(
+                State(w.app.clone()),
+                Extension(Caller::User),
+                Json(json!({ "engine": mode })),
+            )
+            .await
+            .unwrap();
+            assert_eq!(res.0["engine"], mode);
+            assert_eq!(engine(&w.app), mode);
+        }
         assert!(
             put_settings(
                 State(w.app.clone()),
@@ -206,4 +208,39 @@ fn stt_orderer_delivers_burst_completions_without_wedging() {
     }
     assert_eq!(delivered.len(), 16);
     assert_eq!(order.in_flight(), 0);
+}
+
+#[test]
+fn local_voice_mode_starts_without_gcp_or_cap_and_charges_zero() {
+    let w = world();
+    super::super::all_limits::put_row(&w.app, "voice", "day", Some(0.01));
+    w.app.db.with(|c| {
+        c.execute(
+            "INSERT INTO voice_calls (bot_id, provider, preview, started_at, ended_at, seconds, cost_usd) VALUES (?, 'google-voice-v2', 0, ?, ?, 120, 0.05)",
+            params![w.bot.id, now(), now()],
+        ).unwrap();
+    });
+    rt().block_on(async {
+        let st = status(State(w.app.clone()), Extension(Caller::User)).await.unwrap().0;
+        assert_eq!(st["localReady"], true);
+        let r = create_session(
+            State(w.app.clone()),
+            Extension(Caller::User),
+            Json(json!({ "botId": w.bot.id, "mode": "local" })),
+        )
+        .await
+        .unwrap()
+        .0;
+        assert_eq!(r["mode"], "local");
+        assert!(r["wsPath"].as_str().unwrap().contains("?mode=local"));
+    });
+    let started = now() - 60_000;
+    let call_id = open_call_row_for(&w.app, &w.bot.id, started, true);
+    let mut call_state = state::CallState::new();
+    let cost = finish_v2_call(&w.app, call_id, &mut call_state, started).unwrap();
+    assert_eq!(cost, 0.0);
+    let local_usage: i64 = w.app.db.with(|c| {
+        c.query_row("SELECT COUNT(*) FROM usage WHERE bot_id = ? AND provider = 'local-voice'", [&w.bot.id], |r| r.get(0)).unwrap()
+    });
+    assert_eq!(local_usage, 0);
 }

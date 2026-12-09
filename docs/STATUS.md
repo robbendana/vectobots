@@ -9,7 +9,7 @@ track: personal
 stage: launched
 release: R9
 budget: 0/3
-next: implement, verify, and publish v0.1.3 universal live voice (ADR 0013)
+next: monitor v0.1.2 and v0.1.3 live
 updated: 2026-12-09
 ---
 
@@ -24,7 +24,7 @@ updated: 2026-12-09
 (R0–R9 live 2026-12-08 on public release `fe304b87`; G3 accepted for R0–R9.)
 
 ## Quality dashboard
-check: Linux sandbox pass for v0.1.2 (privacy-check 960 clean, js-check 213, i18n 4,259 EN/ES + unit pass, 78 round selectors clean, checkpoint/doctor/install-selfhost dry-run pass; [skip ci] mode) · e2e: PASS 41/41 targeted + PASS 2/2 pills (0 failed, 412x915 tap-targets pass) + 4/4 EN/ES axe 0 violations · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace (1,854 passed/0 failed/4 ignored) + cargo check -p botd --features saas --tests --locked + release botd/botctl · live: v0.1.2 deployed to :3000 (2026-12-09)
+check: Linux sandbox pass for v0.1.3 (privacy-check 961 clean, js-check 213, i18n 4,277 EN/ES + unit pass, 78 round selectors clean, checkpoint/doctor/install-selfhost dry-run pass; [skip ci] mode) · e2e: PASS 43/43 targeted + PASS 2/2 pills (0 failed) + 4/4 EN/ES axe 0 violations · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace (1,859 passed/0 failed/4 ignored) + cargo check -p botd --features saas --tests --locked + release botd/botctl · live: v0.1.2 & v0.1.3 deployed to :3000 (2026-12-09)
 Open findings: critical 0 · high 0 (R2.2 `bot-worker` OS isolation & R0 SEC-R0-1 closed) · medium 1 (pre-existing loopback/proxy boundary documented in `docs/STAGE4-ROLLOUT.md`) · low 0 (personal login rate limit & `Sec-Fetch-Site` closed in Option 1 hardening)
 
 ## Tasks
@@ -116,7 +116,6 @@ Open findings: critical 0 · high 0 (R2.2 `bot-worker` OS isolation & R0 SEC-R0-
 - none
 
 ## Noticed (for later)
-- **Next milestone (`v0.1.3` — Universal Live Voice, [ADR 0013](adr/0013-universal-live-voice-proposal.md)):** Replace the turn-based Google Cloud STT -> Chirp 3 HD loop with a 3-tier pluggable driver supporting BYO Realtime keys (Gemini Live, OpenAI Realtime, xAI Realtime) plus a zero-key local voice fallback so self-hosters need zero paid voice keys out of the box.
 - Windows lacks Rust/Linux build toolchain (`server` and `packrun` use Unix APIs) and global `typescript` package (`scripts/i18n-extract.js --check` runs in Ubuntu CI).
 - `AGENTS.md` line 11 keeps an intentional example placeholder in its privacy rule.
 - `SEC-R0-4` (Closed in `R2.2`): `"browser"`, `".gemini"`, `".config"` blocked in `code_drive::is_blocked_local_path` (top-level `bot_dir`) alongside `bot-worker` OS isolation.
@@ -127,6 +126,7 @@ One line each time a system instruction was unclear, missing or contradictory (r
 
 ## Log
 Newest first. Tasks: `date · <id> · task · gate: pass · attempts: <n> · check: <real result>`. Other steps: `date · step · playbook · result`. `doctor --heal` archives lines beyond 30.
+- 2026-12-09 · v0.1.3 release · release · Shipped Universal Live Voice (ADR 0013): BYO Realtime keys (Gemini Live, OpenAI Realtime, xAI Realtime) with browser subprotocol auth & single-brain `ask_bot`/`hand_off` routing, zero-key Free Local Streaming Voice (`local.rs`, `SpeechRecognition` + sentence-by-sentence `local_tts` / `piper`, `$0.00` billing, verbal approval & Stop guards), 4-mode Voice Engine picker (`auto`/`realtime`/`local`/`v2`), and full EN/ES parity; verified 1,859 Rust workspace tests (0 failed, 4 ignored), `--features saas --tests`, 213 JS, 4,277 EN/ES keys, 961 files 0 privacy findings, 45/45 targeted+pills E2E, and 4/4 EN/ES axe 0 violations
 - 2026-12-09 · v0.1.2 release · release · Shipped unified 3-mode permissions (`Guarded`/`Balanced`/`Full Auto` + prompt-box `#perm-btn`, ADR 0012), Gemini subscription usage tracking, mobile portrait `720x1280` screen + XTest keyboard bar, Antigravity combined model/effort fix + startup self-heal + tool/MCP isolation, connector inheritance defaults, Voice v2 SVG face/glow/dock/gesture fixes, and ADR 0013 proposal; verified 1,854 Rust workspace tests (0 failed, 4 ignored), `--features saas --tests`, 213 JS, 4,259 EN/ES keys, 960 files 0 privacy findings, 43/43 targeted+pills E2E, and 4/4 EN/ES axe 0 violations
 - 2026-12-08 · v0.1.1 live patch + 4/4 public CI green · deploy · Restored script execute bits (`29` files), bumped `serde_json` to `1.0.157`, fixed `web/features/living-memory.js` draft preservation on load; verified 3/3 local `r8-memory-playbooks` runs and 4/4 green GitHub CI on public `robbendana/vectobots` commit `0d0941f`; rebuilt release binaries locally on server (`--locked`, `botd` 37M / `botctl` 1.3M), backed up bin + data (`data-20261209-0154-patch-preswap.tar.gz`, 672M gzip -t OK), installed & verified live (`/healthz` ok, `active`, unauthenticated `/api/state` 401, DB `PRAGMA integrity_check` ok)
 - 2026-12-08 · v0.1.1 bug-fix release · release · Fixed agy/codex MCP bridge & inherit_apps HOME isolation, non-builtin plugin permission inference, Voice v2 minimize/dock/captions/ring animations & audio/briefing/billing fixes, startup job settlement (`requests::F::on_start`) & state refresh, Xvfb display fallback & lock-free screen ensure/reap, shell review heredoc/UTF-8 slicing, and frontend Door 1/SaaS/polling fixes; verified 1,849 Rust workspace tests (0 failed, 4 ignored), `cargo check --features saas`, 213 JS files, 4,220 EN/ES keys, 953 files 0 privacy findings; deployed & verified live on server (`/healthz` ok, DB integrity ok, Xvfb clean, piece 347 settled, agy & codex live MCP tool probes clean); published open-source `v0.1.1` on `robbendana/vectobots` (`14fbe09885a1e9a24eaebf79a78a55f4b15688a2`, release + resolved issue #1) + added `CONTRIBUTING.md` and `.github` issue/PR templates

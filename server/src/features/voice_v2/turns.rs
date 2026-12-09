@@ -50,6 +50,16 @@ pub(super) fn handle_mock_utterance(ctx: &mut SessionCtx, v: &Value) {
     process_transcript(ctx, text, lang, true);
 }
 
+pub(super) fn handle_local_utterance(ctx: &mut SessionCtx, v: &Value) {
+    if !ctx.backend.is_local() {
+        emit_ctrl(&ctx.ctrl_tx, json!({ "type": "error", "message": "Browser transcript input is only allowed in local voice mode." }));
+        return;
+    }
+    let text = v["text"].as_str().unwrap_or("").trim().to_string();
+    let lang = v["lang"].as_str().map(str::to_string);
+    process_transcript(ctx, text, lang, true);
+}
+
 fn reject_verbal_approval(ctx: &mut SessionCtx, text: &str) -> bool {
     let pending = super::open_approval_card(&ctx.app, &ctx.bot_id);
     if !is_approval_attempt(text, pending.is_some()) {
@@ -407,6 +417,21 @@ mod tests {
         assert!(ctx.state.is_stopped(777), "spoken stop must mark active turn stopped");
         let events: Vec<Value> = std::iter::from_fn(|| ctrl_rx.try_recv().ok()).collect();
         assert!(events.iter().any(|e| e["type"] == "stopped" && e["msgId"] == 777), "got {events:?}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn local_utterance_requires_local_backend_and_streams_bot_turn() {
+        let (mut ctx, mut ctrl_rx, dir) = test_ctx();
+        // Default Mock backend rejects local_utterance when non-local.
+        handle_local_utterance(&mut ctx, &json!({ "text": "check status" }));
+        assert_eq!(ctrl_rx.try_recv().unwrap()["type"], "error");
+        // Local backend accepts local_utterance and starts a real Bot turn.
+        ctx.backend = SpeechBackend::Local(crate::features::voice_v2::local::LocalSpeech::browser_only());
+        handle_local_utterance(&mut ctx, &json!({ "text": "check status", "lang": "en-US" }));
+        let events: Vec<Value> = std::iter::from_fn(|| ctrl_rx.try_recv().ok()).collect();
+        assert!(events.iter().any(|e| e["type"] == "transcript" && e["text"] == "check status"));
+        assert!(events.iter().any(|e| e["type"] == "turn_started"));
         let _ = std::fs::remove_dir_all(dir);
     }
 }

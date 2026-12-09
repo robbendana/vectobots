@@ -58,6 +58,7 @@ pub struct SttResult {
 pub enum SpeechBackend {
     Mock,
     Gcp(Arc<GcpClient>),
+    Local(super::local::LocalSpeech),
 }
 
 pub struct GcpClient {
@@ -230,6 +231,21 @@ impl SpeechBackend {
         Err("Google Cloud voice credentials are not set up on the server yet.".to_string())
     }
 
+    pub fn local_from_env() -> Self {
+        Self::Local(super::local::LocalSpeech::from_env())
+    }
+
+    pub fn is_local(&self) -> bool {
+        matches!(self, Self::Local(_))
+    }
+
+    pub fn local_tts_mode(&self) -> &'static str {
+        match self {
+            Self::Local(l) => l.mode.as_str(),
+            _ => "none",
+        }
+    }
+
     pub async fn warmup(&self) {
         if let Self::Gcp(c) = self { let _ = c.bearer_token().await; }
     }
@@ -237,17 +253,26 @@ impl SpeechBackend {
     pub async fn recognize(&self, pcm16: &[u8], hints: &[String]) -> Result<SttResult, String> {
         match self {
             Self::Gcp(c) => c.recognize(pcm16, hints).await,
-            Self::Mock => Ok(SttResult { transcript: String::new(), language_code: "en-US".to_string() }),
+            Self::Mock | Self::Local(_) => Ok(SttResult { transcript: String::new(), language_code: "en-US".to_string() }),
         }
     }
 
     pub async fn synthesize(&self, text: &str, bot_voice: &str, speed: f64, lang_hint: &str) -> Result<Vec<u8>, String> {
         match self {
             Self::Gcp(c) => c.synthesize(text, bot_voice, speed, lang_hint).await,
+            Self::Local(l) => Ok(l.synthesize(text, speed).await.unwrap_or_default()),
             Self::Mock => {
                 let _ = (text, bot_voice, speed, lang_hint);
                 Ok(vec![0u8; 2400])
             }
+        }
+    }
+
+    /// Synthesize 24 kHz mono PCM for audio backends, returning `None` when a local session delegates TTS to browser speech synthesis.
+    pub async fn synthesize_or_browser(&self, text: &str, bot_voice: &str, speed: f64, lang_hint: &str) -> Result<Option<Vec<u8>>, String> {
+        match self {
+            Self::Local(l) => Ok(l.synthesize(text, speed).await),
+            _ => self.synthesize(text, bot_voice, speed, lang_hint).await.map(Some),
         }
     }
 }

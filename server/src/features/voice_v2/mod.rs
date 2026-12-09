@@ -4,6 +4,7 @@ pub mod boardroom;
 pub mod chunker;
 pub mod cues;
 pub mod gcp;
+pub mod local;
 pub mod session;
 pub mod state;
 pub mod turns;
@@ -16,7 +17,7 @@ use crate::db::{now, Bot};
 use crate::runner::App;
 use crate::{bad, ApiError};
 use axum::extract::ws::WebSocketUpgrade;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::response::Response;
 use axum::routing::{get, post, put};
 use axum::{Extension, Json, Router};
@@ -98,7 +99,33 @@ pub fn active_call_count() -> usize {
 }
 
 pub fn engine(app: &App) -> &'static str {
-    if super::settings::get(app, "voice_engine").as_deref() == Some("v2") { "v2" } else { "legacy" }
+    match super::settings::get(app, "voice_engine").as_deref() {
+        Some("v2") => "v2",
+        Some("local") => "local",
+        Some("realtime") => "realtime",
+        Some("legacy") => "legacy",
+        _ => "auto",
+    }
+}
+
+/// Effective call driver when starting a 1-on-1 voice call ("realtime", "v2", or "local").
+pub fn effective_engine(app: &App) -> &'static str {
+    let gcp_ready = resolve_credentials().is_some() || mock_mode();
+    let rt_ready = super::voice::has_active_key(app);
+    match engine(app) {
+        "local" => "local",
+        "v2" => if gcp_ready { "v2" } else { "local" },
+        "realtime" | "legacy" => if rt_ready { "realtime" } else { "local" },
+        _ => {
+            if rt_ready {
+                "realtime"
+            } else if gcp_ready {
+                "v2"
+            } else {
+                "local"
+            }
+        }
+    }
 }
 
 pub fn live_turn_prefix() -> &'static str {
@@ -142,11 +169,27 @@ async fn status(
     user_only(caller)?;
     let configured = resolve_credentials().is_some();
     let mock = mock_mode();
+    let gcp_ready = configured || mock;
+    let realtime_ready = super::voice::has_active_key(&app);
+    let eng = engine(&app);
+    let eff = effective_engine(&app);
+    let local_tts = local::LocalSpeech::from_env().mode.as_str();
+    let ready = match eff {
+        "local" => true,
+        "v2" => gcp_ready,
+        _ => realtime_ready,
+    };
     Ok(Json(json!({
-        "engine": engine(&app),
+        "engine": eng,
+        "effectiveEngine": eff,
         "configured": configured,
         "mockMode": mock,
-        "ready": configured || mock,
+        "ready": ready,
+        "localReady": true,
+        "localTtsMode": local_tts,
+        "realtimeReady": realtime_ready,
+        "realtimeProvider": super::voice::prefs(&app).provider,
+        "gcpReady": gcp_ready,
         "activeCallCount": active_call_count(),
         "ratePerMinUsd": state::RATE_PER_MIN_USD,
     })))
@@ -159,11 +202,11 @@ async fn put_settings(
 ) -> Result<Json<Value>, ApiError> {
     user_only(caller)?;
     let eng = v["engine"].as_str().unwrap_or("");
-    if eng != "legacy" && eng != "v2" {
-        return Err(bad("Voice engine must be legacy or v2."));
+    if !matches!(eng, "auto" | "legacy" | "realtime" | "local" | "v2") {
+        return Err(bad("Voice engine must be auto, realtime, local, v2, or legacy."));
     }
     super::settings::set(&app, "voice_engine", eng);
-    Ok(Json(json!({ "ok": true, "engine": eng })))
+    Ok(Json(json!({ "ok": true, "engine": eng, "effectiveEngine": effective_engine(&app) })))
 }
 
 async fn preview_with_backend(voice: &str, backend: Option<&SpeechBackend>) -> Result<Value, ApiError> {
@@ -195,6 +238,19 @@ async fn preview_voice(
         .map(Json)
 }
 
+fn resolve_v2_mode(app: &App, requested: Option<&str>) -> &'static str {
+    match requested.map(str::trim) {
+        Some("local") => "local",
+        Some("v2") => "v2",
+        _ => if effective_engine(app) == "local" { "local" } else { "v2" },
+    }
+}
+
+#[derive(serde::Deserialize, Default)]
+struct WsQuery {
+    mode: Option<String>,
+}
+
 async fn create_session(
     State(app): State<AppState>,
     Extension(caller): Extension<Caller>,
@@ -203,19 +259,26 @@ async fn create_session(
     user_only(caller)?;
     let bot_id = v["botId"].as_str().unwrap_or("").trim();
     let bot = app.db.bot(bot_id).ok_or_else(|| bad("Unknown Bot."))?;
-    check_cap(&app)?;
-    let backend = SpeechBackend::from_env().map_err(bad)?;
+    let mode = resolve_v2_mode(&app, v["mode"].as_str());
+    let backend = if mode == "local" {
+        SpeechBackend::local_from_env()
+    } else {
+        check_cap(&app)?;
+        SpeechBackend::from_env().map_err(bad)?
+    };
     let p = super::voice::prefs(&app);
     let voice = super::voice::bot_voice(&app, &bot.id);
     Ok(Json(json!({
         "ok": true,
-        "engine": "v2",
+        "engine": mode,
+        "mode": mode,
+        "localTts": backend.local_tts_mode(),
         "botId": bot.id,
         "botName": bot.name,
         "voice": voice,
         "speed": p.speed,
         "maxMinutes": p.max_minutes,
-        "wsPath": format!("/api/voice/v2/ws/{}", bot.id),
+        "wsPath": format!("/api/voice/v2/ws/{}?mode={mode}", bot.id),
         "mock": matches!(backend, SpeechBackend::Mock),
     })))
 }
@@ -224,12 +287,18 @@ async fn ws_upgrade(
     State(app): State<AppState>,
     Extension(caller): Extension<Caller>,
     Path(bot_id): Path<String>,
+    Query(q): Query<WsQuery>,
     ws: WebSocketUpgrade,
 ) -> Result<Response, ApiError> {
     user_only(caller)?;
     let bot = app.db.bot(&bot_id).ok_or_else(|| bad("Unknown Bot."))?;
-    check_cap(&app)?;
-    let backend = SpeechBackend::from_env().map_err(bad)?;
+    let mode = resolve_v2_mode(&app, q.mode.as_deref());
+    let backend = if mode == "local" {
+        SpeechBackend::local_from_env()
+    } else {
+        check_cap(&app)?;
+        SpeechBackend::from_env().map_err(bad)?
+    };
     let p = super::voice::prefs(&app);
     let voice_name = super::voice::bot_voice(&app, &bot.id);
     let started_ms = now();
@@ -277,11 +346,12 @@ pub(crate) fn record_synth_usage(app: &App, bot_id: &str, kind: &str, est_second
     super::usage::check_limits(app);
 }
 
-pub(super) fn open_call_row(app: &App, bot_id: &str, started_ms: i64) -> i64 {
+pub(super) fn open_call_row_for(app: &App, bot_id: &str, started_ms: i64, is_local: bool) -> i64 {
+    let (prov, eng) = if is_local { ("local-voice", "local") } else { ("google-voice-v2", "v2") };
     let call_id = app.db.with(|c| {
         c.execute(
-            "INSERT INTO voice_calls (bot_id, provider, preview, started_at, last_beat, kind, engine) VALUES (?, 'google-voice-v2', 0, ?, ?, 'v2', 'v2')",
-            params![bot_id, started_ms, started_ms],
+            "INSERT INTO voice_calls (bot_id, provider, preview, started_at, last_beat, kind, engine) VALUES (?, ?, 0, ?, ?, ?, ?)",
+            params![bot_id, prov, started_ms, started_ms, eng, eng],
         ).ok();
         c.last_insert_rowid()
     });
@@ -289,6 +359,11 @@ pub(super) fn open_call_row(app: &App, bot_id: &str, started_ms: i64) -> i64 {
     app.db.with(|c| c.execute("UPDATE voice_calls SET marker_id = ? WHERE id = ?", params![m.id, call_id]).ok());
     app.push_message(&m);
     call_id
+}
+
+#[cfg(test)]
+pub(super) fn open_call_row(app: &App, bot_id: &str, started_ms: i64) -> i64 {
+    open_call_row_for(app, bot_id, started_ms, false)
 }
 
 pub fn open_approval_card(app: &App, bot_id: &str) -> Option<i64> {
@@ -309,25 +384,27 @@ pub fn open_approval_card(app: &App, bot_id: &str) -> Option<i64> {
 pub fn finish_v2_call(app: &App, call_id: i64, st: &mut state::CallState, started_ms: i64) -> Option<f64> {
     let ended = now();
     let secs = st.finish(ended, started_ms)?;
-    let cost = state::calc_cost_usd(secs);
-    let (changed, marker) = app.db.with(|c| {
+    let (changed, marker, charged) = app.db.with(|c| {
+        let (bot, marker, eng): (Option<String>, Option<i64>, String) = c
+            .query_row("SELECT bot_id, marker_id, COALESCE(engine, 'v2') FROM voice_calls WHERE id = ?", [call_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .unwrap_or((None, None, "v2".into()));
+        let cost = if eng == "local" { 0.0 } else { state::calc_cost_usd(secs) };
         let n = c.execute(
             "UPDATE voice_calls SET ended_at = ?, seconds = ?, cost_usd = ? WHERE id = ? AND ended_at IS NULL",
             params![ended, secs as f64, cost, call_id],
         ).unwrap_or(0);
         if n != 1 {
-            return (false, None);
+            return (false, None, 0.0);
         }
-        let (bot, marker): (Option<String>, Option<i64>) = c
-            .query_row("SELECT bot_id, marker_id FROM voice_calls WHERE id = ?", [call_id], |r| Ok((r.get(0)?, r.get(1)?)))
-            .unwrap_or((None, None));
-        if let Some(ref b) = bot {
+        if eng != "local"
+            && let Some(ref b) = bot
+        {
             c.execute(
                 "INSERT INTO usage (bot_id, provider, model, input_tokens, output_tokens, cost_usd, at, billing) VALUES (?, 'google-voice-v2', 'chirp3-stt-tts', 0, 0, ?, ?, 'api')",
                 params![b, cost, ended],
             ).ok();
         }
-        (true, marker)
+        (true, marker, cost)
     });
     if !changed {
         return None;
@@ -340,5 +417,5 @@ pub fn finish_v2_call(app: &App, call_id: i64, st: &mut state::CallState, starte
         }
     }
     super::usage::check_limits(app);
-    Some(cost)
+    Some(charged)
 }

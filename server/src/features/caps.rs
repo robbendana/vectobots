@@ -116,7 +116,7 @@ pub fn spent_this_month(app: &App, bot_id: &str) -> f64 {
 
 /// What this Bot's live voice (Gemini Live) cost since `from` (ms): part of its spend above, shown apart on Costs.
 fn voice_since(app: &App, bot_id: &str, from: i64) -> f64 {
-    app.db.with(|c| c.query_row("SELECT COALESCE(SUM(cost_usd), 0) FROM usage WHERE bot_id = ? AND provider = 'gemini-live' AND at >= ?", params![bot_id, from], |r| r.get::<_, f64>(0)).unwrap_or(0.0))
+    app.db.with(|c| c.query_row("SELECT COALESCE(SUM(cost_usd), 0) FROM usage WHERE bot_id = ? AND provider IN ('gemini-live', 'openai-realtime', 'xai-realtime', 'google-voice-v2') AND at >= ?", params![bot_id, from], |r| r.get::<_, f64>(0)).unwrap_or(0.0))
 }
 /// This month's and today's live voice cost for a Bot, in the server's own day and month.
 fn voice_figures(app: &App, bot_id: &str) -> (f64, f64) {

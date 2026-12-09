@@ -113,7 +113,10 @@ fn settings_refuse_unknown_voice_and_unready_provider() {
     let rt = tokio::runtime::Builder::new_current_thread().build().unwrap();
     let put = |v: Value| rt.block_on(put_settings(State(w.app.clone()), Extension(Caller::User), Json(v)));
     assert!(put(json!({ "voice": "Nope" })).is_err());
-    assert!(put(json!({ "provider": "xai" })).is_err());
+    assert!(put(json!({ "provider": "unknown_voice_provider" })).is_err());
+    assert!(put(json!({ "provider": "xai" })).is_ok());
+    assert!(put(json!({ "provider": "openai" })).is_ok());
+    assert!(put(json!({ "provider": "gemini" })).is_ok());
     assert!(put(json!({ "dailyCapUsd": -1 })).is_err());
     assert!(put(json!({ "voice": "Puck", "speed": 1.2, "dailyCapUsd": 3.5, "maxMinutes": 5 })).is_ok());
     let p = prefs(&w.app);
@@ -613,4 +616,69 @@ fn the_longest_call_length_a_person_may_type_ends_before_the_pass_dies() {
     assert!(LONGEST_SET_MINUTES + 5 < TOKEN_MAX_MINUTES);
     let (lo, hi, _) = crate::features::all_limits::bounds_pub("voicemin");
     assert_eq!((lo, hi), (1.0, LONGEST_SET_MINUTES as f64));
+}
+
+#[test]
+fn openai_and_xai_realtime_sessions_mint_tokens_and_keep_single_brain_tools() {
+    use std::io::{Read, Write};
+    let _g = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let w = world();
+    let other = w.app.db.create_bot("Scout", "#fff", "visor", "none", None, false);
+    let dir = w.dir.join("creds_rt");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("openai_voice_key"), "oa-test-key\n").unwrap();
+    std::fs::write(dir.join("xai_voice_key"), "xai-test-key\n").unwrap();
+    unsafe { std::env::set_var("CREDENTIALS_DIRECTORY", &dir) };
+
+    let oa_listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let oa_port = oa_listener.local_addr().unwrap().port();
+    unsafe { std::env::set_var("VOICE_OPENAI_HTTP", format!("http://127.0.0.1:{oa_port}")) };
+    std::thread::spawn(move || {
+        while let Ok((mut s, _)) = oa_listener.accept() {
+            let mut buf = [0u8; 4096];
+            let _ = s.read(&mut buf);
+            let body = r#"{"client_secret":{"value":"ephem-oa-secret"}}"#;
+            let _ = write!(s, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}", body.len(), body);
+        }
+    });
+
+    let xai_listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let xai_port = xai_listener.local_addr().unwrap().port();
+    unsafe { std::env::set_var("VOICE_XAI_HTTP", format!("http://127.0.0.1:{xai_port}")) };
+    std::thread::spawn(move || {
+        while let Ok((mut s, _)) = xai_listener.accept() {
+            let mut buf = [0u8; 4096];
+            let _ = s.read(&mut buf);
+            let body = r#"{"value":"ephem-xai-secret"}"#;
+            let _ = write!(s, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}", body.len(), body);
+        }
+    });
+
+    let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+    rt.block_on(async {
+        put_settings(State(w.app.clone()), Extension(Caller::User), Json(json!({ "provider": "openai" }))).await.unwrap();
+        let oa = session(State(w.app.clone()), Extension(Caller::User), Json(json!({ "botId": w.bot.id }))).await.unwrap().0;
+        assert_eq!(oa["protocol"], "realtime");
+        assert_eq!(oa["provider"], "openai");
+        assert_eq!(oa["token"], "ephem-oa-secret");
+        assert!(!oa.to_string().contains("oa-test-key"));
+        assert_eq!(oa["setup"]["tools"][0]["name"], "ask_bot");
+        assert_eq!(oa["setup"]["tools"][1]["name"], "hand_off");
+        assert_eq!(oa["setup"]["turn_detection"]["interrupt_response"], true);
+        let _ = end(State(w.app.clone()), Extension(Caller::User), Json(json!({ "callId": oa["callId"], "seconds": 30 }))).await.unwrap();
+
+        put_settings(State(w.app.clone()), Extension(Caller::User), Json(json!({ "provider": "xai" }))).await.unwrap();
+        let xa = session(State(w.app.clone()), Extension(Caller::User), Json(json!({ "botId": w.bot.id }))).await.unwrap().0;
+        assert_eq!(xa["protocol"], "realtime");
+        assert_eq!(xa["provider"], "xai");
+        assert_eq!(xa["token"], "ephem-xai-secret");
+        assert!(!xa.to_string().contains("xai-test-key"));
+        assert_eq!(xa["setup"]["tools"][0]["name"], "ask_bot");
+        let _ = end(State(w.app.clone()), Extension(Caller::User), Json(json!({ "callId": xa["callId"], "seconds": 30 }))).await.unwrap();
+    });
+    let _ = other;
+    let recorded: i64 = w.app.db.with(|c| {
+        c.query_row("SELECT COUNT(*) FROM usage WHERE provider IN ('openai-realtime', 'xai-realtime')", [], |r| r.get(0)).unwrap()
+    });
+    assert_eq!(recorded, 2);
 }

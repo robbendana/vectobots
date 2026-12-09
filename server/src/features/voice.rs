@@ -53,8 +53,8 @@ pub(crate) const LONGEST_SET_MINUTES: i64 = 1130;
 /// (id, label, plain note, name of the saved key, ready to use in this build)
 const PROVIDERS: &[(&str, &str, &str, &str, bool)] = &[
     ("gemini", "Gemini Live", "Google. Live two-way talk, you can interrupt. Uses your own Google AI key.", "gemini_voice_key", true),
-    ("xai", "xAI Voice", "xAI. Not available yet in this version.", "xai_voice_key", false),
-    ("openai", "OpenAI Realtime", "OpenAI. Not available yet in this version.", "openai_voice_key", false),
+    ("openai", "OpenAI Realtime", "OpenAI. Live two-way talk, you can interrupt. Uses your own OpenAI key.", "openai_voice_key", true),
+    ("xai", "xAI Realtime", "xAI. Live two-way talk, you can interrupt. Uses your own xAI key.", "xai_voice_key", true),
 ];
 
 /// Gemini's prebuilt voices with the one-word feel Google gives each and the gender Google lists for it (m or f; Cloud Text-to-Speech Chirp 3 HD list).
@@ -123,7 +123,7 @@ impl Feature for F {
             .route("/voice/session", post(session))
             .route("/voice/end", post(end))
             .route("/voice/beat", post(beat))
-            .route("/voice/test", post(test_key))
+            .route("/voice/test", post(test_key_route))
             .route("/voice/fault", post(fault))
             .route("/voice/trace", post(trace_add).get(trace_list))
             .route("/voice/ask", post(ask))
@@ -171,6 +171,27 @@ pub fn voice_key(id: &str) -> Option<String> {
     crate::providers::credential(provider_row(id)?.3)
 }
 
+pub fn has_active_key(app: &App) -> bool {
+    let p = prefs(app);
+    voice_key(&p.provider).is_some() || PROVIDERS.iter().any(|row| row.4 && voice_key(row.0).is_some())
+}
+
+fn usage_provider(id: &str) -> &'static str {
+    match id {
+        "openai" => "openai-realtime",
+        "xai" => "xai-realtime",
+        _ => "gemini-live",
+    }
+}
+
+fn model_name(id: &str) -> String {
+    match id {
+        "openai" => openai_model(),
+        "xai" => xai_model(),
+        _ => gemini_model(),
+    }
+}
+
 /// Midnight (server clock) that started today, in ms.
 fn day_start() -> i64 {
     use chrono::{Local, TimeZone};
@@ -187,8 +208,8 @@ fn finish_call(app: &App, id: i64, secs: f64, pt: i64, rt: i64) -> Option<f64> {
         if n != 1 {
             return (false, None, 0, None);
         }
-        let (bot, preview, marker, kind): (Option<String>, i64, Option<i64>, Option<String>) =
-            c.query_row("SELECT bot_id, preview, marker_id, kind FROM voice_calls WHERE id = ?", [id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).unwrap_or((None, 1, None, None));
+        let (bot, preview, marker, kind, call_provider): (Option<String>, i64, Option<i64>, Option<String>, String) =
+            c.query_row("SELECT bot_id, preview, marker_id, kind, provider FROM voice_calls WHERE id = ?", [id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))).unwrap_or((None, 1, None, None, "gemini".into()));
         // Costs: a call is its Bot's spend, and so is a Bot reading its words aloud in a group. Listening in a group belongs to no one Bot: it is
         // kept under "_voice" (still in the totals and in the Voice figure). A voice preview belongs to no Bot and counts only against the daily limit.
         let owner: Option<String> = match (kind.as_deref(), &bot, preview) {
@@ -198,9 +219,11 @@ fn finish_call(app: &App, id: i64, secs: f64, pt: i64, rt: i64) -> Option<f64> {
             _ => None,
         };
         if let Some(b) = owner {
+            let up = usage_provider(&call_provider);
+            let mdl = model_name(&call_provider);
             c.execute(
-                "INSERT INTO usage (bot_id, provider, model, input_tokens, output_tokens, cost_usd, at, billing) VALUES (?, 'gemini-live', ?, ?, ?, ?, ?, 'api')",
-                params![b, GEMINI_MODEL, pt, rt, cost, now()],
+                "INSERT INTO usage (bot_id, provider, model, input_tokens, output_tokens, cost_usd, at, billing) VALUES (?, ?, ?, ?, ?, ?, ?, 'api')",
+                params![b, up, mdl, pt, rt, cost, now()],
             )
             .ok();
         }
@@ -389,13 +412,24 @@ async fn put_key(Extension(caller): Extension<Caller>, Path(id): Path<String>, J
     if !crate::providers::keys_in_app() {
         return Err(bad(crate::providers::NO_MASTER));
     }
-    // One cheap request tells a wrong key from a right one before it is saved.
-    if id == "gemini" {
-        match gemini_check(&key).await {
+    // Validate the key against its provider before saving.
+    match id.as_str() {
+        "gemini" => match gemini_check(&key).await {
             Check::Refused => return Err(bad("Google says that key isn't valid. Check it and try again. Nothing was saved.")),
             Check::Unreachable => return Err(ApiError(axum::http::StatusCode::BAD_GATEWAY, "Couldn't reach Google to check the key. Nothing was saved.".into())),
             Check::Ok => {}
-        }
+        },
+        "openai" => match bearer_models_check(&format!("{}/v1/models", openai_base()), &key).await {
+            Check::Refused => return Err(bad("OpenAI says that key isn't valid. Check it and try again. Nothing was saved.")),
+            Check::Unreachable => return Err(ApiError(axum::http::StatusCode::BAD_GATEWAY, "Couldn't reach OpenAI to check the key. Nothing was saved.".into())),
+            Check::Ok => {}
+        },
+        "xai" => match bearer_models_check(&format!("{}/v1/models", xai_base()), &key).await {
+            Check::Refused => return Err(bad("xAI says that key isn't valid. Check it and try again. Nothing was saved.")),
+            Check::Unreachable => return Err(ApiError(axum::http::StatusCode::BAD_GATEWAY, "Couldn't reach xAI to check the key. Nothing was saved.".into())),
+            Check::Ok => {}
+        },
+        _ => {}
     }
     crate::providers::save_named_key(row.3, &key).map_err(|e| ApiError(axum::http::StatusCode::INTERNAL_SERVER_ERROR, e))?;
     Ok(Json(json!({ "ok": true })))
@@ -414,12 +448,172 @@ enum Check {
     Unreachable,
 }
 
+fn gemini_model() -> String {
+    std::env::var("VOICE_GEMINI_MODEL").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| GEMINI_MODEL.into())
+}
+
 fn gemini_base() -> String {
     std::env::var("VOICE_GEMINI_HTTP").unwrap_or_else(|_| "https://generativelanguage.googleapis.com".into())
 }
 
 fn gemini_ws_base() -> String {
     std::env::var("VOICE_GEMINI_WS").unwrap_or_else(|_| "wss://generativelanguage.googleapis.com".into())
+}
+
+fn openai_base() -> String {
+    std::env::var("VOICE_OPENAI_HTTP").unwrap_or_else(|_| "https://api.openai.com".into())
+}
+
+fn openai_ws_base() -> String {
+    std::env::var("VOICE_OPENAI_WS").unwrap_or_else(|_| "wss://api.openai.com/v1/realtime".into())
+}
+
+fn openai_model() -> String {
+    std::env::var("VOICE_OPENAI_MODEL").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "gpt-4o-realtime-preview".into())
+}
+
+fn xai_base() -> String {
+    std::env::var("VOICE_XAI_HTTP").unwrap_or_else(|_| "https://api.x.ai".into())
+}
+
+fn xai_ws_base() -> String {
+    std::env::var("VOICE_XAI_WS").unwrap_or_else(|_| "wss://api.x.ai/v1/realtime".into())
+}
+
+fn xai_model() -> String {
+    std::env::var("VOICE_XAI_MODEL").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).unwrap_or_else(|| "xai-realtime-2".into())
+}
+
+async fn bearer_models_check(url: &str, key: &str) -> Check {
+    let Ok(c) = client() else { return Check::Unreachable };
+    match c.get(url).bearer_auth(key).send().await {
+        Ok(r) if matches!(r.status().as_u16(), 400 | 401 | 403) => Check::Refused,
+        Ok(_) => Check::Ok,
+        Err(_) => Check::Unreachable,
+    }
+}
+
+pub fn map_openai_voice(voice: &str) -> &'static str {
+    match voice {
+        "Puck" | "Schedar" => "verse",
+        "Charon" | "Fenrir" | "Orus" => "ash",
+        "Zephyr" | "Leda" => "shimmer",
+        "Aoede" | "Sulafat" => "coral",
+        "Achird" => "echo",
+        "Umbriel" => "ballad",
+        "Sadaltager" => "alloy",
+        _ => "sage",
+    }
+}
+
+pub fn map_xai_voice(voice: &str) -> &'static str {
+    match voice {
+        "Puck" | "Achird" => "Leo",
+        "Charon" | "Fenrir" | "Orus" => "Rex",
+        "Zephyr" | "Vindemiatrix" | "Leda" => "Eve",
+        "Schedar" | "Gacrux" | "Umbriel" | "Sadaltager" => "Sal",
+        _ => "Ara",
+    }
+}
+
+pub fn realtime_setup_team(provider: &str, instructions: &str, voice: &str, team: &[String]) -> Value {
+    let mut tools = vec![json!({
+        "type": "function",
+        "name": "ask_bot",
+        "description": "Do the work with your own hands: files, tools, the web, memory, other Bots, status and progress. Returns what you found, as text, as your own knowledge.",
+        "parameters": {
+            "type": "object",
+            "properties": { "request": { "type": "string", "description": "What the owner wants, in their own words." } },
+            "required": ["request"]
+        }
+    })];
+    if !team.is_empty() {
+        tools.push(json!({
+            "type": "function",
+            "name": "hand_off",
+            "description": "Put the owner through to another Bot on this call, when the owner asks to talk to that Bot.",
+            "parameters": {
+                "type": "object",
+                "properties": { "bot": { "type": "string", "enum": team, "description": "The name of the Bot to put the owner through to." } },
+                "required": ["bot"]
+            }
+        }));
+    }
+    let mapped_voice = if provider == "xai" { map_xai_voice(voice) } else { map_openai_voice(voice) };
+    json!({
+        "modalities": ["audio", "text"],
+        "instructions": instructions,
+        "voice": mapped_voice,
+        "input_audio_format": "pcm16",
+        "output_audio_format": "pcm16",
+        "input_audio_transcription": { "model": "whisper-1" },
+        "turn_detection": { "type": "server_vad", "threshold": 0.5, "prefix_padding_ms": 300, "silence_duration_ms": 550, "interrupt_response": true },
+        "tools": tools,
+        "tool_choice": "auto"
+    })
+}
+
+async fn mint_openai_token(key: &str, instructions: &str, voice: &str) -> Result<String, ApiError> {
+    let body = json!({
+        "model": openai_model(),
+        "voice": map_openai_voice(voice),
+        "instructions": instructions,
+    });
+    let r = client()?
+        .post(format!("{}/v1/realtime/sessions", openai_base()))
+        .bearer_auth(key)
+        .json(&body)
+        .send()
+        .await
+        .map_err(|_| ApiError(axum::http::StatusCode::BAD_GATEWAY, "Couldn't reach OpenAI. Check the internet connection and try again.".into()))?;
+    let status = r.status().as_u16();
+    let v: Value = r.json().await.unwrap_or(Value::Null);
+    if !(200..300).contains(&status) {
+        let msg = v["error"]["message"].as_str().unwrap_or("OpenAI refused the call setup.");
+        eprintln!("voice: OpenAI refused realtime session ({status}): {}", msg.chars().take(300).collect::<String>());
+        let plain = if matches!(status, 401 | 403) {
+            "OpenAI says that key isn't valid or lacks Realtime access. Check it in Settings, Voice.".into()
+        } else if status == 429 {
+            "OpenAI says this key is out of quota or calling too fast. Wait a minute and try again.".into()
+        } else {
+            format!("OpenAI couldn't start the call (error {status}).")
+        };
+        return Err(ApiError(axum::http::StatusCode::BAD_GATEWAY, plain));
+    }
+    v["client_secret"]["value"]
+        .as_str()
+        .or_else(|| v["value"].as_str())
+        .map(str::to_string)
+        .ok_or_else(|| ApiError(axum::http::StatusCode::BAD_GATEWAY, "OpenAI answered without a call token.".into()))
+}
+
+async fn mint_xai_token(key: &str) -> Result<String, ApiError> {
+    let r = client()?
+        .post(format!("{}/v1/realtime/client_secrets", xai_base()))
+        .bearer_auth(key)
+        .json(&json!({ "expires_after": { "seconds": 600 } }))
+        .send()
+        .await
+        .map_err(|_| ApiError(axum::http::StatusCode::BAD_GATEWAY, "Couldn't reach xAI. Check the internet connection and try again.".into()))?;
+    let status = r.status().as_u16();
+    let v: Value = r.json().await.unwrap_or(Value::Null);
+    if !(200..300).contains(&status) {
+        let msg = v["error"]["message"].as_str().unwrap_or("xAI refused the call setup.");
+        eprintln!("voice: xAI refused realtime session ({status}): {}", msg.chars().take(300).collect::<String>());
+        let plain = if matches!(status, 401 | 403) {
+            "xAI says that key isn't valid or lacks Realtime access. Check it in Settings, Voice.".into()
+        } else if status == 429 {
+            "xAI says this key is out of quota or calling too fast. Wait a minute and try again.".into()
+        } else {
+            format!("xAI couldn't start the call (error {status}).")
+        };
+        return Err(ApiError(axum::http::StatusCode::BAD_GATEWAY, plain));
+    }
+    v["value"]
+        .as_str()
+        .or_else(|| v["client_secret"]["value"].as_str())
+        .map(str::to_string)
+        .ok_or_else(|| ApiError(axum::http::StatusCode::BAD_GATEWAY, "xAI answered without a call token.".into()))
 }
 
 /// The API version the live socket and the token route use. Ephemeral tokens work with v1beta (docs 2026-11-22).
@@ -661,12 +855,35 @@ async fn mint_gemini_token(key: &str, minutes: i64, setup: &Value) -> Result<Str
     v["name"].as_str().map(str::to_string).ok_or_else(|| ApiError(axum::http::StatusCode::BAD_GATEWAY, "Google answered without a token.".into()))
 }
 
-/// Settings, Voice, "Test voice key": asks Google for one token and throws it away. No audio, no call row, no cost.
+/// Settings, Voice, "Test voice key": checks one key without starting a call or charging.
+#[cfg(test)]
 async fn test_key(Extension(caller): Extension<Caller>) -> Result<Json<Value>, ApiError> {
+    test_key_for(caller, "gemini").await
+}
+
+async fn test_key_route(State(app): State<AppState>, Extension(caller): Extension<Caller>, body: Option<Json<Value>>) -> Result<Json<Value>, ApiError> {
+    let requested = body.as_ref().and_then(|b| b["provider"].as_str()).map(str::trim).filter(|s| !s.is_empty());
+    let prov = requested.map(str::to_string).unwrap_or_else(|| prefs(&app).provider);
+    test_key_for(caller, &prov).await
+}
+
+async fn test_key_for(caller: Caller, provider: &str) -> Result<Json<Value>, ApiError> {
     user_only(caller)?;
-    let key = voice_key("gemini").ok_or_else(|| bad("Add your Google key in Settings, Voice first."))?;
-    mint_gemini_token(&key, 1, &preview_setup("Kore")).await?;
-    Ok(Json(json!({ "ok": true })))
+    let row = provider_row(provider).filter(|r| r.4).ok_or_else(|| bad("Unknown voice provider."))?;
+    let label = row.1;
+    let key = voice_key(provider).ok_or_else(|| bad(format!("Add your {label} key in Settings, Voice first.")))?;
+    match provider {
+        "openai" => {
+            let _ = mint_openai_token(&key, "You are demonstrating a voice.", "Kore").await?;
+        }
+        "xai" => {
+            let _ = mint_xai_token(&key).await?;
+        }
+        _ => {
+            let _ = mint_gemini_token(&key, 1, &preview_setup("Kore")).await?;
+        }
+    }
+    Ok(Json(json!({ "ok": true, "provider": provider })))
 }
 
 /// The page reports what went wrong on its side (socket closed, refused after setup). Goes to the server log only; the token is never logged.
@@ -706,46 +923,75 @@ async fn trace_list(Extension(caller): Extension<Caller>) -> Result<Json<Value>,
 async fn session(State(app): State<AppState>, Extension(caller): Extension<Caller>, Json(v): Json<Value>) -> Result<Json<Value>, ApiError> {
     user_only(caller)?;
     let p = prefs(&app);
-    if provider_row(&p.provider).is_none_or(|r| !r.4) {
-        return Err(bad("Pick a voice provider in Settings, Voice."));
-    }
-    let key = voice_key(&p.provider).ok_or_else(|| bad("Add your Google key in Settings, Voice, to make calls."))?;
     let mode = v["mode"].as_str().unwrap_or("");
-    // "say" reads a Bot's words aloud in that Bot's own voice, "listen" writes the owner's words down (group chats and Huddles). Both are
-    // call rows without a Bot (so no chat line), but they count toward the day's limit like a call does.
     let group_mode = mode == "say" || mode == "listen";
+    let requested_provider = v["provider"].as_str().map(str::trim).filter(|s| !s.is_empty());
+    let mut provider_id = requested_provider.map(str::to_string).unwrap_or_else(|| p.provider.clone());
+    if group_mode && provider_id != "gemini" && voice_key("gemini").is_some() {
+        provider_id = "gemini".into();
+    }
+    let row = provider_row(&provider_id).filter(|r| r.4).ok_or_else(|| bad("Pick a voice provider in Settings, Voice."))?;
+    let key = voice_key(&provider_id).ok_or_else(|| bad(format!("Add your {} key in Settings, Voice, to make calls.", row.1)))?;
     let preview = v["preview"].as_bool().unwrap_or(false) || group_mode;
     let spent = spent_today(&app);
     if (!preview || group_mode) && super::all_limits::over(&app, "voice", "day") {
         return Err(bad(format!("You reached the voice limit of ${:.2}. Raise it on the Limits page (Costs), or switch it to No limit.", p.daily_cap_usd)));
     }
-    let (bot, setup) = if preview {
-        // A preview may name the voice to hear, so the picker can try it before it is saved. A Bot's id picks that Bot's own voice.
+    let (bot, minutes, protocol, model, ws_url, setup, token) = if provider_id == "openai" || provider_id == "xai" {
         let own = v["botId"].as_str().filter(|id| app.db.bot(id).is_some()).map(|id| bot_voice(&app, id));
         let voice = own.or_else(|| v["voice"].as_str().filter(|n| GEMINI_VOICES.iter().any(|(id, _, _)| id == n)).map(str::to_string)).unwrap_or_else(|| p.voice.clone());
-        (None, if mode == "listen" { listen_setup() } else if mode == "say" { say_setup(&voice) } else { preview_setup(&voice) })
+        let (bot, ins, team) = if preview {
+            (None, "You are demonstrating a voice. Say only what you are asked naturally and warmly.".to_string(), Vec::new())
+        } else {
+            let id = v["botId"].as_str().unwrap_or("");
+            let bot = app.db.bot(id).ok_or_else(|| bad("Unknown Bot."))?;
+            let team: Vec<String> = app.db.bots().into_iter().filter(|b| b.id != bot.id && !b.hidden && !b.name.trim().is_empty()).map(|b| b.name).take(12).collect();
+            let mut ins = instructions(&app, &bot, p.speed);
+            if !team.is_empty() {
+                ins.push_str(&format!("\nIf the owner asks to talk to another Bot ({}), say one short sentence that you are putting them through, then call hand_off with its name. Do not call it for anything else.\n", team.join(", ")));
+            }
+            (Some(bot), ins, team)
+        };
+        let setup = realtime_setup_team(&provider_id, &ins, &voice, &team);
+        let minutes = if preview { 1 } else { p.max_minutes };
+        let (model, ws_url, token) = if provider_id == "openai" {
+            let m = openai_model();
+            let tok = mint_openai_token(&key, &ins, &voice).await?;
+            let ws = format!("{}?model={m}", openai_ws_base());
+            (m, ws, tok)
+        } else {
+            let m = xai_model();
+            let tok = mint_xai_token(&key).await?;
+            (m, xai_ws_base(), tok)
+        };
+        (bot, minutes, "realtime", model, ws_url, setup, token)
     } else {
-        let id = v["botId"].as_str().unwrap_or("");
-        let bot = app.db.bot(id).ok_or_else(|| bad("Unknown Bot."))?;
-        let voice = bot_voice(&app, &bot.id);
-        let team: Vec<String> = app.db.bots().into_iter().filter(|b| b.id != bot.id && !b.hidden && !b.name.trim().is_empty()).map(|b| b.name).take(12).collect();
-        let mut ins = instructions(&app, &bot, p.speed);
-        if !team.is_empty() {
-            ins.push_str(&format!("\nIf the owner asks to talk to another Bot ({}), say one short sentence that you are putting them through, then call hand_off with its name. Do not call it for anything else.\n", team.join(", ")));
-        }
-        let setup = gemini_setup_team(&ins, &voice, &team);
-        (Some(bot), setup)
+        let (bot, setup) = if preview {
+            let own = v["botId"].as_str().filter(|id| app.db.bot(id).is_some()).map(|id| bot_voice(&app, id));
+            let voice = own.or_else(|| v["voice"].as_str().filter(|n| GEMINI_VOICES.iter().any(|(id, _, _)| id == n)).map(str::to_string)).unwrap_or_else(|| p.voice.clone());
+            (None, if mode == "listen" { listen_setup() } else if mode == "say" { say_setup(&voice) } else { preview_setup(&voice) })
+        } else {
+            let id = v["botId"].as_str().unwrap_or("");
+            let bot = app.db.bot(id).ok_or_else(|| bad("Unknown Bot."))?;
+            let voice = bot_voice(&app, &bot.id);
+            let team: Vec<String> = app.db.bots().into_iter().filter(|b| b.id != bot.id && !b.hidden && !b.name.trim().is_empty()).map(|b| b.name).take(12).collect();
+            let mut ins = instructions(&app, &bot, p.speed);
+            if !team.is_empty() {
+                ins.push_str(&format!("\nIf the owner asks to talk to another Bot ({}), say one short sentence that you are putting them through, then call hand_off with its name. Do not call it for anything else.\n", team.join(", ")));
+            }
+            let setup = gemini_setup_team(&ins, &voice, &team);
+            (Some(bot), setup)
+        };
+        let minutes = if mode == "listen" { MAX_MINUTES } else if mode == "say" { 3 } else if preview { 1 } else { p.max_minutes };
+        let token = mint_gemini_token(&key, minutes, &setup).await?;
+        let ws = format!("{}/ws/google.ai.generativelanguage.{}.GenerativeService.BidiGenerateContentConstrained", gemini_ws_base(), gemini_ws_version());
+        (bot, minutes, "gemini", gemini_model(), ws, setup, token)
     };
-    let minutes = if mode == "listen" { MAX_MINUTES } else if mode == "say" { 3 } else if preview { 1 } else { p.max_minutes };
-    let token = mint_gemini_token(&key, minutes, &setup).await?;
-    // A Bot reading aloud in a group is recorded against that Bot, so its voice shows under it on Costs.
-    // Looked up BEFORE the database is locked for the insert: asking for the Bot inside it would wait for itself and freeze the whole server.
     let row_bot = bot.as_ref().map(|b| b.id.clone()).or_else(|| if mode == "say" { v["botId"].as_str().filter(|id| app.db.bot(id).is_some()).map(str::to_string) } else { None });
     let call_id = app.db.with(|c| {
-        c.execute("INSERT INTO voice_calls (bot_id, provider, preview, started_at, kind) VALUES (?, ?, ?, ?, ?)", params![row_bot, p.provider, preview as i64, now(), if group_mode { Some(mode) } else { None }]).ok();
+        c.execute("INSERT INTO voice_calls (bot_id, provider, preview, started_at, kind) VALUES (?, ?, ?, ?, ?)", params![row_bot, provider_id, preview as i64, now(), if group_mode { Some(mode) } else { None }]).ok();
         c.last_insert_rowid()
     });
-    // One quiet line at the start of the call; its minutes are filled in when the call ends.
     if let Some(b) = &bot {
         let m = app.db.add_message(&b.id, "routine", "Call", None, false, Some("voice-call"));
         app.db.with(|c| c.execute("UPDATE voice_calls SET marker_id = ? WHERE id = ?", params![m.id, call_id]).ok());
@@ -753,9 +999,10 @@ async fn session(State(app): State<AppState>, Extension(caller): Extension<Calle
     }
     Ok(Json(json!({
         "callId": call_id,
-        "provider": p.provider,
-        "model": GEMINI_MODEL,
-        "wsUrl": format!("{}/ws/google.ai.generativelanguage.{}.GenerativeService.BidiGenerateContentConstrained", gemini_ws_base(), gemini_ws_version()),
+        "provider": provider_id,
+        "protocol": protocol,
+        "model": model,
+        "wsUrl": ws_url,
         "token": token,
         "setup": setup,
         "speed": p.speed, "voice": bot.as_ref().map(|b| bot_voice(&app, &b.id)).unwrap_or_else(|| p.voice.clone()),

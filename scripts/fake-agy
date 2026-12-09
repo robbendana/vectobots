@@ -92,6 +92,7 @@ if (lines.length) {
   process.exit(0);
 }
 
-const reply = `Agy echo: ${prompt.slice(0, 200)}`;
+const cleanPrompt = prompt.replace(/^\[Live voice call:[^\]]*\]\s*/, "");
+const reply = `Agy echo: ${cleanPrompt.slice(0, 200)}`;
 sayChunk(reply);
 finish(reply);

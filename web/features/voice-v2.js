@@ -86,7 +86,7 @@
     el.innerHTML = `
       <header class="vc-top">
         <button type="button" class="icon-btn vc-back" data-vc="min" title="${esc(T("Back to chat"))}" aria-label="${esc(T("Back to chat"))}">${ICON.back}</button>
-        <span class="vc-meta"><span class="vc-live"><i></i><span>${esc(T("Duplex call"))}</span></span><span class="vc-time" data-vc="time">${fmtClock(st?.since)}</span></span>
+        <span class="vc-meta"><span class="vc-live"><i></i><span>${esc(T(st?.mode === "local" ? "Local voice" : "Duplex call"))}</span></span><span class="vc-time" data-vc="time">${fmtClock(st?.since)}</span></span>
         <span class="vc-tr"><select class="mb-input" data-vc="mic" aria-label="${esc(T("Microphone"))}" hidden></select><select class="mb-input" data-vc="voice" aria-label="${esc(T("Voice"))}" hidden></select></span>
       </header>
       <div class="vc-stage">
@@ -299,6 +299,8 @@
     if (!st || st.closed) return;
     st.muted = !!on;
     if (st.muted) {
+      stopLocalSpeech(st);
+      stopLocalRec(st);
       if (st.pttHeld) pttUp(st);
       if (st.speaking) {
         st.speaking = false;
@@ -308,6 +310,8 @@
         st.preRoll = [];
         if (st.ws?.readyState === 1) st.ws.send(JSON.stringify({ type: "clear_pcm" }));
       }
+    } else if (st.mode === "local" && !st.pttMode) {
+      startLocalRec(st);
     }
     const btn = st.el?.querySelector('[data-vc="mute"]');
     if (btn) {
@@ -318,7 +322,7 @@
       const lab = btn.querySelector(".vc-lab");
       if (lab) lab.textContent = T(st.muted ? "Unmute" : "Mute");
     }
-    setStatus(st, st.muted ? "Muted" : st.sources.length ? "Speaking" : st.pttMode ? "Hold mic to talk" : "Listening");
+    setStatus(st, st.muted ? "Muted" : (st.sources.length || st.localSpeaking) ? "Speaking" : st.pttMode ? "Hold mic to talk" : "Listening");
   }
 
   function startLevelLoop(st) {
@@ -338,8 +342,13 @@
     const tick = () => {
       if (!st || st.closed || cur !== st) return;
       let raw = 0;
-      if (!st.pausedPlayback && st.sources.length && st.outAnalyser) raw = sampleAnalyser(st.outAnalyser);
-      else if (!st.muted && st.inAnalyser && (!st.pttMode || st.pttHeld)) raw = sampleAnalyser(st.inAnalyser);
+      if (!st.pausedPlayback && (st.sources.length || st.localSpeaking)) {
+        raw = st.sources.length && st.outAnalyser
+          ? sampleAnalyser(st.outAnalyser)
+          : (0.22 + 0.24 * Math.abs(Math.sin(performance.now() / 130)));
+      } else if (!st.muted && st.inAnalyser && (!st.pttMode || st.pttHeld)) {
+        raw = sampleAnalyser(st.inAnalyser);
+      }
       const next = st.lvl * 0.68 + raw * 0.32;
       st.lvl = next < 0.012 && raw < 0.012 ? 0 : next;
       st.el?.style.setProperty("--g", st.lvl.toFixed(2));
@@ -362,9 +371,109 @@
     if (!st || st.closed || !st.pausedPlayback) return;
     st.pausedPlayback = false; void st.outCtx?.resume?.().catch(() => {}); setStatus(st, st.sources.length ? "Speaking" : "Listening");
   }
+  function stopLocalSpeech(st) {
+    if (!st) return;
+    st.localQueue = [];
+    st.localSpeaking = false;
+    try { window.speechSynthesis?.cancel?.(); } catch { /* ignore */ }
+  }
+
+  function speakLocal(st, msg) {
+    if (!st || st.closed || (msg.gen && msg.gen < st.dropBelowGen)) return;
+    const text = String(msg.text || "").trim();
+    if (!text) return;
+    const ss = window.speechSynthesis;
+    const Utter = window.SpeechSynthesisUtterance;
+    if (!ss || !Utter) return;
+    const pump = () => {
+      if (!st || st.closed || !st.localQueue.length) {
+        if (st) {
+          st.localSpeaking = false;
+          if (!st.closed && !st.sources.length && !st.pausedPlayback) {
+            setStatus(st, st.muted ? "Muted" : st.pttMode ? "Hold mic to talk" : "Listening");
+          }
+        }
+        return;
+      }
+      const item = st.localQueue.shift();
+      if (item.gen && item.gen < st.dropBelowGen) { pump(); return; }
+      const u = new Utter(item.text);
+      const want = String(item.lang || "en").slice(0, 2).toLowerCase();
+      const voices = ss.getVoices ? ss.getVoices() : [];
+      const match = voices.find((v) => String(v.lang || "").toLowerCase().startsWith(want));
+      if (match) u.voice = match;
+      u.lang = want === "es" ? "es-MX" : "en-US";
+      u.rate = Math.max(0.75, Math.min(1.4, Number(item.speed || st.sess?.speed || 1)));
+      u.onstart = () => {
+        if (!st || st.closed) return;
+        st.localSpeaking = true;
+        if (!st.pausedPlayback) setStatus(st, "Speaking");
+      };
+      u.onend = () => { if (cur === st && !st.closed) pump(); };
+      u.onerror = () => { if (cur === st && !st.closed) pump(); };
+      st.localSpeaking = true;
+      if (!st.pausedPlayback) setStatus(st, "Speaking");
+      try { ss.speak(u); } catch { st.localSpeaking = false; }
+    };
+    st.localQueue.push({ text, lang: msg.lang, speed: msg.speed, gen: msg.gen });
+    if (!st.localSpeaking && !ss.speaking) pump();
+  }
+
+  function stopLocalRec(st) {
+    if (!st) return;
+    if (st.localRecRestart) { clearTimeout(st.localRecRestart); st.localRecRestart = null; }
+    const rec = st.localRec;
+    st.localRec = null;
+    if (rec) {
+      try { rec.onend = null; rec.onerror = null; rec.onresult = null; rec.onspeechstart = null; rec.stop?.(); } catch { /* ignore */ }
+    }
+  }
+
+  function startLocalRec(st) {
+    if (!st || st.closed || st.muted || st.mode !== "local" || cur !== st || st.localRec) return;
+    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Rec) return;
+    const rec = new Rec();
+    const lang = /^es/i.test(document.documentElement.lang || "") ? "es-MX" : "en-US";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.lang = lang;
+    rec.onspeechstart = () => {
+      if (!st || st.closed || st.muted) return;
+      if (st.localSpeaking || st.sources.length) { stopLocalSpeech(st); sendBargeIn(); }
+    };
+    rec.onresult = (ev) => {
+      if (!st || st.closed || st.muted || st.ws?.readyState !== 1) return;
+      let finalTxt = "";
+      let hasInterim = false;
+      for (let i = ev.resultIndex || 0; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r.isFinal) finalTxt += String(r[0]?.transcript || "") + " ";
+        else if (String(r[0]?.transcript || "").trim()) hasInterim = true;
+      }
+      if (hasInterim && (st.localSpeaking || st.sources.length)) { stopLocalSpeech(st); sendBargeIn(); }
+      const clean = finalTxt.trim();
+      if (clean) {
+        if (st.localSpeaking || st.sources.length) { stopLocalSpeech(st); sendBargeIn(); }
+        st.ws.send(JSON.stringify({ type: "local_utterance", text: clean, lang }));
+        setStatus(st, "Thinking");
+      }
+    };
+    rec.onerror = () => { /* handled in onend */ };
+    rec.onend = () => {
+      st.localRec = null;
+      if (!st.closed && !st.muted && !st.pttMode && st.mode === "local" && cur === st) {
+        st.localRecRestart = setTimeout(() => { st.localRecRestart = null; startLocalRec(st); }, 250);
+      }
+    };
+    st.localRec = rec;
+    try { rec.start(); } catch { st.localRec = null; }
+  }
+
   function stopAudio(st) {
     if (!st) return;
     clearResumeTimer(st); st.pausedPlayback = false;
+    stopLocalSpeech(st);
     st.sources.forEach((src) => { try { src.stop(); src.disconnect(); } catch { /* ended */ } });
     st.sources = []; st.nextPlayAt = 0;
     if (!st.closed) void st.outCtx?.resume?.().catch(() => {});
@@ -468,6 +577,7 @@
 
   function onMicAudio(st, samples, rate) {
     if (!st || st.closed || st.muted || st.ws?.readyState !== 1) return;
+    if (st.mode === "local") return;
     const frame = downsample16k(samples, rate);
     if (st.pttMode) {
       if (!st.pttHeld) return;
@@ -519,8 +629,15 @@
   function handleJson(st, msg) {
     st.events.push(msg);
     if (st.events.length > 100) st.events.shift();
-    if (msg.type === "ready") { setStatus(st, "Listening"); return; }
+    if (msg.type === "ready") {
+      if (msg.mode) st.mode = msg.mode;
+      if (msg.localTts) st.localTts = msg.localTts;
+      if (st.mode === "local" && !st.muted && !st.pttMode) startLocalRec(st);
+      setStatus(st, "Listening");
+      return;
+    }
     if (msg.type === "tts_chunk") { st.chunkGen = msg.gen; return; }
+    if (msg.type === "local_tts") { speakLocal(st, msg); return; }
     if (msg.type === "turn_started") { if (msg.gen) st.dropBelowGen = Math.max(st.dropBelowGen, msg.gen); setStatus(st, "Thinking"); return; }
     if (msg.type === "status") {
       const m = msg.state === "working" ? "Working" : msg.state === "thinking" ? "Thinking" : msg.state === "speaking" ? "Speaking" : "Listening";
@@ -577,13 +694,23 @@
   function pttDown(st) {
     if (!st || st.closed || st.muted || !st.pttMode || st.pttHeld || st.ws?.readyState !== 1) return;
     st.pttHeld = true; st.voicedFrames = 0; st.chunkFrames = 0;
-    if (st.sources.length || st.pausedPlayback) sendBargeIn();
+    if (st.sources.length || st.pausedPlayback || st.localSpeaking) sendBargeIn();
+    if (st.mode === "local") {
+      setHoldUi(st, true);
+      startLocalRec(st);
+      setStatus(st, "Listening");
+      return;
+    }
     st.ws.send(JSON.stringify({ type: "speech_start" }));
     setHoldUi(st, true); setStatus(st, "Listening");
   }
   function pttUp(st) {
     if (!st || !st.pttHeld) return;
     st.pttHeld = false; setHoldUi(st, false);
+    if (st.mode === "local") {
+      try { st.localRec?.stop?.(); } catch { /* ignore */ }
+      return;
+    }
     if (st.ws?.readyState === 1) {
       const sendTurn = st.voicedFrames >= 2;
       st.ws.send(JSON.stringify({ type: sendTurn ? "end_utterance" : "clear_pcm" }));
@@ -641,11 +768,12 @@
     st.cleanupPtt = () => { window.removeEventListener("keydown", onKd); window.removeEventListener("keyup", onKu); window.removeEventListener("blur", onBlur); };
   }
 
-  async function start(botId) {
+  async function start(botId, opts) {
     if (active()) return;
     stopBriefing();
     const bot = MB.bot?.(botId);
     if (!bot) return;
+    const reqMode = opts?.mode || "";
     const Ctx = window.AudioContext || window.webkitAudioContext, ptt = savedPtt();
     const outCtx = Ctx ? new Ctx() : null;
     if (outCtx?.state === "suspended") void outCtx.resume?.().catch(() => {});
@@ -656,14 +784,16 @@
     }
     let sess;
     try {
-      sess = await MB.api("POST", "/api/voice/v2/session", { botId });
+      sess = await MB.api("POST", "/api/voice/v2/session", { botId, mode: reqMode });
     } catch (e) {
       try { outAnalyser?.disconnect(); closeCtx(outCtx); } catch {}
       MB.toast?.(e.message || T("Could not start voice v2."), { kind: "error", ms: 5000 });
       return;
     }
     const st = {
-      bot, sess, el: null, ws: null, closed: false, minimized: false, trayOff: false, muted: false, speaking: false,
+      bot, sess, mode: sess.mode || reqMode || "v2", localTts: sess.localTts || "browser",
+      localRec: null, localRecRestart: null, localQueue: [], localSpeaking: false,
+      el: null, ws: null, closed: false, minimized: false, trayOff: false, muted: false, speaking: false,
       pausedPlayback: false, resumeTimer: null, dropBelowGen: 0, pttMode: ptt, pttHeld: false, cleanupPtt: null,
       voicedFrames: 0, chunkFrames: 0, silentFrames: 0, preRoll: [], lastVoiceAt: 0, outCtx, outAnalyser, inCtx: null, inAnalyser: null, stream: null, proc: null,
       sources: [], nextPlayAt: 0, chunkGen: 0, events: [], captions: [], needText: "", statusLabel: "Connecting", uiState: "connecting", faceState: "listening", lastFace: "",
@@ -770,6 +900,7 @@
   function sendStop() { if (cur?.ws?.readyState === 1) { stopAudio(cur); cur.ws.send(JSON.stringify({ type: "stop" })); } }
   function sendBargeIn() { if (cur?.ws?.readyState === 1) { stopAudio(cur); cur.ws.send(JSON.stringify({ type: "barge_in" })); } }
   function sendUtterance(text, lang) { if (cur?.ws?.readyState === 1) cur.ws.send(JSON.stringify({ type: "utterance", text, lang: lang || "en-US" })); }
+  function sendLocalUtterance(text, lang) { if (cur?.ws?.readyState === 1) cur.ws.send(JSON.stringify({ type: "local_utterance", text, lang: lang || "en-US" })); }
   function sendPlayBriefing() { if (cur?.ws?.readyState === 1) { stopAudio(cur); cur.ws.send(JSON.stringify({ type: "play_briefing" })); } }
 
   function stop() {
@@ -780,6 +911,7 @@
     clearInterval(st.timer);
     if (st.raf) cancelAnimationFrame(st.raf);
     st.cleanupPtt?.();
+    stopLocalRec(st);
     stopAudio(st);
     try { st.ws?.send(JSON.stringify({ type: "hangup" })); } catch { /* closed */ }
     try { st.ws?.close(); } catch { /* closed */ }
@@ -796,5 +928,5 @@
 
   document.addEventListener("vb-call-open", () => { if (cur && !cur.closed && !cur.el) reopen(); });
   const root = window.MB || (window.MB = {});
-  root.voiceV2 = { start, stop, reopen, minimise, mute: (on) => cur && !cur.closed && setMuted(cur, on === undefined ? !cur.muted : !!on), active, sendUtterance, sendStop, sendBargeIn, sendPlayBriefing, playBriefing, stopBriefing, decodeBase64Pcm, events: () => (cur ? [...cur.events] : []) };
+  root.voiceV2 = { start, stop, reopen, minimise, mute: (on) => cur && !cur.closed && setMuted(cur, on === undefined ? !cur.muted : !!on), active, sendUtterance, sendLocalUtterance, sendStop, sendBargeIn, sendPlayBriefing, playBriefing, stopBriefing, decodeBase64Pcm, events: () => (cur ? [...cur.events] : []) };
 })();
