@@ -4827,6 +4827,7 @@ MBI18N.add({
 "Switch to vertical phone layout": "Cambiar a vista vertical de teléfono",
 "Take control of the screen first.": "Toma el control de la pantalla primero.",
 "Text must be 500 characters or fewer.": "El texto debe tener 500 caracteres o menos.",
+"The virtual screen couldn't start. Try again in a moment.": "La pantalla virtual no pudo iniciarse. Inténtalo de nuevo en un momento.",
 "Type text for the screen": "Escribe texto para la pantalla",
 "Type text for the screen…": "Escribe texto para la pantalla…",
 "Unsupported screen key.": "Tecla de pantalla no compatible.",

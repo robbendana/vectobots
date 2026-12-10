@@ -32,8 +32,8 @@ pub struct F;
 #[path = "voice_tests.rs"]
 mod tests;
 
-/// The live model. Docs: ai.google.dev/gemini-api/docs/live-api (checked 2026-11-22).
-pub const GEMINI_MODEL: &str = "gemini-3.8-live";
+/// The live model. Docs: ai.google.dev/gemini-api/docs/live-api (checked 2026-12-09).
+pub const GEMINI_MODEL: &str = "gemini-4-live";
 /// Dollars per million tokens, paid tier (checked 2026-11-22): audio in, audio out.
 const GEMINI_IN_PER_M: f64 = 3.0;
 const GEMINI_OUT_PER_M: f64 = 12.0;
@@ -357,7 +357,7 @@ async fn status(State(app): State<AppState>) -> Json<Value> {
         "providers": providers,
         "voices": GEMINI_VOICES.iter().map(|(n, d, g)| json!({ "id": n, "feel": d, "gender": g })).collect::<Vec<_>>(),
         "keysInApp": crate::providers::keys_in_app(),
-        "model": GEMINI_MODEL,
+        "model": gemini_model(),
         // What the provider charges, so the page can say it in plain words.
         "perMinuteUsd": per_minute(),
     }))
@@ -704,7 +704,7 @@ pub fn gemini_setup_team(instructions: &str, voice: &str, team: &[String]) -> Va
         }));
     }
     json!({
-        "model": format!("models/{GEMINI_MODEL}"),
+        "model": format!("models/{}", gemini_model()),
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": voice } } },
@@ -723,7 +723,7 @@ pub fn gemini_setup_team(instructions: &str, voice: &str, team: &[String]) -> Va
 /// The setup that only reads out what it is given, in one Bot's voice (group chats and Huddles). No tool, no memory, no opinions.
 pub fn say_setup(voice: &str) -> Value {
     json!({
-        "model": format!("models/{GEMINI_MODEL}"),
+        "model": format!("models/{}", gemini_model()),
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": voice } } },
@@ -735,7 +735,7 @@ pub fn say_setup(voice: &str) -> Value {
 /// The setup that only writes down what the owner says. The model is told to answer with one word, and the page never plays it.
 pub fn listen_setup() -> Value {
     json!({
-        "model": format!("models/{GEMINI_MODEL}"),
+        "model": format!("models/{}", gemini_model()),
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": "Kore" } } },
@@ -751,7 +751,7 @@ pub fn listen_setup() -> Value {
 /// The setup for a voice preview: no tool, no memory.
 pub fn preview_setup(voice: &str) -> Value {
     json!({
-        "model": format!("models/{GEMINI_MODEL}"),
+        "model": format!("models/{}", gemini_model()),
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": voice } } },

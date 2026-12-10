@@ -1342,6 +1342,9 @@
         <div class="mb-row srow vs-prov"><label class="grow vs-pick"><input type="radio" name="vs-engine" value="v2" ${v2Eng === "v2" ? "checked" : ""}><span><span class="s-t">Google Cloud Chirp v2</span><span class="mb-sub">Server-side streaming speech with Google Cloud credentials.</span></span></label></div>
         <div class="mb-row srow"><div class="grow"><div class="mb-sub" data-vs-eff>${esc(effNote)}</div></div></div>
         ${v2Eng === "v2" && !v2?.gcpReady ? `<div class="mb-row srow"><div class="grow"><div class="mb-sub">Google Cloud voice credentials are not set up on the server yet.</div></div></div>` : ""}</div>
+      <div class="d-card"><div class="mb-card-head">Voice provider</div>
+        ${s.providers.map(row).join("")}
+        <div class="mb-row srow"><div class="grow"><div class="mb-sub vs-msg" data-vs-msg role="status" aria-live="polite" hidden></div><div class="mb-sub">About ${Math.max(1, Math.round(s.perMinuteUsd * 100))} cent${Math.round(s.perMinuteUsd * 100) > 1 ? "s" : ""} a minute.</div>${MB.learn("voice-calls")}</div></div></div>
       <div class="d-card" data-vs-briefing><div class="mb-card-head">Morning briefing</div>
         <div class="mb-row srow"><div class="grow"><div class="s-t">Enable daily briefing</div><div class="mb-sub">Builds a 90-second spoken executive summary each morning.</div></div>
           <div class="s-acts br-acts"><label class="vs-pick br-toggle"><input type="checkbox" data-vs-br="enabled" ${bSet.enabled ? "checked" : ""} aria-label="Enable daily briefing"></label></div></div>
@@ -1356,9 +1359,6 @@
         <div class="mb-row srow"><div class="grow"><div class="s-t" data-vs-mic-now>System default</div><div class="mb-sub">Used on direct voice calls in this browser.</div></div>
           <div class="s-acts"><select class="mb-input" data-vs-mic aria-label="Microphone"></select><button type="button" class="mb-btn" data-vs="mics">Choose</button></div></div></div>
       <div class="d-card"><div class="mb-card-head">Default voice and speed</div><div class="vs-picker" data-vs-picker></div></div>
-      <div class="d-card"><div class="mb-card-head">Voice provider</div>
-        ${s.providers.map(row).join("")}
-        <div class="mb-row srow"><div class="grow"><div class="mb-sub vs-msg" data-vs-msg role="status" aria-live="polite" hidden></div><div class="mb-sub">About ${Math.max(1, Math.round(s.perMinuteUsd * 100))} cent${Math.round(s.perMinuteUsd * 100) > 1 ? "s" : ""} a minute.</div>${MB.learn("voice-calls")}</div></div></div>
       <div class="d-card"><div class="mb-card-head">Limits</div>
         <div class="mb-row srow"><div class="grow"><div class="s-t">Live voice spending</div><div class="mb-sub">${s.limitMode === "none" ? MB.t("No limit. Used so far: {0}", money(s.spentInLimit)) : s.limitMode === "month" ? MB.t("{0} a month. Used this month: {1}", money(s.limitUsd), money(s.spentInLimit)) : MB.t("{0} in total. Used so far: {1}", money(s.limitUsd), money(s.spentInLimit))}</div></div></div>
         <div class="mb-row srow"><div class="grow"><div class="s-t">Longest call</div><div class="mb-sub">${s.maxMinutes < 1440 ? MB.t("Calls end after {0} min.", s.maxMinutes) : MB.t("No limit. A call runs until you hang up, up to about 19 hours.")}</div></div></div>

@@ -9,7 +9,7 @@ track: personal
 stage: launched
 release: R9
 budget: 0/3
-next: monitor v0.1.2 and v0.1.3 live
+next: monitor v0.1.4 live
 updated: 2026-12-09
 ---
 
@@ -24,7 +24,7 @@ updated: 2026-12-09
 (R0–R9 live 2026-12-08 on public release `fe304b87`; G3 accepted for R0–R9.)
 
 ## Quality dashboard
-check: Linux sandbox pass for v0.1.3 (privacy-check 961 clean, js-check 213, i18n 4,277 EN/ES + unit pass, 78 round selectors clean, checkpoint/doctor/install-selfhost dry-run pass; [skip ci] mode) · e2e: PASS 43/43 targeted + PASS 2/2 pills (0 failed) + 4/4 EN/ES axe 0 violations · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace (1,859 passed/0 failed/4 ignored) + cargo check -p botd --features saas --tests --locked + release botd/botctl · live: v0.1.2 & v0.1.3 deployed to :3000 (2026-12-09)
+check: Linux sandbox pass for v0.1.4 (privacy-check 961 clean, js-check 213, i18n 4,277 EN/ES + unit pass, 78 round selectors clean, checkpoint/doctor/install-selfhost dry-run pass; [skip ci] mode) · e2e: PASS 45/45 targeted+pills + 7/7 r1-flows (0 failed) + 4/4 EN/ES axe 0 violations · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace (1,859 passed/0 failed/4 ignored) + cargo check -p botd --features saas --tests --locked + release botd/botctl · live: v0.1.4 deployed to :3000 (2026-12-09)
 Open findings: critical 0 · high 0 (R2.2 `bot-worker` OS isolation & R0 SEC-R0-1 closed) · medium 1 (pre-existing loopback/proxy boundary documented in `docs/STAGE4-ROLLOUT.md`) · low 0 (personal login rate limit & `Sec-Fetch-Site` closed in Option 1 hardening)
 
 ## Tasks
@@ -126,6 +126,7 @@ One line each time a system instruction was unclear, missing or contradictory (r
 
 ## Log
 Newest first. Tasks: `date · <id> · task · gate: pass · attempts: <n> · check: <real result>`. Other steps: `date · step · playbook · result`. `doctor --heal` archives lines beyond 30.
+- 2026-12-09 · v0.1.4 release · release · Switched Realtime Gemini Live voice to `gemini-4-live` and moved Voice Provider key card directly under Voice Engine; fixed `.screen-bar` button/label overlap, `[hidden]` CSS specificity on `#screen-size`/`#screen-full`/`#screen-kbd-btn`, and `9:16` portrait bounds; made `#screen-kbd` opt-in via `#screen-kbd-btn`; raised default `MAX_SCREENS` to `10` with slot-skip retry, explicit `ScreenErr::StartFailed`, dynamic `?reorient=1` on open/resize, and isolated `scripts/e2e.sh` `SCREEN_BASE=200` cleanup; verified 1,859 Rust workspace tests (0 failed, 4 ignored), `--features saas --tests`, 213 JS, 4,277 EN/ES keys, 961 files 0 privacy findings, 45/45 targeted+pills & 7/7 r1-flows E2E, and 4/4 EN/ES axe 0 violations
 - 2026-12-09 · v0.1.3 release · release · Shipped Universal Live Voice (ADR 0013): BYO Realtime keys (Gemini Live, OpenAI Realtime, xAI Realtime) with browser subprotocol auth & single-brain `ask_bot`/`hand_off` routing, zero-key Free Local Streaming Voice (`local.rs`, `SpeechRecognition` + sentence-by-sentence `local_tts` / `piper`, `$0.00` billing, verbal approval & Stop guards), 4-mode Voice Engine picker (`auto`/`realtime`/`local`/`v2`), and full EN/ES parity; verified 1,859 Rust workspace tests (0 failed, 4 ignored), `--features saas --tests`, 213 JS, 4,277 EN/ES keys, 961 files 0 privacy findings, 45/45 targeted+pills E2E, and 4/4 EN/ES axe 0 violations
 - 2026-12-09 · v0.1.2 release · release · Shipped unified 3-mode permissions (`Guarded`/`Balanced`/`Full Auto` + prompt-box `#perm-btn`, ADR 0012), Gemini subscription usage tracking, mobile portrait `720x1280` screen + XTest keyboard bar, Antigravity combined model/effort fix + startup self-heal + tool/MCP isolation, connector inheritance defaults, Voice v2 SVG face/glow/dock/gesture fixes, and ADR 0013 proposal; verified 1,854 Rust workspace tests (0 failed, 4 ignored), `--features saas --tests`, 213 JS, 4,259 EN/ES keys, 960 files 0 privacy findings, 43/43 targeted+pills E2E, and 4/4 EN/ES axe 0 violations
 - 2026-12-08 · v0.1.1 live patch + 4/4 public CI green · deploy · Restored script execute bits (`29` files), bumped `serde_json` to `1.0.157`, fixed `web/features/living-memory.js` draft preservation on load; verified 3/3 local `r8-memory-playbooks` runs and 4/4 green GitHub CI on public `robbendana/vectobots` commit `0d0941f`; rebuilt release binaries locally on server (`--locked`, `botd` 37M / `botctl` 1.3M), backed up bin + data (`data-20261209-0154-patch-preswap.tar.gz`, 672M gzip -t OK), installed & verified live (`/healthz` ok, `active`, unauthenticated `/api/state` 401, DB `PRAGMA integrity_check` ok)

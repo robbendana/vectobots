@@ -228,12 +228,20 @@ html .gc-msg .gc-acts:has(.react-row) { align-items: center; }
 .app.screen-big .screen > .pane-grip { display: none; }
 /* One Take control: the button in the foot. The picture only takes a click (dims on hover), it no longer prints a second button over itself. */
 .screen-shield span { display: none; }
-/* The two size buttons say what they do. */
+/* Screen toolbar buttons never overlap: side-pane keeps View/Keyboard compact icon-only while Big view shows all labels cleanly. */
+.screen-bar .icon-btn { flex-shrink: 0; }
 .screen-bar .sc-lbl { font-size: .8125rem; font-weight: 600; margin-left: 6px; white-space: nowrap; }
-.screen-bar #screen-size, .screen-bar #screen-full { width: auto; height: var(--c-h); padding: 0 10px; display: inline-flex; flex-direction: row; align-items: center; gap: 0; }
-@media (max-width: 1100px) { .screen-bar .sc-lbl { display: none; } .screen-bar #screen-size, .screen-bar #screen-full { width: var(--c-h); padding: 0; } }
+.screen-bar #screen-size:not([hidden]), .screen-bar #screen-full:not([hidden]) { width: auto; height: var(--c-h); padding: 0 10px; display: inline-flex; flex-direction: row; align-items: center; gap: 0; }
+.app:not(.screen-big) #screen-orient .sc-lbl, .app:not(.screen-big) #screen-kbd-btn .sc-lbl { display: none; }
+.app:not(.screen-big) #screen-orient:not([hidden]), .app:not(.screen-big) #screen-kbd-btn:not([hidden]) { width: var(--c-h); padding: 0; }
+.app.screen-big #screen-orient:not([hidden]), .app.screen-big #screen-kbd-btn:not([hidden]) { width: auto; height: var(--c-h); padding: 0 10px; display: inline-flex; flex-direction: row; align-items: center; gap: 0; }
+@media (max-width: 1180px) { .app .screen-bar .sc-lbl { display: none; } .app .screen-bar #screen-orient:not([hidden]), .app .screen-bar #screen-kbd-btn:not([hidden]), .app .screen-bar #screen-size:not([hidden]), .app .screen-bar #screen-full:not([hidden]) { width: var(--c-h); padding: 0; } }
 /* On a phone the Screen is always big: no Make big or Full screen (the id rule in styles.css lost to the rule above). */
-@media (max-width: 760px) { .screen-bar #screen-size, .screen-bar #screen-full { display: none; } }
+@media (max-width: 760px) {
+  .app .screen-bar #screen-size, .app .screen-bar #screen-full { display: none; }
+  .app .screen-bar #screen-orient:not([hidden]), .app .screen-bar #screen-kbd-btn:not([hidden]) { width: 44px; height: 44px; padding: 0; }
+  .app.screen-big .screen-bar #screen-orient .sc-lbl, .app.screen-big .screen-bar #screen-kbd-btn .sc-lbl { display: none; }
+}
 /* Repeated lines in "What Anchor is doing": one line and a count. */
 .steps-live .step .sc-n { flex: none; color: var(--text-3); font-weight: 600; margin-left: 6px; }
 /* Esc closes the big layer back to the side pane (see app.js). */

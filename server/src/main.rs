@@ -1832,6 +1832,7 @@ async fn login_1password(State(app): State<AppState>, Json(v): Json<Value>) -> R
 #[derive(serde::Deserialize, Default)]
 struct ScreenQuery {
     orientation: Option<String>,
+    reorient: Option<String>,
 }
 
 /// `GET /api/bots/{id}/screen`: the live screen of a Bot (owner; a Bot token may call it too, as before). Pro only (402 on Free).
@@ -1840,8 +1841,14 @@ async fn screen_info(State(app): State<AppState>, Path(id): Path<String>, axum::
     let bot = need_bot(&app, &id)?;
     let off = || ApiError(StatusCode::NOT_FOUND, "Screens are off on this server. Install Xvfb, openbox, and voxl.".into());
     let screens = app.screens.as_ref().filter(|_| screen::on_path("voxl")).ok_or_else(off)?;
-    let info = screens.ensure_oriented(&id, &bot.name, q.orientation.as_deref(), |b| app.is_running(b)).await;
-    let info = info.ok_or_else(|| ApiError(StatusCode::SERVICE_UNAVAILABLE, "All screens are in use. Try again when a Bot finishes.".into()))?;
+    let force_reorient = matches!(q.reorient.as_deref(), Some("1") | Some("true"));
+    let info = screens
+        .ensure_oriented(&id, &bot.name, q.orientation.as_deref(), force_reorient, |b| app.is_running(b))
+        .await
+        .map_err(|e| match e {
+            screen::ScreenErr::AllBusy => ApiError(StatusCode::SERVICE_UNAVAILABLE, "All screens are in use. Try again when a Bot finishes.".into()),
+            screen::ScreenErr::StartFailed(_) => ApiError(StatusCode::SERVICE_UNAVAILABLE, "The virtual screen couldn't start. Try again in a moment.".into()),
+        })?;
     app.controls.renew(&id); // the web app is still watching
     // The proxy in front serves /screen/<port>/ from that local voxl port.
     Ok(Json(json!({
@@ -1872,9 +1879,12 @@ async fn screen_orientation(
     let off = || ApiError(StatusCode::NOT_FOUND, "Screens are off on this server. Install Xvfb, openbox, and voxl.".into());
     let screens = app.screens.as_ref().filter(|_| screen::on_path("voxl")).ok_or_else(off)?;
     let info = screens
-        .ensure_oriented(&id, &bot.name, Some(orient), |b| app.is_running(b))
+        .ensure_oriented(&id, &bot.name, Some(orient), true, |b| app.is_running(b))
         .await
-        .ok_or_else(|| ApiError(StatusCode::SERVICE_UNAVAILABLE, "All screens are in use. Try again when a Bot finishes.".into()))?;
+        .map_err(|e| match e {
+            screen::ScreenErr::AllBusy => ApiError(StatusCode::SERVICE_UNAVAILABLE, "All screens are in use. Try again when a Bot finishes.".into()),
+            screen::ScreenErr::StartFailed(_) => ApiError(StatusCode::SERVICE_UNAVAILABLE, "The virtual screen couldn't start. Try again in a moment.".into()),
+        })?;
     app.controls.renew(&id);
     Ok(Json(json!({
         "url": format!("/screen/{}/?token={}", info.port, info.token),

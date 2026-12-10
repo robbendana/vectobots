@@ -2075,23 +2075,22 @@ function renderScreen() {
   orientBtn.title = MB.t(isPort ? "Switch to desktop layout" : "Switch to vertical phone layout");
   orientBtn.setAttribute("aria-label", MB.t(isPort ? "Desktop view" : "Phone view"));
   { const l = orientBtn.querySelector(".sc-lbl"); if (l) l.textContent = MB.t(isPort ? "Desktop view" : "Phone view"); }
-  const kbdAuto = narrow() || matchMedia("(pointer: coarse)").matches;
-  const showKbd = mine && !off && (kbdAuto || screenKbdOpen);
+  const showKbd = mine && !off && screenKbdOpen;
   $("screen-kbd").hidden = !showKbd;
   const kbdBtn = $("screen-kbd-btn");
-  kbdBtn.hidden = !mine || off || kbdAuto;
+  kbdBtn.hidden = !mine || off;
   kbdBtn.setAttribute("aria-pressed", String(!!showKbd));
   renderDoing();
   tickClocks();
 }
 
 
-async function loadScreen() {
+async function loadScreen(reorient = false) {
   const id = screenBotId;
   const frame = $("screen-frame");
   if (screenOff && Date.now() - screenOffAt < 5 * 60000) { $("screen-msg").textContent = screenOffText(); $("screen-msg").hidden = false; return; }
   try {
-    const res = await api("GET", `/api/bots/${id}/screen?orientation=${encodeURIComponent(screenOrient)}`); // starts it, keeps it running, renews control
+    const res = await api("GET", `/api/bots/${id}/screen?orientation=${encodeURIComponent(screenOrient)}${reorient ? "&reorient=1" : ""}`); // starts it, keeps it running, renews control
     const { url } = res;
     if (id !== screenBotId || $("screen").hidden) return;
     if (res.orientation && res.orientation !== screenOrient) { screenOrient = res.orientation; renderScreen(); }
@@ -2112,6 +2111,7 @@ async function loadScreen() {
 async function setControl(take) {
   const id = screenBotId;
   if (!id) return;
+  if (!take) screenKbdOpen = false;
   try {
     upsertBot(await api("POST", `/api/bots/${id}/control`, { take }));
   } catch (err) {
@@ -2132,14 +2132,15 @@ function openScreen(opts = {}) {
   if (opts.big) screenBig = true;
   $("screen").hidden = false;
   renderScreen();
-  loadScreen();
+  loadScreen(true);
   doing.items = [];
   loadDoing();
   clearInterval(screenTimer);
-  screenTimer = setInterval(loadScreen, 20000);
+  screenTimer = setInterval(() => loadScreen(false), 20000);
   if (opts.take && !bot(activeId)?.control) setControl(true);
 }
 function closeScreen() {
+  screenKbdOpen = false;
   if (bot(screenBotId)?.control) setControl(false); // closing gives control back
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $("screen").hidden = true;
@@ -2225,7 +2226,7 @@ $("screen-kbd").addEventListener("click", (e) => {
 addEventListener("resize", () => {
   if (!$("screen").hidden && !screenOrientManual && !screenOff) {
     const auto = screenAutoOrient();
-    if (auto !== screenOrient) { screenOrient = auto; loadScreen(); }
+    if (auto !== screenOrient) { screenOrient = auto; loadScreen(true); }
   }
   renderScreen();
 });

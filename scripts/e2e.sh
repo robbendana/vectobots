@@ -63,7 +63,7 @@ if [ -n "${E2E_PLUGIN_KEY:-}" ]; then
   head -c 48 /dev/urandom | base64 >"$pluginkey"
   export PLUGINS_KEY_FILE="$pluginkey"
 fi
-MB_PUSH_ALLOW_HTTP=1 PORT="$PORT" "$root/scripts/dev-server.sh" >"$log" 2>&1 &
+MB_PUSH_ALLOW_HTTP=1 SCREEN_BASE="${SCREEN_BASE:-200}" PORT="$PORT" "$root/scripts/dev-server.sh" >"$log" 2>&1 &
 server=$!
 
 cleanup() {
@@ -71,8 +71,10 @@ cleanup() {
   kill "$server" 2>/dev/null
   # The dev script execs the server, so its data folder is not removed on exit. Remove it here.
   data="$(sed -n 's/^Dev server: .* Data: //p' "$log" | head -1)"
-  sleep 0.5
+  # Wait up to 6s for botd to run its own screen cleanup before forcing exit.
+  for _ in $(seq 1 30); do kill -0 "$server" 2>/dev/null || break; sleep 0.2; done
   kill -9 "$server" 2>/dev/null
+  if [ -n "${data:-}" ]; then pkill -f "$data" 2>/dev/null || true; fi
   case "$data" in */megabots-dev.*) rm -rf "$data" ;; esac
   [ -n "${KEEPLOG:-}" ] && cp "$log" "$KEEPLOG"; rm -f "$log"
 }

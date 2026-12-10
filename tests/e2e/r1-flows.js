@@ -295,4 +295,120 @@ module.exports = (t, H) => {
       }
     });
   });
+
+  t("r1-flows", "screen bar buttons never overlap on desktop side-pane, desktop big view, or 390px phone", async ({ newPage }) => {
+    const assertScreenBarClean = async (page, label) => {
+      const res = await page.evaluate(() => {
+        const bar = document.querySelector(".screen-bar");
+        if (!bar) return { err: "Missing .screen-bar" };
+        const br = bar.getBoundingClientRect();
+        const items = [];
+        for (const el of bar.querySelectorAll("#screen-who, button")) {
+          const cs = getComputedStyle(el);
+          if (el.hidden || cs.display === "none" || cs.visibility === "hidden") continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          items.push({ id: el.id || el.className, r: { left: r.left, right: r.right, top: r.top, bottom: r.bottom } });
+          const lbl = el.querySelector(".sc-lbl");
+          if (lbl && getComputedStyle(lbl).display !== "none") {
+            const lr = lbl.getBoundingClientRect();
+            if (lr.right > r.right + 1 || lr.left < r.left - 1) {
+              return { err: `Label inside ${el.id} overflows button bounds (${Math.round(lr.left)}..${Math.round(lr.right)} vs ${Math.round(r.left)}..${Math.round(r.right)})` };
+            }
+          }
+        }
+        for (const it of items) {
+          if (it.r.left < br.left - 1 || it.r.right > br.right + 1 || it.r.top < br.top - 1 || it.r.bottom > br.bottom + 1) {
+            return { err: `${it.id} clips outside .screen-bar (${Math.round(it.r.left)}..${Math.round(it.r.right)} vs ${Math.round(br.left)}..${Math.round(br.right)})` };
+          }
+        }
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i].r, b = items[j].r;
+            if (a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1) {
+              return { err: `${items[i].id} overlaps ${items[j].id}` };
+            }
+          }
+        }
+        return { ok: true, count: items.length };
+      });
+      if (!res.ok) throw new Error(`${label}: ${res.err}`);
+    };
+
+    await withR1Bot(async (bot) => {
+      const setupScreenRoutes = async (page) => {
+        let taken = false;
+        let orient = "landscape";
+        const inputs = [];
+        await page.route(`**/api/bots/${bot.id}/screen**`, async (route) => {
+          const req = route.request();
+          if (req.url().includes("/screen/input") && req.method() === "POST") {
+            inputs.push(req.postDataJSON() || {});
+            return route.fulfill({ json: { ok: true } });
+          }
+          if (req.url().includes("/screen/orientation") && req.method() === "POST") {
+            const body = req.postDataJSON() || {};
+            if (body.orientation === "portrait" || body.orientation === "landscape") orient = body.orientation;
+            return route.fulfill({ json: { url: "about:blank", control: taken, orientation: orient, size: orient === "portrait" ? "720x1280" : "1280x800" } });
+          }
+          const u = new URL(req.url());
+          const qOrient = u.searchParams.get("orientation");
+          if (u.searchParams.get("reorient") === "1" && (qOrient === "portrait" || qOrient === "landscape")) orient = qOrient;
+          return route.fulfill({ json: { url: "about:blank", control: taken, orientation: orient, size: orient === "portrait" ? "720x1280" : "1280x800" } });
+        });
+        await page.route(`**/api/bots/${bot.id}/control`, async (route) => {
+          const body = route.request().postDataJSON() || {};
+          taken = !!body.take;
+          return route.fulfill({ json: { ...bot, control: taken } });
+        });
+        return { inputs };
+      };
+
+      const p1 = await newPage("desktop");
+      await setupScreenRoutes(p1);
+      await H.openApp(p1);
+      await H.openChat(p1, bot.name);
+      await p1.locator("#screen-btn").click();
+      await p1.locator("#screen:not([hidden])").waitFor({ state: "visible", timeout: 8000 });
+      await assertScreenBarClean(p1, "desktop side-pane (watching)");
+
+      await p1.locator("#screen-take").click();
+      await p1.locator("#screen-kbd-btn:not([hidden])").waitFor({ state: "visible", timeout: 5000 });
+      await assertScreenBarClean(p1, "desktop side-pane (in control)");
+      await H.shot(p1, "r1-screen-desktop-side");
+
+      await p1.locator("#screen-size").click();
+      await p1.locator(".app.screen-big").waitFor({ state: "visible", timeout: 5000 });
+      await assertScreenBarClean(p1, "desktop big view (landscape)");
+      await p1.locator("#screen-orient").click();
+      await p1.locator("#screen.portrait").waitFor({ state: "visible", timeout: 5000 });
+      await assertScreenBarClean(p1, "desktop big view (portrait)");
+      await H.shot(p1, "r1-screen-desktop-big");
+
+      const p2 = await newPage("phone");
+      const phoneScr = await setupScreenRoutes(p2);
+      await H.openApp(p2);
+      await H.openChat(p2, bot.name);
+      await p2.locator("#screen-btn").click();
+      await p2.locator("#screen:not([hidden])").waitFor({ state: "visible", timeout: 8000 });
+      await p2.locator("#screen.portrait").waitFor({ state: "visible", timeout: 5000 });
+      const sizeHiddenOnPhone = await p2.locator("#screen-size").evaluate((el) => getComputedStyle(el).display === "none");
+      if (!sizeHiddenOnPhone) throw new Error("Phone #screen-size must stay hidden");
+      await p2.locator("#screen-take").click();
+      await p2.locator("#screen-kbd-btn:not([hidden])").waitFor({ state: "visible", timeout: 5000 });
+      const kbdHiddenInit = await p2.locator("#screen-kbd").evaluate((el) => el.hidden);
+      if (!kbdHiddenInit) throw new Error("Phone #screen-kbd should stay hidden until Keyboard button is tapped");
+      await assertScreenBarClean(p2, "phone 390px (in control)");
+      await p2.locator("#screen-kbd-btn").click();
+      await p2.locator("#screen-kbd:not([hidden])").waitFor({ state: "visible", timeout: 3000 });
+      await p2.locator("#screen-kbd-in").fill("hello world");
+      await p2.locator("#screen-kbd-send").click();
+      await H.waitFor(() => phoneScr.inputs.some((x) => x.text === "hello world"), { timeout: 3000, what: "screen keyboard send text" });
+      await H.shot(p2, "r1-screen-phone");
+      await p2.locator("#screen-kbd-btn").click();
+      await p2.locator("#screen-kbd[hidden]").waitFor({ state: "attached", timeout: 3000 });
+      await p2.locator("#screen-close").click();
+      await p2.locator("#screen[hidden]").waitFor({ state: "attached", timeout: 3000 });
+    });
+  });
 };

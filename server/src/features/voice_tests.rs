@@ -132,7 +132,7 @@ fn the_setup_names_the_model_voice_tool_and_keeps_memory_short() {
     assert!(ins.contains("You ARE Anchor") && ins.contains("English or Spanish only") && ins.contains("[Chat note]") && !ins.contains("voice of Anchor") && ins.contains("one or two short sentences") && ins.contains("ask_bot"), "{ins}");
     assert!(ins.contains("Owner: What is on today?") && ins.contains("Anchor: Two meetings"), "{ins}");
     let s = gemini_setup(&ins, "Kore");
-    assert_eq!(s["model"], "models/gemini-3.8-live");
+    assert_eq!(s["model"], "models/gemini-4-live");
     assert_eq!(s["generationConfig"]["responseModalities"][0], "AUDIO");
     assert_eq!(s["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"], "Kore");
     assert_eq!(s["tools"][0]["functionDeclarations"][0]["name"], "ask_bot");
@@ -202,13 +202,13 @@ fn session_mints_a_one_use_token_and_stops_at_the_daily_limit() {
     let r = rt.block_on(session(State(w.app.clone()), Extension(Caller::User), Json(json!({ "botId": w.bot.id })))).unwrap();
     assert_eq!(r.0["token"], "auth_tokens/abc123");
     assert!(r.0["wsUrl"].as_str().unwrap().contains("BidiGenerateContentConstrained"));
-    assert_eq!(r.0["setup"]["model"], "models/gemini-3.8-live");
+    assert_eq!(r.0["setup"]["model"], "models/gemini-4-live");
     let req = seen.lock().unwrap().to_lowercase();
     assert!(req.starts_with("post /v1beta/auth_tokens"), "{req}");
     assert!(req.contains("x-goog-api-key: test-key-123"), "{req}");
     assert!(req.contains("\"uses\":1"), "{req}");
     // The token is bound to the setup the server wrote.
-    assert!(req.contains("bidigeneratecontentsetup") && req.contains("models/gemini-3.8-live"), "{req}");
+    assert!(req.contains("bidigeneratecontentsetup") && req.contains("models/gemini-4-live"), "{req}");
     // The key itself is never in what the page gets.
     assert!(!r.0.to_string().contains("test-key-123"));
     // Spend today up to the limit: the next call is refused with plain words.
@@ -374,7 +374,7 @@ fn test_voice_key_asks_for_a_token_only_and_reports_plainly() {
     let reqs = seen.lock().unwrap().clone();
     assert_eq!(reqs.len(), 2, "{reqs:?}");
     assert!(reqs[0].contains("bidigeneratecontentsetup"));
-    assert!(reqs[1].contains("liveconnectconstraints") && reqs[1].contains("models/gemini-3.8-live"));
+    assert!(reqs[1].contains("liveconnectconstraints") && reqs[1].contains("models/gemini-4-live"));
     let calls: i64 = w.app.db.with(|c| c.query_row("SELECT COUNT(*) FROM voice_calls", [], |r| r.get(0)).unwrap());
     assert_eq!(calls, 0);
 }

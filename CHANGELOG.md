@@ -2,6 +2,14 @@
 
 Format: one entry per accepted release. Newest first.
 
+## [v0.1.4] - 2026-12-09
+
+_Verified across `1,859` Rust workspace tests (`0` failed, `4` ignored), `cargo check -p botd --features saas --tests --locked`, `213` static-checked JS files, `4,277` EN/ES translation keys (+ i18n unit checks), `961` files `0` privacy-check findings, `78` sober-corner selectors + `45/45` targeted/pills & `7/7` `r1-flows` Playwright E2E checks (`0` failed), and `4/4` EN/ES desktop/phone axe accessibility checks (`0` violations, `0` overflow)._
+
+### Fixed
+- **Gemini 4 Live (`gemini-4-live`) Default Voice Model & Key UX:** Updated `GEMINI_MODEL` in `server/src/features/voice.rs` (`status`, `gemini_setup_team`, `say_setup`, `listen_setup`, `preview_setup` via `gemini_model()`) and matching tests to `gemini-4-live`; moved the Voice provider (Google Gemini / OpenAI / xAI keys) card immediately below Voice engine in Settings -> Voice so key status and `Test voice key` sit right at the top.
+- **Virtual Screen Stability & Dynamic Mobile/Desktop Layout:** Raised default `MAX_SCREENS` from `3` to `10` (with explicit `ScreenErr::AllBusy` vs `ScreenErr::StartFailed` plain-English messages), scanned display slots across collisions in `Screens::start()`, isolated `scripts/e2e.sh` displays to `SCREEN_BASE=200` with graceful cleanup, added explicit `?reorient=1` on initial screen open and viewport breakpoint changes so background polling never interrupts running bots while phone/desktop switching stays dynamic, made `#screen-kbd` opt-in via `#screen-kbd-btn` on both phone and desktop, fixed `#screen-bar` button sizing & `[hidden]` specificity in `web/features/tidy-chat.css`, and added portrait width bounds in `web/styles.css`.
+
 ## [v0.1.3] - 2026-12-09
 
 _Verified across `1,859` Rust workspace tests (`0` failed, `4` ignored), `cargo check -p botd --features saas --tests --locked`, `213` static-checked JS files, `4,277` EN/ES translation keys (+ i18n unit checks), `961` files `0` privacy-check findings, `78` sober-corner selectors + `45/45` targeted/pills Playwright E2E checks (`0` failed), and `4/4` EN/ES desktop/phone axe accessibility checks (`0` violations, `0` overflow)._
