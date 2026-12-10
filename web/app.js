@@ -605,16 +605,14 @@ function moodOf(b) {
   return Faces.moodOf(jobs, { typing: f === "listening", lastActivityAt: lastActive(b) });
 }
 // The mood of one job on its own (a job row, the job page head): the same mapping and the same rules.
-// A server sentence in the owner's words: the server says "room" and "piece" in a few error messages; the owner reads "sprint" and "job".
+// A server sentence in the owner's words: the server says "room", "piece", or "project" in a few error messages; the owner reads "sprint" and "job".
 // Used on the server's own error sentences: in api() above, and on an error toast (never on a plain toast: a Bot's own words keep "room" and "piece").
-// "project" is NOT changed here: in VectoCode the word is "project" (and the Spanish lines are keyed on it). Only api() turns an older
-// Sprints sentence that still says "project" into "sprint", and never for a VectoCode route (/api/vc/...).
 const swap = (s, re, to) => String(s ?? "").replace(re, (m, w, pl) => {
   const t = to(w) + pl;
   return m[0] === m[0].toUpperCase() ? t[0].toUpperCase() + t.slice(1) : t;
 });
 const plain = (s) => swap(s, /\b(room|piece)(s?)\b/gi, (w) => (w.toLowerCase() === "piece" ? "job" : "sprint"));
-const plainApi = (path, s) => (String(path).startsWith("/api/vc/") ? plain(s) : swap(plain(s), /\b(project)(s?)\b/gi, () => "sprint"));
+const plainApi = (_path, s) => swap(plain(s), /\b(project)(s?)\b/gi, () => "sprint");
 const jobMood = (j) => { const e = jobEntry(j); return Faces.moodOf(e ? [e] : [], {}); };
 // The one web-only moment: eureka for 1.5 s on the Bot whose card you just answered.
 const faceState = (b) => (fx[b.id] === "eureka" ? "eureka" : moodOf(b));
@@ -4053,8 +4051,6 @@ $("messages").addEventListener("click", (e) => {
 // A page opened from More goes back to More. A chat goes back to the Bot list.
 document.addEventListener("click", (e) => {
   if (!e.target.closest("[data-mobile-back]")) return;
-  // VectoCode Settings on a phone: one step back (section, then Settings list, then the project).
-  if (e.target.closest("#view") && MB.state.view === "code" && MB.codeBack?.()) return;
   // On a phone, a Settings page goes back to the Settings overview first.
   if (e.target.closest("#view") && MB.state.view === "settings" && MB._settingsTab && MB.narrow()) return void MB.openSettings();
   // The notes page opened from Memory goes back to Memory (then Memory goes back to More or Today as usual).

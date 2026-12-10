@@ -154,7 +154,6 @@ fn legacy_amount(app: &App, kind: &str, id: &str) -> Option<f64> {
     match kind {
         "app" => Some(setting_num(app, "monthly_limit_usd").unwrap_or(200.0)),
         "bot" => app.db.with(|c| c.query_row("SELECT cap_usd FROM bot_caps WHERE bot_id = ?", [id], |r| r.get::<_, f64>(0)).ok()),
-        "max" => super::code_env::max_limits(app).into_iter().find(|(p, _, _)| p == id).map(|(_, _, cap)| cap),
         // A sprint with no budget typed (0) is at No limit.
         "room" => app.db.with(|c| c.query_row("SELECT budget_usd FROM rooms WHERE id = ?", [id], |r| r.get::<_, f64>(0)).ok()).filter(|a| *a > 0.0),
         // A group chat's cap kept from before: the app's old default ($2) was never typed by anyone, so only another number counts.
@@ -163,10 +162,10 @@ fn legacy_amount(app: &App, kind: &str, id: &str) -> Option<f64> {
     }
 }
 
-/// Which modes a kind can really keep (a sprint only counts what it spent in total; a Max run is its own total).
+/// Which modes a kind can really keep (a sprint only counts what it spent in total).
 fn modes_of(kind: &str) -> &'static [&'static str] {
     match kind {
-        "room" | "max" | "voicemin" | "burst" => &["none", "total"],
+        "room" | "voicemin" | "burst" => &["none", "total"],
         _ => &["none", "month", "total"],
     }
 }
@@ -188,8 +187,6 @@ pub fn rule(app: &App, kind: &str, id: &str) -> Option<Rule> {
             "room" => legacy_amount(app, kind, id).map(|amount| Rule { mode: Mode::Total, amount }),
             // A cap Rob set on a group chat before: kept, counted per month.
             "group" => legacy_amount(app, kind, id).map(|amount| Rule { mode: Mode::Month, amount }),
-            // A Max cap typed before (anything but the old default of $20): kept, a total for the run.
-            "max" => legacy_amount(app, kind, id).filter(|a| (*a - 20.0).abs() > 1e-9).map(|amount| Rule { mode: Mode::Total, amount }),
             _ => None,
         },
     }
@@ -348,9 +345,6 @@ fn items(app: &App) -> Vec<Item> {
     for (id, name) in groups {
         out.push(Item { kind: "group", id, section: "chats", label: name });
     }
-    for (id, name, _) in super::code_env::max_limits(app) {
-        out.push(Item { kind: "max", id, section: "code", label: name });
-    }
     out
 }
 
@@ -394,7 +388,6 @@ fn bounds(kind: &str) -> (f64, f64, &'static str) {
         "voicemin" => (1.0, 1130.0, "A call's length (minutes)"),
         "dream" => (0.01, 100_000.0, "Overnight thinking"),
         "room" => (0.01, 100_000.0, "A sprint's budget"),
-        "max" => (0.01, 100_000.0, "A Max run's cost cap"),
         "app" => (0.01, 1_000_000.0, "The API limit"),
         _ => (0.01, 100_000.0, "A limit"),
     }
@@ -408,7 +401,6 @@ fn default_amount(kind: &str) -> f64 {
         "dream" => 0.25,
         "room" => 5.0,
         "group" => 5.0,
-        "max" => 20.0,
         "media" | "voice" => 5.0,
         _ => 20.0,
     }
@@ -448,7 +440,6 @@ pub fn set_amount(app: &App, kind: &str, id: &str, v: f64) -> Result<(), ApiErro
         "voicemin" => super::settings::set(app, "voice_max_minutes", &format!("{}", v.round() as i64)),
         "dream" => super::dream::set_stored_cap(app, v),
         "bot" => super::caps::set_cap_amount(app, id, v),
-        "max" => super::code_env::set_max_cap(app, id, v)?,
         "room" => {
             app.db.with(|c| c.execute("UPDATE rooms SET budget_usd = ?, updated_at = ? WHERE id = ?", params![v, now(), id]).ok());
         }
@@ -640,7 +631,7 @@ mod tests {
         let a = app();
         let r = rule(&a, "app", "app").unwrap();
         assert_eq!((r.mode, r.amount), (Mode::Month, 200.0));
-        for (k, i) in [("voice", "day"), ("voicemin", "call"), ("media", "day"), ("dream", "night"), ("spinup", "day"), ("bot", "x"), ("room", "x"), ("max", "x"), ("group", "x")] {
+        for (k, i) in [("voice", "day"), ("voicemin", "call"), ("media", "day"), ("dream", "night"), ("spinup", "day"), ("bot", "x"), ("room", "x"), ("group", "x")] {
             assert!(rule(&a, k, i).is_none(), "{k} starts at No limit");
         }
     }

@@ -129,8 +129,7 @@
   // a file goes to the Library and a board goes to Boards.
   const homeView = () => ((st.art ? isFile() : st.fromLibrary || !!st.queue) ? "library" : "make");
   const backTo = () => (st.origin && st.origin !== "review" && MB._allViews?.().some((v) => v.id === st.origin) ? st.origin : homeView());
-  // A project in VectoCode comes back as itself (same project, same tab), not as its start page.
-  const goBack = (to) => { const h = to === "code" && MB.codeReturnHash ? MB.codeReturnHash() : null; if (h) location.hash = h; else MB.openView(to); };
+  const goBack = (to) => MB.openView(to);
   const backName = () => MB.t(MB._allViews?.().find((v) => v.id === backTo())?.title || "Boards");
   function closeArtifact() {
     if (st.art?.kind === "file" || st.queue) { leaveFile(); return; }
@@ -316,7 +315,6 @@
     if (!isSheet() && a.archived) items.push({ label: "Bring back from the archive", icon: "restore", onClick: () => archiveArt(false) });
     else if (!isSheet() && a.status !== "pending" && !kitEditing()) items.push({ label: "Archive", icon: "archive", onClick: () => archiveArt(true) });
     if (a.status === "rejected" && latest) items.push({ label: "Restore", icon: "restore", onClick: reopenArt });
-    if (typeof MB !== "undefined" && MB.makeReal?.can(a) && latest) items.push({ label: "Make it real…", icon: "ext", onClick: () => MB.makeReal.open(a, v) });
     items.push("-");
     if (canReject && !isSheet()) items.push({ label: "Reject this version", icon: "ban", danger: true, onClick: askReject });
     if (!kitEditing()) items.push({ label: `Delete ${what()}…`, icon: "trash", danger: true, attrs: "data-del", onClick: askDelete });

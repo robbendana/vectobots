@@ -92,7 +92,7 @@ impl Feature for F {
             .route("/laptop/bots/{id}", post(set_bot))
             .route("/laptop/do", post(do_action))
             // Only the app's own page may ask for it: the address and a live pairing code go into the file.
-            .route("/laptop/setup-file", post(setup_file).layer(axum::middleware::from_fn(super::code_env::same_site_only)))
+            .route("/laptop/setup-file", post(setup_file).layer(axum::middleware::from_fn(crate::session::same_site_only)))
     }
 
     fn public_routes(&self) -> Router<AppState> {

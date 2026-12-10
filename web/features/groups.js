@@ -49,16 +49,6 @@
       S.list = Array.isArray(list) ? list : []; S.off = false;
     } catch (err) { S.list = []; S.off = err.status === 404; }
     paintSide();
-    loadVc();
-  }
-  // A VectoCode project's team chat lives in VectoCode only: here its row is a link to the project, not a second copy of the chat.
-  async function loadVc() {
-    try {
-      const r = await MB.api("GET", "/api/vc/projects");
-      const m = {};
-      for (const p of (r && r.projects) || []) if (p.group_id) m[p.group_id] = p.id;
-      if (JSON.stringify(m) !== JSON.stringify(S.vc || {})) { S.vc = m; html.side = null; paintSide(); }
-    } catch { /* VectoCode not here: the rows stay normal group rows */ }
   }
   let pageSeq = 0;
   async function loadPage() {
@@ -93,7 +83,7 @@
     const out = `<div class="rm-label"><span class="eyebrow">Group chats</span><button type="button" class="icon-btn sm" data-gc="new" data-fk="gc-new-top" title="New Group chat" aria-label="New Group chat">${I.plus}</button></div><div class="rm-wall">${rows.map((g, i) => {
       const on = MB.state.view === "group" && S.id === g.id, lead = botOf(g.leadId);
       return `<button type="button" class="bot-row cell wide room-row hd-row gc-row ${on ? "on active" : ""}" data-gid="${esc(g.id)}" data-t="${ms(g.updatedAt)}" data-fk="gid-${esc(g.id)}" data-ms="${esc((ids(g).length > 2 ? [ids(g)[0], ids(g)[ids(g).length - 1]] : ids(g)).join(","))}" data-n="${ids(g).length}" style="--c:${esc(lead?.color || "#9aa0aa")};--i:${i}" title="${esc(g.name)}">${stack(ids(g), 28, 1)}
-        <span class="meta"><span class="name"><span class="ell">${MB.u(g.name)}</span>${S.vc && S.vc[g.id] ? `<span class="gc-vclink mb-sub" title="VectoCode">&lt;/&gt;</span>` : ""}</span><span class="preview">${g.unread > 0 ? `<i class="hd-dot gc-unread" role="img" aria-label="Unread"></i>` : ""}<span class="ell">${esc(lastLine(g))}</span></span></span></button>`;
+        <span class="meta"><span class="name"><span class="ell">${MB.u(g.name)}</span></span><span class="preview">${g.unread > 0 ? `<i class="hd-dot gc-unread" role="img" aria-label="Unread"></i>` : ""}<span class="ell">${esc(lastLine(g))}</span></span></span></button>`;
     }).join("")}<button type="button" class="hd-door gc-new" data-gc="new" data-fk="gc-new">${I.plus}<span>New Group chat</span></button></div>`;
     if (same(out) === html.side) return;
     const fk = el.contains(document.activeElement) ? document.activeElement.dataset.fk : null;

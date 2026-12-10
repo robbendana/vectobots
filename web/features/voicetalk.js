@@ -387,20 +387,19 @@
 
   // ---------- Words out: what the Bots said since we began ----------
   // A group chat tells the page the moment it changes (a Bot's line arrives), so a reply is read without waiting for the next check.
-  MB.on("group", (e) => { if (T && (T.kind === "groups" || T.kind === "vectocode") && String(e.groupId) === String(T.groupId || T.id)) poll(); });
+  MB.on("group", (e) => { if (T && T.kind === "groups" && String(e.groupId) === String(T.id)) poll(); });
   async function poll() {
     if (!T || T.polling) return;
     T.polling = true;
     try {
       const p = await MB.api("GET", KIND[T.kind].path(T.id));
-      if (p.id && T.kind === "vectocode") T.groupId = p.id;
       if (p.name) { T.title = p.name; const el = T.el?.querySelector('[data-vt="title"]'); if (el) el.textContent = p.name; }
       T.members = (p.members || p.bots || []).map((m) => (typeof m === "string" ? { id: m, name: MB.bot(m)?.name || m } : { id: m.id || m.botId, name: m.name || MB.bot(m.id || m.botId)?.name || "" })).filter((m) => m.id);
       if (p.lead || p.leadId) T.leadId = p.lead || p.leadId;
       if (!T.members.length && p.leadId) T.members = [{ id: p.leadId, name: MB.bot(p.leadId)?.name || "" }];
       if (p.name && !T.shown) { const bid = T.leadId || T.members[0]?.id; if (bid) { T.shown = true; shell({ botId: bid, name: p.name, since: T.t0, muted: T.muted }); } }
       let fresh = [];
-      if (T.kind === "groups" || T.kind === "vectocode") { // a project's team chat is a group chat: the Lead's replies read the same way
+      if (T.kind === "groups") {
         const msgs = (p.messages || []).filter((m) => m.kind !== "system" && m.kind !== "pass" && m.kind !== "react");
         if (T.seen == null) T.seen = new Set(msgs.map((m) => m.id));
         fresh = msgs.filter((m) => !T.seen.has(m.id) && m.authorId != null).map((m) => ({ id: m.id, bot: m.authorId, text: m.fullText || m.text }));
@@ -588,7 +587,6 @@
   // ---------- The Talk button, beside the mic in a group chat or Huddle ----------
   function place() {
     for (const [kind, k] of Object.entries(KIND)) {
-      if (kind === "vectocode") continue; // the Code screen has its own "Talk to the team" button
       const form = document.querySelector(k.form);
       if (!form) continue;
       { const ex = form.querySelector(".vt-btn"), tx = document.querySelector(k.text); if (ex) { ex.disabled = !tx || tx.disabled || tx.readOnly; continue; } }
@@ -606,7 +604,7 @@
   new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); }).observe(document.body, { childList: true, subtree: true });
   place();
   if (SYN && SYN.addEventListener) SYN.addEventListener("voiceschanged", () => {});
-  // Reusable: another screen (VectoCode later) registers where its text box, form and Bots are, then calls start(kind, id).
+  // Reusable: another screen registers where its text box, form and Bots are, then calls start(kind, id).
   //   register(kind, { text, form, view, path(id), chat?(id) })  — see KIND above for the three that exist.
   MB.voiceTalk = { active: () => !!T, start, end, sendText: (t) => submit(t), register: (kind, cfg) => { KIND[kind] = cfg; place(); } };
 })();

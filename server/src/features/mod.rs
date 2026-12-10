@@ -13,27 +13,7 @@ pub mod bot_life;
 pub mod blueprints;
 pub mod cards;
 pub mod workflow_bridge;
-pub mod code;
-pub mod code_board;
-pub mod code_brief;
-pub mod code_drive;
-pub mod code_build;
-pub mod code_templates;
-pub mod code_heal;
-pub mod code_land;
-pub mod code_env;
-pub mod code_keys;
-pub mod code_hood;
-pub mod code_ship;
-pub mod code_pty;
-pub mod code_space;
-pub mod code_studio;
-pub mod code_studio_audit;
-pub mod code_studio_qa;
-pub mod code_worktree;
 pub mod netwall;
-pub mod code_run;
-pub mod code_tools;
 pub mod all_limits;
 pub mod caps;
 pub mod drafts;
@@ -44,7 +24,6 @@ pub mod feed_pics;
 pub mod embed;
 pub mod export;
 pub mod files;
-pub mod github;
 pub mod grants;
 pub mod groups;
 pub mod huddles;
@@ -242,7 +221,6 @@ pub static ALL: &[&dyn Feature] = &[
     &settings_pages::F,
     &passwords::F,
     &files::F,
-    &github::F,
     &speech::F,
     &voice::F,
     &voice_v2::F,
@@ -254,22 +232,6 @@ pub static ALL: &[&dyn Feature] = &[
     &live::F,
     &board_comments::F,
     &laptop::F,
-    &code::F,
-    &code_env::F,
-    &code_keys::F,
-    &code_run::F,
-    &code_hood::F,
-    &code_ship::F,
-    &code_tools::F,
-    &code_build::F,
-    &code_board::F,
-    &code_brief::F,
-    &code_drive::F,
-    &code_templates::F,
-    &code_pty::F,
-    &code_space::F,
-    &code_studio::F,
-    &code_worktree::F,
     &stalls::F,
     // Team seats: off until the owner switches it on (setting `seats_enabled`).
     #[cfg(feature = "saas")]

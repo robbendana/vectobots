@@ -17,20 +17,6 @@
   const MKEY = "vb-menu";
   const isThin = () => store.get(MKEY) === "thin";
   MB.menuThin = isThin;
-  // While the Code page is open the strip is thin (layout rule 1 for VectoCode). The person's own choice is never written; leaving Code gives it back.
-  let codeOpen = false, wasCode = false;
-  const inCode = () => MB.state.view === "code";
-  function enforceCode() {
-    const now = inCode();
-    if (now && wide.matches) {
-      const want = !codeOpen;
-      if (app.classList.contains("rail") !== want) app.classList.toggle("rail", want);
-    } else if (wasCode && !now) {
-      codeOpen = false;
-      MB.syncRail?.();
-    }
-    wasCode = now;
-  }
   const pin = document.createElement("button");
   pin.type = "button";
   pin.id = "menu-pin";
@@ -44,15 +30,12 @@
     pin.title = thin ? "Open the menu" : "Make menu thin";
   }
   pin.addEventListener("click", () => {
-    // In Code the strip is thin by default; the pin opens it for this visit only and never changes the choice kept for the rest of the app.
-    if (inCode() && wide.matches) { codeOpen = !codeOpen; enforceCode(); paintPin(); hideTip(); return; }
     store.set(MKEY, isThin() ? "open" : "thin");
     MB.syncRail?.();
     paintPin();
     hideTip();
   });
-  new MutationObserver(() => { enforceCode(); paintPin(); }).observe(app, { attributes: true, attributeFilter: ["class"] });
-  const vtitle = $("view-title"); if (vtitle) new MutationObserver(enforceCode).observe(vtitle, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => { paintPin(); }).observe(app, { attributes: true, attributeFilter: ["class"] });
   paintPin();
 
   // ---- hidden: the whole menu goes away (more room for documents). A 44 px strip keeps one button to bring it back; the state before is remembered. ----
@@ -308,27 +291,6 @@
     queued = true;
     requestAnimationFrame(() => { queued = false; paintCall(); });
   }).observe(lists, { childList: true, subtree: true });
-
-  // ---- Code: where VectoCode lives. Rob (Nov 22): the row is named VectoCode; (Nov 23) its icon is the standard code sign </>; visible at the very TOP of the left list, above Chats, on the laptop (open and thin) and on the phone's Bots page. The page is a short note until it is built. ----
-  // Rob (Nov 23, later): the plain, standard code sign every app uses, </> (left chevron, slash, right chevron), nothing custom.
-  // The same drawing is MB.CODE_ICON_PATHS, which features/code.js reuses, so the two can never drift apart.
-  const CODE_ICON_PATHS = '<rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="m9.2 10-2 2 2 2"/><path d="m14.8 10 2 2-2 2"/><path d="m12.9 9-1.8 6"/>';
-  MB.CODE_ICON_PATHS = CODE_ICON_PATHS;
-  const CODE_ICON = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${CODE_ICON_PATHS}</svg>`;
-  // The VectoCode page itself (the view with id "code") is drawn by features/code.js.
-  const codeRow = document.createElement("button");
-  codeRow.type = "button";
-  codeRow.id = "code-row";
-  codeRow.className = "code-row";
-  codeRow.setAttribute("aria-label", "VectoCode");
-  codeRow.title = "VectoCode";
-  codeRow.innerHTML = `<span class="cr-ico">${CODE_ICON}</span><span class="cr-t">VectoCode</span>`;
-  $("mb-nav")?.prepend(codeRow);
-  codeRow.addEventListener("click", () => MB.openView("code"));
-  const paintCode = () => codeRow.classList.toggle("active", MB.state.view === "code");
-  const vt = $("view-title"); if (vt) new MutationObserver(paintCode).observe(vt, { childList: true, characterData: true, subtree: true });
-  new MutationObserver(paintCode).observe(app, { attributes: true, attributeFilter: ["class"] });
-  paintCode();
 })();
 
 

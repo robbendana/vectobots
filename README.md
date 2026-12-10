@@ -1,147 +1,162 @@
 <p align="center">
-  <img src="docs/images/vectobots-hero.png" alt="VectoBots: Open-source self-hosted multi-bot workspace running on your own server" width="640">
+  <img src="docs/images/vectobots-hero.png" alt="VectoBots: Open-source self-hosted multi-bot workspace running on your own server" width="680">
 </p>
 
 <h1 align="center">VectoBots</h1>
 
 <p align="center">
-  <strong>An open-source, self-hosted multi-bot AI workspace running privately on your own server.</strong><br>
-  Give your AI teammates their own Linux computer, long-term memory, live voice, plus a coding studio. Built for solo builders and small teams of 5 to 25 people under a Bring-Your-Own-Account (AGY, Claude, Codex) and Bring-Your-Own-Key API model.
+  <strong>An open-source, self-hosted AI teammate headquarters running privately on your own server.</strong><br>
+  Give named AI teammates their own Linux computer, shared memory, live voice calls, and visual review boards. Built for solo builders plus small teams of 5 to 25 people under Bring-Your-Own-Account (AGY, Claude, Codex) and Bring-Your-Own-Key rules.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/architecture-BYO%20Account%20%2B%20BYO%20Key-0ea5e9?style=flat-square" alt="Bring Your Own Account and Bring Your Own Key">
-  <img src="https://img.shields.io/badge/built%20for-Solo%20Builders%20%26%205--25%20Person%20Teams-22c55e?style=flat-square" alt="Built for solo builders and 5 to 25 person teams">
-  <img src="https://img.shields.io/badge/hosting-Self--Hosted%20VPS%20or%20Local-3b82f6?style=flat-square" alt="Self-hosted on your VPS or local machine">
+  <img src="https://img.shields.io/badge/release-v0.1.5-0ea5e9?style=flat-square" alt="VectoBots v0.1.5">
+  <img src="https://img.shields.io/badge/accounts-BYO%20Account%20%2B%20BYO%20Key-22c55e?style=flat-square" alt="Bring Your Own Account and Key">
+  <img src="https://img.shields.io/badge/voice-4--Mode%20EN%20%2F%20ES-a855f7?style=flat-square" alt="4-Mode Voice in English and Spanish">
   <img src="https://img.shields.io/badge/engine-Rust%20%2B%20OS%20Sandbox-e8702e?style=flat-square" alt="Built in Rust with OS Sandboxing">
 </p>
 
 <p align="center">
-  <a href="#why-self-host-a-multi-bot-workspace">Why Self-Host</a> ·
-  <a href="#real-use-cases">Use Cases</a> ·
-  <a href="#bring-your-own-account-or-any-api-key">BYO Accounts &amp; APIs</a> ·
-  <a href="#how-you-stay-in-control">Stay in Control</a> ·
+  <a href="#why-people-self-host-vectobots">Why Self-Host</a> ·
+  <a href="#see-vectobots-in-action">Visual Tour</a> ·
+  <a href="#real-workflows">Real Workflows</a> ·
+  <a href="#bring-your-own-accounts-keys-or-local-models">Accounts &amp; Apps</a> ·
   <a href="#get-started-in-5-minutes">5-Minute Setup</a> ·
-  <a href="#for-it-teams-and-developers">Architecture</a> ·
+  <a href="#for-it-teams-and-developers">Architecture &amp; Safety</a> ·
+  <a href="#the-vecto-open-source-suite">Vecto Suite</a> ·
   <a href="#brand-kit">Brand Kit</a>
 </p>
 
-> **Open-Source Credit:** VectoBots (`SuperBot`) started from **David Ondrej's** MIT-licensed [SuperBot](https://github.com/davidondrej/superbot) repository ([YouTube walkthrough](https://www.youtube.com/watch?v=7-Tj5qaOUbc)). This release preserves the original MIT notice in [LICENSE](LICENSE) and adds Releases `R0` to `R9` by **Roberto J. Bendana** (see [ROADMAP-R5-R9.md](docs/ROADMAP-R5-R9.md)).
+> **Open-Source Credit:** VectoBots (`SuperBot`) started from **David Ondrej's** MIT-licensed [SuperBot](https://github.com/davidondrej/superbot) repository ([YouTube walkthrough](https://www.youtube.com/watch?v=7-Tj5qaOUbc)). This release preserves the original MIT notice in [LICENSE](LICENSE) and adds Releases `R0` to `R9` plus updates `v0.1.1` to `v0.1.5` by **Roberto J. Bendana** (see [ROADMAP-R5-R9.md](docs/ROADMAP-R5-R9.md)).
 
 ---
 
-## Why Self-Host a Multi-Bot Workspace
+## Why People Self-Host VectoBots
 
-Most AI subscriptions keep you stuck inside a single chat box. You copy context in, paste drafts out, and start over when you switch tools. Paid cloud agent platforms also charge per seat, lock you into one provider, and hold your company files on someone else's servers.
+Most AI subscriptions keep you stuck inside a single chat box. You copy context in and paste drafts back out every time you switch models. Cloud agent tools also bill per seat and trap your work on someone else's servers while prices change overnight.
 
-VectoBots turns a $5 to $15/month Linux server into your own private multi-bot headquarters. You create named AI teammates with distinct jobs, a shared workspace folder, long-term memory, and direct connections to your real tools.
+VectoBots turns one `$5` to `$20/month` Linux server into your own private office of AI teammates. You create named specialists with distinct jobs, a shared workspace folder, searchable long-term memory, and live connections to the business apps you already use.
 
-- **Zero per-seat SaaS markups:** Run one chief-of-staff bot or a full team of specialists for 5 to 25 staff without paying extra subscription markups per user.
-- **Zero vendor lock-in:** Assign one teammate to your **AGY** account, another to **Claude** or **Codex**, and route background chores to affordable APIs or local models on your own network.
-- **Your client data stays on your server:** Chats, business notes, encrypted passwords, and backups live in your own database under your control.
-- **One mobile-friendly command center:** Message bots, take 90-second voice briefings in English or Spanish, review visual dashboards, and tap **Approve** from your phone.
+| Question | Typical Cloud AI Tools | VectoBots on Your Server |
+| :--- | :--- | :--- |
+| **Monthly cost** | Extra per-seat markups on top of AI plans | `$0` middleman fees. Bring the subscriptions or keys you already pay for |
+| **Provider freedom** | Locked to one vendor per app | Mix **Antigravity (AGY)**, **Claude**, **Codex**, API keys, and local **Ollama** in one office |
+| **Live voice** | Separate toy chat with no real workspace access | 4-mode voice engine (`$0` local voice out of the box or BYO Gemini / OpenAI / xAI live keys) |
+| **Data ownership** | Chat history plus company docs sit on vendor servers | Conversations, passwords, daily audit logs, and SQLite backups stay on your own machine |
+| **Human brakes** | Risky scripts run before you blink | **Guarded / Balanced / Full Auto** Shield pauses outbound actions until you tap **Approve** on your phone |
 
 ---
 
-## Real Use Cases
+## See VectoBots in Action
 
-Every workflow below uses tools built directly into VectoBots today.
+### 1. Visual Review Boards & Live Bot Computers (`v0.1.2`–`v0.1.4`)
 
-### For Solo Builders &amp; Solopreneurs
+Your bots do their work behind the scenes and put finished mockups, KPI dashboards, whiteboards, plus PDFs alongside web previews on one clean visual shelf for you to check.
 
-Stop jumping between five separate apps and browser tabs just to run a one-person business:
+<p align="center">
+  <img src="docs/images/vectobots-boards-screens.png" alt="VectoBots Visual Review Boards with numbered comment pins alongside desktop Chrome and 720x1280 vertical phone virtual screens" width="760">
+</p>
 
-- **Chief-of-Staff Morning Routine:** Wake up to a 90-second spoken briefing in English or Spanish summarizing today's calendar, urgent inbox emails, pending approvals, and what your bots finished overnight. Interrupt mid-sentence to ask follow-ups or assign a task.
-- **Ship Websites, Portals &amp; Internal Tools in VectoCode:** Describe a feature or landing page in plain language. Your bot team writes the code in a safe copy, takes desktop and phone screenshots to verify the layout, and waits for one tap before publishing.
-- **24/7 Background Research &amp; Nightly Runs:** Schedule daily routines (`cron`) or overnight dream runs so research, competitor notes, and draft updates are waiting in **Today** when you sit down with coffee.
-- **Self-Improving Playbooks:** Whenever you edit a bot's draft or repeat a rule twice, VectoBots creates a one-tap **Playbook** rule card so your team matches your personal voice automatically.
-- **Voice &amp; Media Production With Your Own Keys:** Generate spoken audio clips (`ElevenLabs`, `Fish Audio`), background music (`Google Lyria`), and images or short videos (`Higgsfield`, `Seedance`) right inside your workspace with upfront price approval.
-- **Save &amp; Reuse Proven Bot Setups:** Export any bot's role, schedules, playbooks, plus webhook hooks as a clean **Blueprint** JSON file (secrets automatically scrubbed) to reuse across projects or share with other builders.
+- **Pin-Bubble Reviews on Boards:** Drop numbered comment pins directly onto any spot on a dashboard, webpage mockup, or office preview. Add notes by voice or text, batch feedback together, then tap **Approve** or **Ask for changes**.
+- **Up to 10 Live Bot Desktops (`720x1280` Phone & `1280x800` Desktop):** Open a bot's real Linux Chrome window in widescreen desktop view or portrait phone mode with an on-screen touch keyboard. Tap **Watch** to check progress, then tap **Take control** when a portal asks for 2FA before tapping **Give back**.
+
+### 2. Universal Live Voice & Morning Briefings (`v0.1.3`–`v0.1.5`)
+
+Speak to your team hands-free from your phone or laptop while walking outside or commuting, with instant interruption (`<50ms` barge-in) in English or Spanish.
+
+<p align="center">
+  <img src="docs/images/vectobots-voice-engines.png" alt="Universal Live Voice architecture: Gemini 4 Live, OpenAI Realtime, xAI Realtime, Free Local Voice, and Google Cloud Chirp v2 with a Voice Never Auto-Approves safety lock" width="760">
+</p>
+
+- **4-Mode Voice Engine (`Auto` / `Live Key` / `Free Local` / `Google Cloud Chirp v2`):** Works for **`$0` out of the box** using local continuous speech recognition plus turn-by-turn streaming audio (`piper` / browser voices). Add a personal **Gemini 4 Live**, **OpenAI Realtime**, or **xAI Realtime** key in Settings for instant duplex calls.
+- **Same Brain as Chat:** Call replies always read straight from your bot's real chat context (`status` SSE sync and filtered transcripts), never generic filler.
+- **Voice Never Auto-Approves:** Speaking an order starts a draft. Outbound emails, public messages, and money actions always wait for your tap on screen.
+
+### 3. Hard Safety Brakes, 3 Permission Modes & Live Plan Quotas (`v0.1.2`–`v0.1.5`)
+
+Giving bots real tools only works when your safety limits sit right up front. Switch cleanly between the three permission modes ([ADR 0012](docs/adr/0012-unified-permission-modes.md)) right inside the chat prompt bar, inside Bot Details, or globally under **Settings -> Rules**:
+
+<p align="center">
+  <img src="docs/images/vectobots-command-center.png" alt="VectoBots Phone Approval Gate, Connected Apps switches, and Live Cost Guardrails with subscription quota meters" width="760">
+</p>
+
+| Permission Mode | What Runs Automatically | What Pauses for Your Tap Approval | What Never Turns Off |
+| :--- | :--- | :--- | :--- |
+| **Guarded** | Routine reads inside the workspace | Changes, sends, posts, deletes, deploys, app writes, and payments | Explicit **Never allow** block rules, per-app ceilings, and encrypted **Vault** locks |
+| **Balanced** *(Default)* | Routine file edits, local searches, non-destructive reads, and preview tasks | Sending emails or posts as you, live pushes, permanent deletes, browser form submits, and paid tools | Hard **Never allow** blocks, daily/monthly spend caps, and **Vault** secret protection |
+| **Full Auto** | Every allowed workspace tool across **AGY**, **Claude**, plus **Codex** (`full_auto`) | Only blocked if an explicit spend cap or `"Never allow"` rule hits | `"Never allow"` rules, app ceilings (`Off`/`Read`/`Draft`), seat limits, and encrypted **Vault** locks |
+
+- **One Gate Across Every AI:** Every connected CLI routes tool calls through VectoBots' single `PreToolUse` approval check, so permission rules behave identically across Antigravity, Claude, and Codex.
+- **Live 5-Hour & Weekly Subscription Meters:** VectoBots polls official CLI usage across **Antigravity (`agy usage --json`)**, **Claude**, plus **Codex / ChatGPT** so you see remaining 5-hour percentages alongside weekly reset countdowns before a job hits a wall.
+- **Hard Spend Caps:** Track daily, weekly, plus monthly dollar limits across every API key and bot in one view.
+
+---
+
+## Real Workflows
+
+Every workflow below runs on tools already built into VectoBots today.
+
+### For Solo Builders & Solopreneurs
+
+Stop bouncing across ten browser tabs to hold one solo business together:
+
+- **Chief-of-Staff Morning Briefings:** Wake up to a 90-second spoken summary in English or Spanish covering today's calendar, inbox fires, pending approvals, and finished overnight jobs. Interrupt mid-sentence to adjust priorities.
+- **24/7 Background Research & Nightly Runs:** Put recurring routines on a timezone-aware schedule (`cron`) so competitor trackers alongside daily research land in **Today** before your first coffee.
+- **Self-Improving Playbooks:** Edit a bot draft or repeat a preference twice, and VectoBots proposes a saved **Playbook** rule card so your bots match how you actually write.
+- **Shared Cross-Bot Memory (`Living Memory`):** Store key facts and decisions once in isolated SQLite memory paired with Index-first two-way **Notion** sync so every bot stays aligned.
+- **Audio, Image & Video Generation With Cost Previews:** Generate clean spoken voiceovers (`ElevenLabs`, `Fish Audio`), music (`Google Lyria`), and visuals or short clips (`Higgsfield`, `Seedance`) right inside chat after confirming exact price caps.
+- **Exportable Team Blueprints:** Save any bot's persona alongside its schedules plus playbooks and webhook hooks into one shareable JSON **Blueprint** with all secrets automatically stripped.
 
 ### For Small Businesses (5 to 25 People)
 
-Give a lean operations, sales, or delivery team reliable daily help without hiring a full engineering department:
+Give your operations alongside delivery and sales staff steady daily coverage without extra per-seat billing:
 
-- **Email Triage &amp; Draft Replies:** Connect Google Workspace or Microsoft Outlook so a dedicated bot scans incoming mail, flags what needs attention, and prepares clean draft replies waiting on your **Approve** tap.
-- **Lead &amp; Client Follow-Ups (`CRM` + Notion):** Sync two-way with Notion or built-in **CRM** and **Tracker** boards so bots spot stalled leads, prepare tailored follow-up messages, and log meeting decisions and next actions.
-- **Bookkeeping &amp; KPI Dashboards (`Books` + `KPI`):** Use built-in **Books**, **KPI**, **Design**, plus **Whiteboard** templates on the **Boards** screen to collect receipts, track weekly numbers, and review visual reports in one place.
-- **`n8n`, `Make` &amp; `Zapier` With Human Brakes:** Keep your existing 500+ business automations running, and send tricky decisions to VectoBots over signed webhooks. External workflows pause safely until an owner or manager taps **Approve** on their phone.
-- **Shared Password Vault Without Password Exposure:** Save tool logins inside the built-in encrypted **Vault** so bots can log into portals in a real browser session without ever seeing or printing your raw passwords.
-- **Cross-Team Huddles &amp; Windows Helper:** Bring multiple bots into one **Group Chat** or **Huddle** to coordinate multi-step jobs, or link the optional Windows helper when a bot needs controlled access to files on an office laptop.
+- **Email Triage & Draft Replies:** Connect Google Workspace or Microsoft Outlook so an inbox specialist flags urgent client threads and drafts clean answers paused for human **Approve**.
+- **Client Follow-Ups & Trackers (`CRM` + Notion):** Sync two-way with Notion or built-in **CRM** boards so bots spot stalled deals, prepare outreach drafts, log call notes, and surface meeting next steps.
+- **Visual Books & KPI Boards:** Track receipts, weekly metrics, whiteboards, plus HTML reports inside **Boards** where teammates pin comments onto exact numbers or layouts.
+- **`n8n`, `Make` & `Zapier` With Human Approval Pause:** Keep your existing 500+ business automations working while routing high-stakes steps to VectoBots over signed webhooks. Workflows hold safely until a manager taps **Approve** on their phone.
+- **Encrypted Credential Vault:** Store portal logins in VectoBots' encrypted **Vault** so bots sign into web tools inside their virtual Chrome desktop without ever printing or reading raw passwords in chat prompts.
+- **Multi-Bot Huddles & Optional Windows Helper:** Pull several specialists into one **Group Chat** or **Huddle** for complex reviews, or link the Windows helper when bots need scoped access to office desktop files.
 
 ---
 
-## Bring Your Own Account or Any API Key
+## Bring Your Own Accounts, Keys, or Local Models
 
-VectoBots never marks up AI tokens or locks you to one provider. Connect the accounts and encrypted keys you already pay for inside **Settings -> Providers** and **Apps**:
-
-| Connection Type | What You Plug In | Where to Check in App |
-| --- | --- | --- |
-| **Headless CLI Subscriptions (BYOA)** | **AGY** (Antigravity CLI), **Claude** (Claude Code CLI), **Codex** (ChatGPT / Codex CLI) | **Settings -> AI Accounts** |
-| **LLM API Keys (BYOK)** | Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, Groq, Mistral, Together, Cerebras, Fireworks, Perplexity, Vercel AI Gateway, or local Ollama | **Settings -> Providers** |
-| **Voice, Image &amp; Video Keys** | **ElevenLabs**, **Fish Audio**, **Google Lyria**, **Higgsfield**, **Seedance** | **Apps -> Voice, music and media** |
-| **Web Search &amp; Business Apps** | **Brave Search**, **Tavily**, **Firecrawl**, **Exa**, Google Workspace, Outlook, Notion, GitHub, MCP servers, `n8n` / `Make` / `Zapier` | **Apps** |
-
-<details>
-<summary>Diagram: how BYOA accounts, API keys, and your VPS fit together</summary>
+VectoBots never marks up tokens or forces one vendor. Connect what you already pay for inside **Settings -> Providers** and **Apps**:
 
 <p align="center">
-  <img src="docs/images/vectobots-byok-hub.png" alt="VectoBots BYOA and BYOK summary diagram" width="480">
+  <img src="docs/images/vectobots-byok-hub.png" alt="VectoBots BYOA headless CLIs, BYOK encrypted API keys, and private VPS server hub" width="660">
 </p>
 
-</details>
+| Connection Layer | Supported Accounts, Keys & Tools | Where to Set Up |
+| :--- | :--- | :--- |
+| **Headless CLI Subscriptions (BYOA)** | **AGY** (Antigravity CLI), **Claude** (Claude Code CLI), **Codex** (ChatGPT / Codex CLI) with live 5h & weekly quota meters | **Settings -> AI Accounts** |
+| **LLM API Keys (BYOK)** | Anthropic, OpenAI, Google Gemini, DeepSeek, OpenRouter, Groq, Mistral, Together, Cerebras, Fireworks, Perplexity, Vercel AI Gateway, or local Ollama | **Settings -> Providers** |
+| **Voice Engines (4 Modes)** | **Free Local Voice (`$0`)**, **Gemini 4 Live**, **OpenAI Realtime**, **xAI Realtime**, and **Google Cloud Chirp v2** | **Settings -> Voice** |
+| **Voice, Music & Media Keys** | **ElevenLabs**, **Fish Audio**, **Google Lyria**, **Higgsfield**, **Seedance** | **Apps -> Voice, music and media** |
+| **Three-Door Connected Apps** | Built-in **Google Workspace**, **Outlook**, **Notion**, **GitHub**, standard **MCP** stdio servers (`botctl mcp-bridge`), inherited AGY plugins, plus signed `n8n` / `Make` / `Zapier` webhooks | **Apps** |
 
----
-
-## How You Stay in Control
-
-Giving AI teammates their own computer only works if you have hard brakes. VectoBots puts your safety checks and your builder workspace side by side:
-
-<table>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="docs/images/vectobots-command-center.png" alt="VectoBots control screens: Phone Approval Gate, Connected Apps, Live Cost Guardrails" width="360"><br>
-      <sub><b>Safety brakes:</b> Phone approvals, per-app rules, and spend caps</sub>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <img src="docs/images/vectobots-studio.png" alt="VectoCode Studio workspace and Boards review canvas" width="360"><br>
-      <sub><b>VectoCode &amp; Boards:</b> Isolated builds, visual QA, and one-tap deploy</sub>
-    </td>
-  </tr>
-</table>
-
-- **Phone Approval Cards:** Bots prepare emails, invoices, file deletes, or website updates, then pause. Nothing leaves your company, spends money, or goes live without your tap on screen. Voice calls can never auto-approve risky actions.
-- **Simple App Permissions:** Connect Google Workspace, Microsoft Outlook, Notion, GitHub, MCP servers, or `n8n` / `Make` / `Zapier` through one **Apps** screen. Set every teammate to **Off**, **Read**, **Draft**, or **Change**.
-- **Hard Spend Limits:** Track daily, weekly, plus monthly AI costs from one screen. Set a monthly dollar ceiling so a busy week never surprises your card.
-
-### Build Dashboards and Websites (VectoCode)
-
-Need a client portal, internal tracker, or landing page? Open **VectoCode** inside the same app instead of juggling separate coding tools:
-
-1. **Describe what you need** in plain English or Spanish.
-2. **Your bot team builds and checks a safe copy** by running automated tests and taking desktop plus phone screenshots to catch broken layouts early.
-3. **Review and publish in one tap** from a single visual card, or roll back to the previous working version right away if you want changes.
-
-**Boards** (**Design**, **Dashboard**, **Whiteboard**) give your bots one visual shelf for mockups, live charts, and team plans where you can leave comments or approve work.
+> **Per-App Write Guard (`v0.1.5`):** Assign each teammate **Off**, **Read**, **Draft**, or **Change** access per connected app. Even when an AI harness uses normalized underscore tool names (for example Codex calling Notion updates), single-use write passes match cleanly and block unapproved writes.
 
 ---
 
 ## How Your VPS Hosts Bots With Their Own Computer
 
-Running VectoBots on a **Virtual Private Server (VPS)** gives your AI teammates a real, always-on home instead of living inside temporary browser tabs on your laptop:
+Running VectoBots on a **Virtual Private Server (VPS)** gives your AI team an always-on home instead of living inside temporary laptop browser tabs:
 
-- **A virtual Linux desktop per bot (optional):** Enable live Bot screens (`deploy/install-computer.sh`) so each bot gets its own Chrome browser, office suite (`LibreOffice`, `pandoc`, PDF OCR), audio/video tools (`ffmpeg`), and shared sign-in session.
-- **Watch live and step in when needed:** Tap **Watch** on any running bot from your phone or desktop. When a site shows a 2FA prompt or CAPTCHA, tap **Take control**, sign in yourself, and tap **Give back** so the bot finishes its job.
-- **Private VPS networking:** VectoBots listens only on `127.0.0.1:3000`. Put **Tailscale Serve** in front for private tailnet-only access (zero public ports open) or use **Caddy** (`deploy/Caddyfile.example`) for automatic HTTPS on your own domain.
-- **Built-in daily backups:** Your server stores chats, memories, encrypted Vault passwords, and SQLite backups locally on your VPS so you can roll back or migrate anytime.
+- **Isolated Virtual Linux Desktops (`docs/computer.md`):** Run `deploy/install-computer.sh` so bots get Linux Chrome browsers (up to `MAX_SCREENS=10` configurable), `LibreOffice`, `pandoc`, OCR tools, and `ffmpeg` media export.
+- **Take Control Anytime:** When a site needs 2FA or human input, tap **Take control** right on your phone portrait view (`720x1280`) or desktop view, sign in safely, verify the screen, and hand control back.
+- **Private Networking Only:** `botd` binds strictly to `127.0.0.1:3000` with zero public ports exposed. Place **Tailscale Serve** in front for private tailnet access or **Caddy** (`deploy/Caddyfile.example`) for automatic HTTPS on your domain.
+- **Safe Additive Data & Daily Backups:** Conversations, Shared Memory entries, encrypted Vault logins, and daily SQLite WAL backups stay local to your server.
 
-### Which VPS Size Do You Need
+### Which VPS Size Fits Your Setup
 
-| Setup Tier | Recommended VPS Specs | Typical Cost | Best For |
-| --- | --- | --- | --- |
-| **Starter (Headless)** | Ubuntu 24.04 or Docker · `2 vCPU · 2–4 GB RAM · 40 GB SSD` (`SCREENS=off`) | ~$5 to $10/mo | Inbox triage, voice briefings, Notion sync, `n8n` / `Make` / `Zapier` bridges, VectoCode |
-| **Full Bot Desktops** | Ubuntu 24.04 · `2 vCPU · 8 GB RAM · 80+ GB SSD` (`MAX_SCREENS=3`, `4 GB` swap) | ~$10 to $20/mo | Up to 3 live Bot Chrome browsers streaming simultaneously (`docs/computer.md`) |
+| Setup Tier | Recommended Server Specs | Typical Cost | Best For |
+| :--- | :--- | :--- | :--- |
+| **Starter (Headless)** | Ubuntu 24.04 or Docker · `2 vCPU · 2 to 4 GB RAM · 40 GB SSD` (`SCREENS=off`) | ~$5 to $10/mo | Inbox triage, voice briefings, Notion sync, `n8n` / `Make` / `Zapier` bridges |
+| **Standard Bot Computers** | Ubuntu 24.04 · `2 to 4 vCPU · 8 GB RAM · 80+ GB SSD` (`MAX_SCREENS=3`, `4 GB` swap) | ~$10 to $20/mo | 2 to 3 live Bot Chrome browsers streaming concurrently in desktop or phone portrait view |
+| **Multi-Bot Heavy Host** | Ubuntu 24.04 · `4+ vCPU · 16 GB RAM · 160 GB SSD` (`MAX_SCREENS=10`) | ~$24 to $40/mo | High-concurrency teams running multiple live browser sessions side by side |
 
 ---
 
@@ -149,29 +164,29 @@ Running VectoBots on a **Virtual Private Server (VPS)** gives your AI teammates 
 
 ### What You Need First
 
-- One Linux VPS or local machine running Docker or Ubuntu 24.04.
-- An AI subscription or API key you already pay for: **AGY**, **Claude**, or **Codex** via headless CLI, plus any LLM, Search, or Voice/Media API key.
-- Five minutes to boot the server and walk through the built-in Setup Wizard in your browser.
+- One Linux server or local machine running Docker or Ubuntu 24.04.
+- Any AI subscription or API key you already use (**AGY**, **Claude**, **Codex**, an LLM API key, or local **Ollama**).
+- Five minutes to boot the server and walk through the built-in Setup Wizard.
 
-### Option 1: Fastest Way to Try It (Docker)
+### Option 1: Fastest Way to Try Locally or in Docker
 
 1. Pick a sign-in password and generate a random encryption key:
    ```sh
    export AUTH_PASSWORD="choose-a-strong-password"
    export PLUGINS_KEY="$(openssl rand -hex 32)"
    ```
-2. Start VectoBots (bound safely to your machine at `127.0.0.1:3000`):
+2. Start VectoBots (listening privately at `127.0.0.1:3000`):
    ```sh
    docker compose -f deploy/compose.yml up -d --build
    ```
-3. Check that it is running, then open `http://127.0.0.1:3000` in your browser to finish the Guided Setup Wizard:
+3. Check server health, then open `http://127.0.0.1:3000` to finish the Guided Setup Wizard:
    ```sh
    curl -sf http://127.0.0.1:3000/healthz
    ```
 
-### Option 2: Best for Daily Business Use (Ubuntu 24.04 VPS)
+### Option 2: Recommended Daily Server Setup (Ubuntu 24.04 VPS)
 
-This script sets up a dedicated system account, locks bots inside an isolated Linux sandbox (`bot-worker`), encrypts your passwords with `systemd`, and starts the app cleanly on your server:
+This script creates isolated Linux accounts while sandboxing AI workers under `bot-worker`, sealing credentials with `systemd` before starting the service:
 
 ```sh
 git clone https://github.com/robbendana/vectobots.git
@@ -179,10 +194,10 @@ cd vectobots
 sudo bash deploy/install-selfhost.sh
 ```
 
-Next, put private HTTPS access in front of `http://127.0.0.1:3000` using [deploy/Caddyfile.example](deploy/Caddyfile.example) or `tailscale serve` so you and your phone connect privately from anywhere. To give bots live virtual desktops and Chrome browsers on your Ubuntu VPS, run `sudo bash deploy/install-computer.sh superbot` (see [docs/computer.md](docs/computer.md)).
+Next, add private HTTPS via `tailscale serve` or [deploy/Caddyfile.example](deploy/Caddyfile.example) so desktop and mobile connect privately from anywhere. To turn on live virtual Bot Chrome desktops, run `sudo bash deploy/install-computer.sh superbot` (full walkthrough in [docs/computer.md](docs/computer.md)).
 
 <details>
-<summary>Option 3: Build directly from Rust source (for developers)</summary>
+<summary>Option 3: Build directly from Rust source</summary>
 
 ```sh
 cp .env.example .env
@@ -192,7 +207,7 @@ set -a; . ./.env; set +a
 ./target/release/botd
 ```
 
-Outputs `target/release/botd` and `target/release/botctl` with the git commit SHA compiled into `/healthz`. Multi-user commercial modules stay quarantined behind `--features saas` and are excluded from default personal builds.
+Produces `target/release/botd` and `target/release/botctl` with the git commit SHA baked into `/healthz`. Commercial multi-user billing code stays behind optional `--features saas` and off by default.
 
 </details>
 
@@ -200,77 +215,61 @@ Outputs `target/release/botd` and `target/release/botctl` with the git commit SH
 
 ## For IT Teams and Developers
 
-Minimal zero-trust layout on your server:
-
-`Phone / Browser` → `Tailscale / Caddy HTTPS` → `Rust Core (botd)` → `OS Sandbox (bot-worker)`
-
-### What to Check Right After Install
-
-| Check | How to Check | What Passing Looks Like |
-| --- | --- | --- |
-| **1. Server health** | Run `curl -sf http://127.0.0.1:3000/healthz` | Returns `"ok": true`, compiled git commit SHA, and `"saas": false` |
-| **2. Approval brakes** | Ask a bot to draft an email or webhook call | An **Approve / Deny** card waits in **Today** before any external step runs |
-| **3. Bot isolation** | Run `id bot-worker` on your Linux host | Bot CLIs and shell runs execute unprivileged with zero access to Vault secrets |
-| **4. Safe rollback** | Inspect SQLite migrations (`ADD COLUMN` only) | Rolling back to an earlier `botd` binary works cleanly on existing data |
-
-<details>
-<summary>Architecture Diagram, Flowcharts, R0–R9 Release Scorecard &amp; Test Commands</summary>
+Zero-trust boundary flow from your phone down to unprivileged tool runs:
 
 <p align="center">
-  <img src="docs/images/vectobots-architecture-map.png" alt="VectoBots security architecture: Devices to Private HTTPS Proxy to Rust botd core to bot-worker OS sandbox" width="520">
+  <img src="docs/images/vectobots-system-flow.png" alt="VectoBots End-to-End Architecture from Your Devices through Tailscale/Caddy HTTPS, Rust botd core, and bot-worker OS Sandbox to AI CLIs and Connected Apps" width="760">
 </p>
 
-```mermaid
-flowchart TD
-    client["Phone PWA & Desktop Browser (EN / ES)"] -->|"HTTPS (Tailscale Serve / Caddy)"| proxy["Loopback Reverse Proxy (127.0.0.1:3000)"]
-    proxy -->|"Cookie Auth + Sec-Fetch-Site Check"| server["botd Core (Rust / Axum, user: superbot)"]
-    server --> db["SQLite WAL Pool (Additive Migrations Only)"]
-    server --> voice["Voice v2 Pipeline (Google STT -> Brain -> Chirp 3 TTS)"]
-    server --> gate["Approval Gate (review.rs + PreToolUse)"]
-    gate -->|"Spawn as unprivileged Linux user"| worker["bot-worker OS Sandbox (No read on Vault / Keys / Creds)"]
-    worker --> adapters["Headless CLIs & BYOK APIs: AGY | Claude | Codex | Any LLM / Media API"]
-    worker --> doors["Three-Door Connectors: Stdio/Official MCP | Inherited AGY | n8n / Make / Zapier"]
-```
+Every outbound message, webhook trigger, or browser action follows one inspectable safety loop:
 
-```mermaid
-flowchart LR
-    trigger["Owner Request or Signed Webhook"] --> worktree["Isolated Worktree or Bot Run (bot-worker)"]
-    worktree --> checks["Automated Checks + Playwright Visual QA + Security Diff Audit"]
-    checks --> card["Single Approval Card on Phone / Desktop (Voice Blocked)"]
-    card -->|"Tap Approve"| deploy["Execute Action or SHA-Pinned Deploy to main"]
-    deploy -->|"Instant Safety Net"| rollback["One-Command Binary Rollback (Additive SQLite)"]
-```
+<p align="center">
+  <img src="docs/images/vectobots-approval-loop.png" alt="How Every Bot Action Stays Under Your Control: Trigger -> Sandboxed Run -> Shield Check -> Phone Approval (Voice Blocked) -> Safe Action + Instant Rollback" width="760">
+</p>
 
-| Release | Focus | Concrete Outcome |
-| --- | --- | --- |
-| **R0** | Foundation &amp; CI | Embedded commit SHA in `/healthz`, deterministic limit/git fixes, fail-closed archive &amp; approval banner hardening, 4-job Ubuntu CI |
-| **R1** | Duplex Voice v2 &amp; **AGY** | Direct `Google Cloud STT -> Bot Brain -> Chirp 3 HD TTS` pipeline (`<50ms` barge-in), verbal-approval block, official Antigravity (**AGY**) adapter |
-| **R2** | OS Sandbox &amp; SQLite WAL | Unprivileged `bot-worker` Linux user isolation, concurrent WAL read/write connection pool, modular `review.rs` gate, `Caller::User` route auth |
-| **R3** | VectoCode Worktrees | Per-task isolated git worktrees, structured task briefs, automated free checks with Reviewer escalation, verified `main` SHA deploy receipts |
-| **R4** | Pure Self-Host Core | Multi-user commercial modules quarantined behind `--features saas` (off by default), `-43.8%` to `-46.6%` prompt trim, static JS checks, EN/ES a11y polish |
-| **R5** | Open-Source &amp; Connectors | 5-minute Ubuntu/Docker bootstrap, Guided Setup Wizard, Three-Door Connector Catalog + local stdio MCP runner, 3 small-org starter workflows |
-| **R6** | Workflow Bridge &amp; Blueprints | Signed two-way `n8n` / `Make` / `Zapier` webhooks with replay protection and phone Approval Pause, zero-secret Bot Blueprint export/import |
-| **R7** | Boardroom Voice &amp; Briefings | Multi-bot Group chats and Huddles plus VectoCode duplex voice with per-bot Chirp 3 HD voices plus scheduled 90-second interruptible morning briefings |
-| **R8** | Living Memory &amp; Playbooks | Cross-bot isolated Decision/Entity memory, Index-first two-way Notion sync, and automatic Playbook proposals learned from repeated owner edits |
-| **R9** | VectoCode Studio | Parallel Lead-to-Builder worktree orchestration, Playwright desktop/mobile Visual QA screenshots, security diff audit, single visual approval card |
+### 4 Quick Checks After Installing
 
-Verified across `1,839` Rust workspace tests (plus `--features saas` check and `cargo audit`), `213` static-checked JS files, `4,215` EN/ES translation keys, `77` checkpoint worker tests, `111` Playwright E2E checks (desktop + 390px phone), `4/4` EN/ES `axe-core` accessibility audits with `0` violations, and `0` privacy-check findings:
+| Check | Command or Step | Healthy Result |
+| :--- | :--- | :--- |
+| **1. Health endpoint** | `curl -sf http://127.0.0.1:3000/healthz` | Returns `"ok": true` alongside the compiled commit SHA |
+| **2. Approval brakes** | Ask a bot to draft an email or trigger a write call | **Approve / Deny** card waits in **Today** before any external write runs |
+| **3. Worker sandbox** | `id bot-worker` on Linux | Unprivileged worker runs CLIs and shell tools with zero access to Vault keys |
+| **4. Safe rollback** | Inspect SQLite changes (`ADD COLUMN` / `CREATE TABLE` only) | Swapping back an earlier `botd` binary works cleanly on newer database files |
+
+<details>
+<summary>Security Architecture Map, Release History (`R0`–`R9` + `v0.1.1`–`v0.1.5`) &amp; Verification Commands</summary>
+
+<p align="center">
+  <img src="docs/images/vectobots-architecture-map.png" alt="VectoBots security architecture diagram: Devices to Private HTTPS Proxy to Rust botd core to bot-worker OS sandbox" width="560">
+</p>
+
+| Milestone | Highlight | Concrete Delivery |
+| :--- | :--- | :--- |
+| **`v0.1.5`** | Unified App Write Passes &amp; Live Voice Sync | Normalized Codex/ChatGPT underscore MCP write approvals and bridged live voice to real Bot brain replies via `status` SSE events inside a focused multi-bot core (`f21cfef8`) |
+| **`v0.1.4`** | `gemini-4-live` &amp; Mobile Screens | Switched Gemini Realtime default to `gemini-4-live`, raised `MAX_SCREENS` default to `10` with slot-collision recovery, and added dynamic desktop/portrait orientation toggles (`#screen-kbd`) |
+| **`v0.1.3`** | Universal Live Voice ([ADR 0013](docs/adr/0013-universal-live-voice-proposal.md)) | Added 4-mode Voice Engine (**Gemini Live**, **OpenAI Realtime**, **xAI Realtime**, **`$0` Free Local Voice**, plus **Chirp v2**) with PCM16 streaming, barge-in, animated faces, and spend rollups |
+| **`v0.1.2`** | Unified Shield &amp; Quota Meters ([ADR 0012](docs/adr/0012-unified-permission-modes.md)) | Unified **Guarded / Balanced / Full Auto** modes inside the chat composer, polled `agy usage --json` plus Claude/Codex 5h/weekly quota bars, and shipped mobile `720x1280` vertical screens |
+| **`v0.1.1`** | Cross-Harness MCP &amp; Voice v2 Fixes | Added `botctl mcp-bridge` + isolated `agy-home` and Codex `-c mcp_servers` app connectors with per-harness write guards and Safari/mobile voice audio unlocks |
+| **`R0`–`R9`** | Core OS Sandbox, Boards, Living Memory &amp; Bridges | Shipped Rust `botd` core, SQLite WAL pool, unprivileged `bot-worker` isolation, 90s EN/ES briefings, two-way `n8n` / `Make` / `Zapier` webhooks, Living Memory + Notion sync, and visual **Boards** |
+
+Current release verification suite (`f21cfef8`) passes **`1,468` Rust workspace tests** (`0` failed, `4` ignored), **`cargo check -p botd --features saas --tests --locked`**, **`199` static-checked JS files**, **`3,832` EN/ES translation strings**, **`902` privacy-clean repo files (`0` findings)**, **`77` Playwright E2E checks** (`43 + 2 + 32` across desktop and `390px` phone with `0` failed), **`tests/voice-fixes.js` voice regression**, and **`4/4` EN/ES `axe-core` accessibility audits with `0` violations and `0` horizontal overflow**:
 
 ```sh
-# Rust workspace + optional saas compile check + dependency audit (Linux / Ubuntu)
-cargo test --workspace --no-fail-fast
-cargo check -p botd --features saas --tests
+# Rust workspace + saas feature compile check + dependency audit
+cargo test --workspace --locked
+cargo check -p botd --features saas --tests --locked
 cargo audit
 
-# JS hygiene, EN/ES i18n parity, worker tests, privacy scan, and bookkeeping (cross-platform)
+# JS static checks, EN/ES i18n parity, checkpoint tests, privacy scan, bookkeeping
 node scripts/js-check.js
 node tests/i18n-unit.js
 node scripts/i18n-extract.js --check
 node --test checkpoint/test/*.test.js
+node tests/voice-fixes.js phone
 node scripts/privacy-check.js
 python3 tools/doctor.py .
 
-# Playwright E2E + EN/ES accessibility smoke (Ubuntu + Chromium)
+# Playwright E2E + EN/ES accessibility smoke (Linux + Chromium)
 scripts/e2e.sh
 node scripts/e2e-a11y-smoke.js
 ```
@@ -279,24 +278,40 @@ node scripts/e2e-a11y-smoke.js
 
 ---
 
+## The Vecto Open-Source Suite
+
+VectoBots belongs to an ecosystem of free, MIT-licensed tools built around bring-your-own AI intelligence with zero vendor markups:
+
+<p align="center">
+  <img src="docs/images/vectobots-suite-roadmap.png" alt="The Vecto Open-Source Suite: VectoBots (Live), VectoCheck (Live), VectoSpec (Live), and VectoCode (Coming Next, AI Coding Harness)" width="760">
+</p>
+
+- **VectoBots (This Repo, Live):** Self-hosted multi-bot headquarters for daily briefings, ops, visual review boards, voice calls, and automated workflows.
+- **[VectoCheck](https://github.com/robbendana/vectocheck) (Live):** Deterministic policy plus safety guardrails that check AI outputs before actions execute.
+- **[VectoSpec](https://github.com/robbendana/vectospec) (Live):** Structured AI build contracts plus specification templates.
+- **VectoCode (Coming Next, Standalone Repo):** An open-source, local-first **AI coding harness** built as a modular Rust workspace (`vectocode-core`, server, and native Tauri v2 desktop + Phone Companion) with isolated worktree tasks, multi-mode voice steering, interactive previews, and your own AI subscriptions.
+
+---
+
 ## Documentation &amp; License
 
-- [Project Plan (`R0`–`R9`)](docs/plan.md): Goals, acceptance checks, and release status.
-- [Architecture &amp; Threat Model](docs/design.md): System diagram, SQLite schema, and `T1`–`T7` security controls.
-- [Releases 5–9 &amp; Calling Card Roadmap](docs/ROADMAP-R5-R9.md): Three-Door Connector design and open-source strategy.
-- [Stage 4 Rollout Kit](docs/STAGE4-ROLLOUT.md): Pre-flight checks, timestamped backups, atomic binary swap, and instant rollback.
-- [Audit Pack](docs/reports/AUDIT-PACK.md) &amp; [R9 Gate Reports](docs/reports/R9-qa.md): Evidence across QA, Code Review, and Security audits.
-- [Security Policy](SECURITY.md) &amp; [Changelog](CHANGELOG.md).
-- **MIT License:** See [LICENSE](LICENSE).
+- [Project Plan (`R0`–`R9`)](docs/plan.md): Goals alongside acceptance checks and release status.
+- [Architecture &amp; Threat Model](docs/design.md): System boundaries plus SQLite layout and `T1`–`T7` security controls.
+- [Permission Modes ADR (`0012`)](docs/adr/0012-unified-permission-modes.md) &amp; [Universal Live Voice ADR (`0013`)](docs/adr/0013-universal-live-voice-proposal.md).
+- [Bot Computers Guide](docs/computer.md): Live virtual Chrome screens with phone portrait mode and control handoffs.
+- [Stage 4 Rollout Kit](docs/STAGE4-ROLLOUT.md): Pre-flight checks, timestamped backups, atomic swaps, and instant rollback.
+- [Audit Pack](docs/reports/AUDIT-PACK.md) &amp; [R9 Gate Reports](docs/reports/R9-qa.md): Verified QA alongside code review and security reports.
+- [Contributing](CONTRIBUTING.md), [Security Policy](SECURITY.md), &amp; [Changelog](CHANGELOG.md).
+- **MIT License:** Free to self-host, modify, study, adapt, or fork under [LICENSE](LICENSE).
 
 ---
 
 ## Brand Kit
 
-Official logos, wordmarks, social banners, and color specs live in [docs/brand-kit/](docs/brand-kit/README.md) in **SVG**, **PNG**, plus **JPG** formats under the same MIT License.
+Official VectoBots icons, wordmarks, social banners, and color specs live in [docs/brand-kit/](docs/brand-kit/README.md) in **SVG**, **PNG**, plus **JPG** formats under the same MIT License.
 
 | Asset | SVG | PNG | JPG |
-| --- | --- | --- | --- |
+| :--- | --- | --- | --- |
 | **App Icon (Full Color)** | [SVG](docs/brand-kit/vectobots-icon.svg) | [PNG](docs/brand-kit/vectobots-icon-512.png) | [JPG](docs/brand-kit/vectobots-icon-512.jpg) |
 | **App Icon (Monochrome Dark)** | [SVG](docs/brand-kit/vectobots-icon-monochrome-dark.svg) | [PNG](docs/brand-kit/vectobots-icon-monochrome-dark.png) | [JPG](docs/brand-kit/vectobots-icon-monochrome-dark.jpg) |
 | **App Icon (Monochrome Light)** | [SVG](docs/brand-kit/vectobots-icon-monochrome-light.svg) | [PNG](docs/brand-kit/vectobots-icon-monochrome-light.png) | [JPG](docs/brand-kit/vectobots-icon-monochrome-light.jpg) |

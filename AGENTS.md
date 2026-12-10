@@ -12,3 +12,4 @@ Open-source, self-hosted alternative to Grok Bot: AI teammates with their own co
 - Record big decisions in `docs/adr/`.
 - Skills live in `.agents/skills/`. `.claude/skills` is a symlink to it.
 - Database changes only ever ADD (new tables, new columns, never drop or rename). The Install button's "Go back" puts the earlier program back on newer data and relies on this.
+- Do all code integration, builds, and testing locally on the desktop/computer and push directly to the server—do not run GitHub Actions CI on private repos (always include `[skip ci]` in private commits) to preserve finite Action minutes (active at least through Dec 31, 2026).

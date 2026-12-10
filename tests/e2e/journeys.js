@@ -14,13 +14,11 @@ module.exports = (t, H) => {
 
   t("journeys", "behind an HTTPS front that rewrites Host: a same-origin write works, a cross-site one is refused", async () => {
     const front = { Host: "100.64.0.5:8080", Origin: "https://app.front.example", "X-Forwarded-Host": "app.front.example", "X-Forwarded-Proto": "https" };
-    const name = `Front ${Date.now() % 100000}`;
-    const ok = await rawPost("/api/vc/projects", { ...front, "Sec-Fetch-Site": "same-origin" }, { name });
-    if (ok.status !== 200) throw new Error(`a same-origin write behind the front should work, got ${ok.status} ${ok.body}`);
-    const bad = await rawPost("/api/vc/projects", { ...front, "Sec-Fetch-Site": "cross-site" }, { name: `${name} x` });
+    const title = `Front ${Date.now() % 100000}`;
+    const ok = await rawPost("/api/living-memory", { ...front, "Sec-Fetch-Site": "same-origin" }, { kind: "decision", title, summary: "front origin check" });
+    if (ok.status !== 201 && ok.status !== 200) throw new Error(`a same-origin write behind the front should work, got ${ok.status} ${ok.body}`);
+    const bad = await rawPost("/api/living-memory", { ...front, "Sec-Fetch-Site": "cross-site" }, { kind: "decision", title: `${title} x`, summary: "blocked" });
     if (bad.status !== 403) throw new Error(`a cross-site write must be refused, got ${bad.status}`);
-    const id = JSON.parse(ok.body).id;
-    await H.api("DELETE", `/api/vc/projects/${id}`).catch(() => {});
   });
 
   t("journeys", "Add another app: the fields stack, one per row, and the button has its own row (phone and laptop)", async ({ newPage }) => {

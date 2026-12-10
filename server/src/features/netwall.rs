@@ -15,8 +15,6 @@
 //!
 //! Not covered: files and unix sockets the app's own Linux user can open (the room only closes the network), and Bots.
 
-use super::code_env;
-use crate::runner::App;
 use std::net::IpAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -36,16 +34,6 @@ pub enum Policy {
     Full,
     None,
     Limited(Vec<String>),
-}
-
-/// What the project's setting says. A project whose person never chose a Network access (older projects keep the
-/// default) is Full, as before: nothing is walled until they pick None or Limited.
-pub fn policy_of(app: &App, id: &str) -> Policy {
-    // A setting that cannot be read is not "never chosen": the wall stays shut (None) instead of opening to Full.
-    match code_env::saved_settings_checked(app, id) {
-        Some(s) => policy_from(&s),
-        None => Policy::None,
-    }
 }
 
 pub fn policy_from(settings: &serde_json::Value) -> Policy {

@@ -92,7 +92,7 @@ jobs:
       - name: Run fast Playwright E2E suite for R0 flows
         env:
           E2E_FAST: "1"
-          E2E_ONLY: chat,approvals,phone,code,attach,voicetalk,updates,limits,spanish,sidebar-patch,r1-flows,firstrun,r5-connectors,r5-workflows,r6-bridge,r7-boardroom-briefing,r8-memory-playbooks,r9-studio
+          E2E_ONLY: chat,approvals,phone,attach,voicetalk,updates,limits,spanish,sidebar-patch,r1-flows,firstrun,r5-connectors,r5-workflows,r6-bridge,r7-boardroom-briefing,r8-memory-playbooks
           E2E_SHOTS: /tmp/e2e-shots
         run: |
           mkdir -p /tmp/e2e-shots

@@ -97,7 +97,7 @@ impl Feature for F {
             .route("/notion-sync/ops/{id}/reject", post(apply::reject_op_api))
             .route("/notion-sync/batches/{batch_id}/approve", post(apply::approve_batch_api))
             .route("/notion-sync/batches/{batch_id}/reject", post(apply::reject_batch_api))
-            .layer(from_fn(super::code_env::same_site_only))
+            .layer(from_fn(crate::session::same_site_only))
     }
 
     fn on_card_answered(&self, app: &App, m: &Message, answer: &str) {

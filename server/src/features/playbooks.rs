@@ -77,7 +77,7 @@ impl Feature for F {
             .route("/playbooks/rules/{id}/promote", post(promote_api))
             .route("/playbooks/rules/{id}/undo", post(undo_api))
             .route("/playbooks/rules/{id}/dismiss", post(dismiss_api))
-            .layer(from_fn(super::code_env::same_site_only))
+            .layer(from_fn(crate::session::same_site_only))
     }
 
     fn prompt(&self, app: &App, bot: &Bot) -> Option<String> {

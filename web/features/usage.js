@@ -26,8 +26,8 @@
     try { lims = (await MB.api("GET", "/api/all-limits")).items || []; } catch { lims = []; }
   }
   const LIM_LABEL = { "app/app": "API spending, all Bots", "voice/day": "Live voice", "voicemin/call": "Length of a call", "media/day": "Pictures, music and video", "dream/night": "Overnight thinking", "spinup/day": "Bots starting sprints and chats alone" };
-  const LIM_SECTION = { all: "Everything", bots: "Each Bot", chats: "Group chats", sprints: "Sprints", code: "Max mode in VectoCode" };
-  const MODE_WORD = (l, m) => (m === "none" ? "No limit" : m === "month" ? "Per month" : l.kind === "voicemin" ? "Each call" : l.kind === "max" ? "Per run" : "Total");
+  const LIM_SECTION = { all: "Everything", bots: "Each Bot", chats: "Group chats", sprints: "Sprints" };
+  const MODE_WORD = (l, m) => (m === "none" ? "No limit" : m === "month" ? "Per month" : l.kind === "voicemin" ? "Each call" : "Total");
   const BELL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
   const limName = (l) => (LIM_LABEL[`${l.kind}/${l.id}`] ? MB.t(LIM_LABEL[`${l.kind}/${l.id}`]) : l.label);
   const limMoney = (l, v) => (l.unit === "min" ? `${Math.round(v)} ${MB.t("min")}` : whole(v));

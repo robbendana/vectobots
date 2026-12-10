@@ -84,7 +84,7 @@ impl Feature for F {
             .route("/briefing/generate", post(generate_now))
             .route("/briefing/{id}/audio", get(briefing_audio))
             .route("/briefing/dispatch", post(dispatch_followup))
-            .layer(from_fn(super::code_env::same_site_only))
+            .layer(from_fn(crate::session::same_site_only))
     }
     fn on_start(&self, app: &Arc<App>) {
         let weak = Arc::downgrade(app);

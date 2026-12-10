@@ -75,7 +75,6 @@
         { id: "memory", k: /remember|memory|last time|told/i, t: "Your Bots remember you between chats. You can look at what they remember in Memory." },
         { id: "costs", k: /cost|spend|spent|price|money|budget/i, t: "Costs shows what each Bot has used, and you can set a limit." },
         { id: "voicelimit", k: /cost|limit|minutes|call/i, t: "Voice calls have a daily limit you control in Settings, Voice." },
-        { id: "code", k: /code|repo|github|bug|deploy/i, t: "VectoCode is where Bots read and explain your code. Changes always wait for your tap." },
         { id: "apps", k: /app|launch|start|job/i, t: "Apps launches ready-made jobs, no setup." },
         { id: "vault", k: /password|key|login|secret/i, t: "Vault is where your keys and logins are kept." },
         { id: "spanish", k: null, t: "I speak Spanish too. Switch whenever you like." },
@@ -160,7 +159,6 @@
         { id: "memory", t: "Tus Bots te recuerdan entre chats. Puedes ver qué recuerdan en Memoria." },
         { id: "costs", t: "En Costos ves cuánto ha usado cada Bot, y puedes poner un límite." },
         { id: "voicelimit", t: "Las llamadas de voz tienen un límite diario que tú controlas en Ajustes, Voz." },
-        { id: "code", t: "VectoCode es donde los Bots leen y explican tu código. Los cambios siempre esperan tu toque." },
         { id: "apps", t: "Apps lanza trabajos ya preparados, sin configurar nada." },
         { id: "vault", t: "La Bóveda es donde se guardan tus claves y accesos." },
         { id: "spanish", t: "También hablo español. Cámbiate cuando quieras." },
@@ -179,6 +177,6 @@
   // The English tips carry the keywords; Spanish tips are matched to them by id.
   const kw = {}; L.en.tips.forEach((t) => { kw[t.id] = t.k; });
   L.es.tips.forEach((t) => { t.k = kw[t.id] || null; });
-  const TOPICS = { board: /board|tablero|job|trabajo|task|tarea/i, doc: /doc|sheet|slide|hoja|presentaci|write|escrib|redact/i, web: /web|search|busca|research|investig|look up|internet|news|noticias/i, day: /today|hoy|schedule|calendar|agenda|calendario|morning|ma[ñn]ana|day|d[ií]a|brief/i, code: /code|c[oó]digo|repo|bug|github|deploy|vectocode/i, file: /file|archivo|library|biblioteca|pdf/i, memory: /remember|recuerd|memory|memoria|last time|vez pasada/i, cost: /cost|costo|spend|gast|price|precio|budget|presupuesto/i, team: /team|equipo|everyone|todos|bots/i };
+  const TOPICS = { board: /board|tablero|job|trabajo|task|tarea/i, doc: /doc|sheet|slide|hoja|presentaci|write|escrib|redact/i, web: /web|search|busca|research|investig|look up|internet|news|noticias/i, day: /today|hoy|schedule|calendar|agenda|calendario|morning|ma[ñn]ana|day|d[ií]a|brief/i, code: /code|c[oó]digo|repo|bug|github|deploy/i, file: /file|archivo|library|biblioteca|pdf/i, memory: /remember|recuerd|memory|memoria|last time|vez pasada/i, cost: /cost|costo|spend|gast|price|precio|budget|presupuesto/i, team: /team|equipo|everyone|todos|bots/i };
   window.VoiceLines = { L, TOPICS };
 })();

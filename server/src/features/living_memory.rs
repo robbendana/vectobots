@@ -66,7 +66,7 @@ impl Feature for F {
             .route("/living-memory", get(list_api).post(create_api))
             .route("/living-memory/{id}", put(update_api))
             .route("/living-memory/bot", post(bot_create_api))
-            .layer(from_fn(super::code_env::same_site_only))
+            .layer(from_fn(crate::session::same_site_only))
     }
 
     fn prompt(&self, app: &App, bot: &Bot) -> Option<String> {

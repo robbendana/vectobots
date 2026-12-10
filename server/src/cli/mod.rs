@@ -4,7 +4,6 @@
 
 pub mod artifacts;
 pub mod bridge;
-pub mod code;
 pub mod drafts;
 pub mod files;
 pub mod groups;
@@ -54,7 +53,6 @@ const ALL: &[(&str, Runner)] = &[
     (live::HELP, live::run),
     (artifacts::HELP, artifacts::run),
     (laptop::HELP, laptop::run),
-    (code::HELP, code::run),
     (web::HELP, web::run),
 ];
 

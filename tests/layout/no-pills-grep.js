@@ -12,9 +12,7 @@ const SKIP_DIRS = /^(vendor|kit|fonts|icons)\//;
 
 // [file, exact selector, why it may stay round (or above 14px)]
 const ROUND = [
-  ["features/code-hood.css", ".ch-sw i::after", "switch knob"], ["features/code-parts.css", ".cp-sw i::after", "switch knob"],
-  ["features/code.css", ".vx-dot", "status dot"], ["features/code-parts.css", ".kx-dot", "status dot"], ["features/code.css", ".vx-radio", "radio mark, not a button"], ["features/code.css", ".vx-opt[aria-checked=\"true\"] .vx-radio::after", "radio mark, not a button"], ["features/code.css", ".vx-noface", "a Bot's picture"],
-  ["features/code.css", ".vx-stdot", "step number mark, not tapped"], ["features/proactive.css", ".pa-dot", "radio mark, not a button"], ["features/updates.css", ".up-mark", "status mark, not tapped"],
+  ["features/proactive.css", ".pa-dot", "radio mark, not a button"], ["features/updates.css", ".up-mark", "status mark, not tapped"],
   ["features/rules.css", ".rl-mode-dot", "radio mark, not a button"], ["features/rules.css", ".rl-mode.on .rl-mode-dot::after", "radio mark, not a button"],
   ["styles.css", ".pm-dot", "radio mark, not a button"], ["styles.css", ".pm-opt.on .pm-dot::after", "radio mark, not a button"],
   ["seat.css", ".sp-face", "a person's picture"], ["setup/setup.css", ".dot", "status dot"],
@@ -49,7 +47,6 @@ const ROUND = [
   ["features/feed.css", ".fd-stackf img", "logo of a source, not tapped"], ["features/feed.css", ".fd-steps i", "status dot"], ["features/feed.css", ".fd-skc", "loading placeholder of a face"],
   ["features/feed.css", "html .fd-start .wt-face", "Bot face"],
   ["features/groups.css", ".gc-noface", "face placeholder"], ["features/huddles.css", ".hd-dot", "status dot"], ["features/huddles.css", ".hd-wtick", "status tick"],
-  ["features/github.css", ".gh-n", "step number, not tapped"],
 ];
 const OK = new Map(); for (const [f, s] of ROUND) { if (!OK.has(f)) OK.set(f, new Set()); OK.get(f).add(s); }
 

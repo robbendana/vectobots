@@ -158,7 +158,7 @@ impl Feature for F {
             .route("/voice/v2/session", post(create_session))
             .route("/voice/v2/ws/{bot_id}", get(ws_upgrade))
             .merge(boardroom::routes())
-            .layer(axum::middleware::from_fn(super::code_env::same_site_only))
+            .layer(axum::middleware::from_fn(crate::session::same_site_only))
     }
 }
 

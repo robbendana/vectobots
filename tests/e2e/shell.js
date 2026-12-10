@@ -1,14 +1,15 @@
-// The laptop shell (features/shell.js): the pin, the Code row, the stacked places, drag handles on a side pane, and the live-call mark.
+// The laptop shell (features/shell.js): the pin, the stacked places, drag handles on a side pane, and the live-call mark (without VectoCode).
 module.exports = (t, H) => {
   const wait = (p, ms) => p.waitForTimeout(ms);
 
-  t("shell", "the pin makes the menu thin and open again, the choice survives a reload, VectoCode is the first row", async (ctx) => {
+  t("shell", "the pin makes the menu thin and open again, the choice survives a reload, and VectoCode is removed", async (ctx) => {
     const p = await ctx.newPage("laptop");
     await p.goto(H.BASE + "/");
     await p.locator("#menu-pin").waitFor({ timeout: 15000 });
     if (await p.locator(".app.rail").count()) throw new Error("the menu should start open on a laptop");
-    const first = await p.evaluate(() => document.querySelector("#mb-nav").firstElementChild.id);
-    if (first !== "code-row") throw new Error(`Code should be the first row of the menu, found ${first}`);
+    if (await p.locator("#code-row").count()) throw new Error("VectoCode (#code-row) should not appear in pure VectoBots");
+    const first = await p.evaluate(() => document.querySelector("#nav-main")?.firstElementChild?.dataset?.view || document.querySelector("#nav-main button")?.textContent?.trim() || "");
+    if (!first) throw new Error("expected a primary navigation row inside #nav-main");
     // Apps, Vault and Settings are one compact row of icons in the open menu; each is named by its tooltip and label.
     for (const w of ["Apps", "Vault", "Settings"]) {
       const tile = p.locator(`.foot-tile[aria-label="${w}"]`);
@@ -129,7 +130,8 @@ module.exports = (t, H) => {
     await ph.goto(H.BASE + "/");
     await ph.evaluate(() => { localStorage.setItem("vb-menu", "hidden"); });
     await ph.reload();
-    await ph.locator("#code-row").waitFor({ state: "visible", timeout: 15000 });
+    await ph.locator("#mb-nav").waitFor({ state: "visible", timeout: 15000 });
+    if (await ph.locator("#code-row").count()) throw new Error("VectoCode (#code-row) should stay absent on phone");
     if (await ph.locator(".menu-strip").isVisible()) throw new Error("a phone never hides its menu");
     await ph.closeAll();
   });
@@ -173,7 +175,7 @@ module.exports = (t, H) => {
     for (const size of ["laptop", "phone"]) {
       const p = await ctx.newPage(size);
       await p.goto(H.BASE + "/");
-      await p.locator("#menu-pin, #code-row").first().waitFor({ state: "attached", timeout: 15000 });
+      await p.locator("#menu-pin, #mb-nav").first().waitFor({ state: "attached", timeout: 15000 });
       const id = (await H.botByName("Anchor")).id;
       const sel = size === "laptop" ? ".menu-call" : ".phone-call";
       await p.waitForFunction(() => MB.bots().length > 0, null, { timeout: 15000 }); // the face needs the Bot list
@@ -198,10 +200,11 @@ module.exports = (t, H) => {
     }
   });
 
-  t("shell", "the phone shows Code at the top of the Bots page and the Return bar for a call", async (ctx) => {
+  t("shell", "the phone shows the Bots page cleanly and the Return bar for a call", async (ctx) => {
     const p = await ctx.newPage("phone");
     await p.goto(H.BASE + "/");
-    await p.locator("#code-row").waitFor({ state: "visible", timeout: 15000 });
+    await p.locator("#mb-nav").waitFor({ state: "visible", timeout: 15000 });
+    if (await p.locator("#code-row").count()) throw new Error("VectoCode (#code-row) should stay absent on phone Bots page");
     const id = (await H.botByName("Anchor")).id;
     await p.evaluate((b) => MB.setCall({ botId: b, name: "Anchor", since: Date.now() }), id);
     await p.locator(".phone-call").waitFor({ state: "visible", timeout: 3000 });

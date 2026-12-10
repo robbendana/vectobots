@@ -32,6 +32,7 @@ pub const ZONES: &[&str] = &[
 ];
 
 const LOW_DISK_PERCENT: f64 = 10.0;
+const LOW_DISK_FREE_MB: u64 = 10 * 1024;
 const CLEANUP_DAYS: u64 = 7;
 const LIST_CAP: usize = 200;
 /// "About me" length, and the biggest profile photo the server stores (the web app shrinks it to about 256 px first).
@@ -219,7 +220,7 @@ async fn disk(label: &str, dir: &Path) -> Value {
         "total_bytes": df.as_ref().map(|d| d.total_kb * 1024),
         "free_bytes": df.as_ref().map(|d| d.avail_kb * 1024),
         "free_percent": free_percent,
-        "low": free_percent.is_some_and(|p| p < LOW_DISK_PERCENT) || df.as_ref().is_some_and(|d| d.avail_kb / 1024 < super::code_space::GUARD_FREE_MB),
+        "low": free_percent.is_some_and(|p| p < LOW_DISK_PERCENT) || df.as_ref().is_some_and(|d| d.avail_kb / 1024 < LOW_DISK_FREE_MB),
     })
 }
 

@@ -626,10 +626,6 @@ fn run_text(app: &App, g: &Group, turn: &Turn, bot_id: &str, role: &str, trigger
         g.name,
         members.iter().map(|m| bot_name(app, m)).collect::<Vec<_>>().join(", "),
     );
-    // In a VectoCode project's team chat the Builder builds with `botctl code` and the Lead hands the work to the Builder.
-    if let Some(note) = super::code::team_chat_note(app, &g.id, bot_id) {
-        s += &format!("{note}\n");
-    }
     s += &if asked.is_empty() { "Nobody else was asked in this turn.\n".to_string() } else { format!("Also asked in this turn: {}.\n", asked.join(", ")) };
     if !pins.is_empty() {
         s += "Pinned:\n";

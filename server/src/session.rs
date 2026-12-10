@@ -290,6 +290,165 @@ pub fn signed_out(path_and_query: &str, is_api: bool) -> Response {
     Redirect::to(&format!("/login?next={}", encode(path_and_query))).into_response()
 }
 
+const CROSS_SITE: &str = "This request came from another site, so it was refused. Use the app itself.";
+
+/// The host and port of `host[:port]` or of a URL's authority, lower case. The port is None when it is not written.
+fn host_port(authority: &str) -> (String, Option<u16>) {
+    let a = authority.trim().to_ascii_lowercase();
+    let a = a.strip_prefix("https://").or_else(|| a.strip_prefix("http://")).unwrap_or(&a);
+    let a = a.split(['/', '?', '#']).next().unwrap_or("");
+    match a.rsplit_once(':') {
+        Some((h, p)) if !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) && !h.ends_with(':') => (h.to_string(), p.parse().ok()),
+        _ => (a.to_string(), None),
+    }
+}
+
+/// True when two `host[:port]` texts name the same place. A missing port matches the default one (80 or 443).
+fn same_place(a: &str, b: &str) -> bool {
+    let ((ha, pa), (hb, pb)) = (host_port(a), host_port(b));
+    if ha.is_empty() || ha != hb {
+        return false;
+    }
+    let default = |p: Option<u16>| p.is_none() || p == Some(80) || p == Some(443);
+    match (pa, pb) {
+        (Some(x), Some(y)) => x == y,
+        (None, None) => true,
+        (x, y) => default(x) && default(y),
+    }
+}
+
+/// What the lock knows about this app's own addresses. `proxy` is true when `APP_URL` is set.
+pub struct Own {
+    pub app_url: String,
+    pub public_url: String,
+    pub no_password: bool,
+}
+
+impl Own {
+    fn from_env() -> Own {
+        Own { app_url: crate::env("APP_URL", ""), public_url: crate::env("PUBLIC_URL", ""), no_password: crate::PASSWORD.get().is_some_and(|p| p.is_empty()) }
+    }
+    fn proxy(&self) -> bool {
+        !self.app_url.trim().is_empty()
+    }
+    fn urls(&self) -> impl Iterator<Item = &str> {
+        [self.app_url.as_str(), self.public_url.as_str()].into_iter().map(str::trim).filter(|u| !u.is_empty())
+    }
+}
+
+fn scheme_of(url: &str) -> Option<&'static str> {
+    let u = url.trim().to_ascii_lowercase();
+    if u.starts_with("https://") {
+        Some("https")
+    } else if u.starts_with("http://") {
+        Some("http")
+    } else {
+        None
+    }
+}
+
+fn host_allowed(host: &str, own: &Own) -> bool {
+    let (name, _) = host_port(host);
+    let name = name.trim_matches(|c| c == '[' || c == ']').to_string();
+    ["localhost", "127.0.0.1", "::1"].contains(&name.as_str()) || own.urls().any(|u| host_port(u).0 == host_port(host).0)
+}
+
+/// True when a request is addressed to a name that is not this app's own, and there is no password to stop it.
+pub fn bad_host(h: &HeaderMap) -> bool {
+    bad_host_with(h, &Own::from_env())
+}
+
+pub fn bad_host_with(h: &HeaderMap, own: &Own) -> bool {
+    if !own.no_password {
+        return false;
+    }
+    match h.get("host").and_then(|v| v.to_str().ok()).map(str::trim) {
+        Some(host) if !host.is_empty() => !host_allowed(host, own),
+        _ => false,
+    }
+}
+
+/// True when a request comes from a page of another site.
+pub fn cross_site(h: &HeaderMap) -> bool {
+    cross_site_with(h, &Own::from_env())
+}
+
+pub fn cross_site_with(h: &HeaderMap, own: &Own) -> bool {
+    let get = |n: &str| h.get(n).and_then(|v| v.to_str().ok()).map(str::trim);
+    let site = get("sec-fetch-site").map(str::to_ascii_lowercase);
+    if site.as_deref() == Some("cross-site") {
+        return true;
+    }
+    let mut hosts: Vec<&str> = vec![];
+    if let Some(x) = get("host") {
+        hosts.push(x);
+    }
+    if own.proxy() {
+        if let Some(x) = get("x-forwarded-host") {
+            hosts.push(x);
+        }
+    }
+    hosts.extend(own.urls());
+    let hosts: Vec<&str> = hosts.into_iter().flat_map(|x| x.split(',')).map(str::trim).filter(|x| !x.is_empty()).collect();
+    let scheme_for = |who: &str| -> Option<&'static str> {
+        let own_schemes: Vec<&'static str> = own.urls().filter(|u| same_place(u, who)).filter_map(scheme_of).collect();
+        if !own_schemes.is_empty() {
+            return Some(if own_schemes.contains(&scheme_of(who).unwrap_or("")) { scheme_of(who).unwrap_or("https") } else { own_schemes[0] });
+        }
+        if own.proxy() {
+            if let Some(p) = get("x-forwarded-proto").map(str::to_ascii_lowercase) {
+                return if p.starts_with("https") { Some("https") } else if p.starts_with("http") { Some("http") } else { None };
+            }
+        }
+        None
+    };
+    let from = |page: &str| -> bool {
+        let place_ok = hosts.iter().any(|x| same_place(page, x));
+        let scheme_ok = match (scheme_of(page), scheme_for(page)) {
+            (Some(a), Some(b)) => a == b,
+            _ => true,
+        };
+        place_ok && scheme_ok
+    };
+    let own_page = |o: &str| own.urls().any(|u| matches!((scheme_of(o), scheme_of(u)), (Some(a), Some(b)) if a == b) && same_place(o, u));
+    match get("origin") {
+        Some(o) if own_page(o) => false,
+        Some(o) if site.as_deref() == Some("same-origin") => o.is_empty() || o.eq_ignore_ascii_case("null"),
+        Some(o) => o.is_empty() || o.eq_ignore_ascii_case("null") || !from(o),
+        None => {
+            if site.as_deref() == Some("same-site") {
+                return true;
+            }
+            let browser = get("user-agent").is_some_and(|u| u.contains("Mozilla"));
+            let login = token(h).is_some() || get("authorization").is_some_and(|a| a.to_ascii_lowercase().starts_with("basic "));
+            if site.is_none() && browser && login {
+                return match get("referer") {
+                    Some(r) => !from(r),
+                    None => true,
+                };
+            }
+            false
+        }
+    }
+}
+
+/// Every request that changes something (anything except GET, HEAD and OPTIONS) and every WebSocket
+/// upgrade is refused (403) when it comes from another site.
+pub async fn same_site_only(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    use axum::http::Method;
+    let writes = !matches!(*req.method(), Method::GET | Method::HEAD | Method::OPTIONS);
+    let socket = req.headers().contains_key(header::UPGRADE);
+    if bad_host(req.headers()) || ((writes || socket) && cross_site(req.headers())) {
+        if socket {
+            let origin = req.headers().get(header::ORIGIN).and_then(|v| v.to_str().ok()).map(|o| host_port(o).0).unwrap_or_default();
+            let origin: String = origin.chars().take(100).collect();
+            eprintln!("session: a socket opening was refused as from another site: path {}, origin host {}", req.uri().path(), if origin.is_empty() { "(none)" } else { &origin });
+        }
+        return crate::ApiError(StatusCode::FORBIDDEN, CROSS_SITE.into()).into_response();
+    }
+    next.run(req).await
+}
+
 fn encode(s: &str) -> String {
     s.bytes()
         .map(|b| match b {
@@ -351,5 +510,141 @@ mod tests {
         assert_eq!(res_login.status(), StatusCode::FORBIDDEN);
         let res_logout = logout(h).await;
         assert_eq!(res_logout.status(), StatusCode::FORBIDDEN);
+    }
+
+    #[test]
+    fn a_request_from_another_site_is_told_apart_from_the_apps_own() {
+        let h = |pairs: &[(&str, &str)]| {
+            let mut m = HeaderMap::new();
+            for (k, v) in pairs {
+                m.insert(axum::http::HeaderName::from_bytes(k.as_bytes()).unwrap(), HeaderValue::from_str(v).unwrap());
+            }
+            m
+        };
+        assert!(!cross_site(&h(&[("host", "app.example.net"), ("origin", "https://app.example.net")])));
+        assert!(!cross_site(&h(&[("host", "app.example.net:443"), ("origin", "https://app.example.net")])));
+        assert!(!cross_site(&h(&[("host", "127.0.0.1:3112"), ("origin", "http://127.0.0.1:3112"), ("sec-fetch-site", "same-origin")])));
+        assert!(!cross_site(&h(&[("host", "x"), ("sec-fetch-site", "same-origin")])));
+        assert!(!cross_site(&h(&[("host", "100.64.0.5:8080"), ("origin", "https://megabots.example.ts.net"), ("sec-fetch-site", "same-origin")])));
+        assert!(cross_site(&h(&[("host", "100.64.0.5:8080"), ("origin", "https://megabots.example.ts.net"), ("sec-fetch-site", "cross-site")])), "a real other site is still refused");
+        assert!(cross_site(&h(&[("host", "100.64.0.5:8080"), ("origin", "https://megabots.example.ts.net")])), "no browser word and a mismatch: still refused");
+        assert!(cross_site(&h(&[("host", "x"), ("origin", "null"), ("sec-fetch-site", "same-origin")])));
+        assert!(!cross_site(&h(&[("host", "x"), ("sec-fetch-site", "none")])));
+        let behind_proxy = Own { app_url: "https://app.example.net".into(), public_url: String::new(), no_password: false };
+        assert!(!cross_site_with(&h(&[("host", "127.0.0.1:3000"), ("x-forwarded-host", "app.example.net"), ("origin", "https://app.example.net")]), &behind_proxy));
+        assert!(cross_site(&h(&[("host", "app.example.net"), ("origin", "https://evil.example")])));
+        assert!(cross_site(&h(&[("host", "app.example.net"), ("origin", "https://app.example.net.evil.example")])));
+        assert!(cross_site(&h(&[("host", "app.example.net"), ("origin", "https://other.example.net")])));
+        assert!(cross_site(&h(&[("host", "127.0.0.1:3112"), ("origin", "http://127.0.0.1:9999")])));
+        assert!(cross_site(&h(&[("host", "app.example.net"), ("origin", "null")])));
+        assert!(cross_site(&h(&[("host", "app.example.net"), ("sec-fetch-site", "cross-site")])));
+        assert!(cross_site(&h(&[("host", "app.example.net"), ("origin", "https://app.example.net"), ("sec-fetch-site", "cross-site")])), "the browser's own word wins");
+        assert!(cross_site(&h(&[("host", "app.example.net"), ("sec-fetch-site", "same-site")])));
+        assert!(!cross_site(&h(&[("host", "app.example.net")])));
+        assert!(!cross_site(&HeaderMap::new()));
+    }
+
+    #[test]
+    fn the_apps_own_page_may_open_the_socket_behind_an_http_relay() {
+        let h = |pairs: &[(&str, &str)]| {
+            let mut m = HeaderMap::new();
+            for (k, v) in pairs {
+                m.insert(axum::http::HeaderName::from_bytes(k.as_bytes()).unwrap(), HeaderValue::from_str(v).unwrap());
+            }
+            m
+        };
+        let own = Own { app_url: "https://megabots.example.ts.net".into(), public_url: "https://megabots.example.ts.net".into(), no_password: false };
+        let socket = |origin: &str, extra: &[(&str, &str)]| {
+            let mut p = vec![("host", "megabots.example.ts.net"), ("x-forwarded-proto", "http"), ("origin", origin)];
+            p.extend_from_slice(extra);
+            h(&p)
+        };
+        assert!(!cross_site_with(&socket("https://megabots.example.ts.net", &[]), &own));
+        assert!(!cross_site_with(&socket("https://megabots.example.ts.net:443", &[]), &own), "a default port may be written");
+        assert!(cross_site_with(&socket("https://evil.example", &[]), &own));
+        assert!(cross_site_with(&socket("https://megabots.example.ts.net.evil.example", &[]), &own));
+        assert!(cross_site_with(&socket("http://megabots.example.ts.net", &[]), &own), "refused although the relay said http");
+        assert!(cross_site_with(&h(&[("host", "megabots.example.ts.net"), ("origin", "http://megabots.example.ts.net")]), &own), "refused when the relay says nothing");
+        assert!(cross_site_with(&socket("null", &[]), &own));
+        assert!(cross_site_with(&socket("", &[]), &own));
+        assert!(cross_site_with(&socket("https://megabots.example.ts.net", &[("sec-fetch-site", "cross-site")]), &own));
+        let none = Own { app_url: String::new(), public_url: String::new(), no_password: false };
+        assert!(!cross_site_with(&socket("https://megabots.example.ts.net", &[]), &none));
+        assert!(cross_site_with(&socket("https://evil.example", &[]), &none));
+    }
+
+    #[test]
+    fn the_18_origin_cases_behind_an_https_app_with_an_http_relay() {
+        let h = |pairs: &[(&str, &str)]| {
+            let mut m = HeaderMap::new();
+            for (k, v) in pairs {
+                m.insert(axum::http::HeaderName::from_bytes(k.as_bytes()).unwrap(), HeaderValue::from_str(v).unwrap());
+            }
+            m
+        };
+        let own = Own { app_url: "https://app.example.ts.net".into(), public_url: "https://app.example.ts.net".into(), no_password: false };
+        let base = |o: Option<&str>, extra: &[(&str, &str)]| {
+            let mut p = vec![("host", "app.example.ts.net"), ("x-forwarded-proto", "http")];
+            if let Some(o) = o {
+                p.push(("origin", o));
+            }
+            p.extend_from_slice(extra);
+            h(&p)
+        };
+        let cases: Vec<(&str, HeaderMap, bool)> = vec![
+            ("own https", base(Some("https://app.example.ts.net"), &[]), false),
+            ("own https :443", base(Some("https://app.example.ts.net:443"), &[]), false),
+            ("own https :80 (80 and 443 are both default ports)", base(Some("https://app.example.ts.net:80"), &[]), false),
+            ("http downgrade, relay says http", base(Some("http://app.example.ts.net"), &[]), true),
+            ("http :8080 same host", base(Some("http://app.example.ts.net:8080"), &[]), true),
+            ("upper case", base(Some("HTTPS://APP.EXAMPLE.TS.NET"), &[]), false),
+            ("trailing dot", base(Some("https://app.example.ts.net."), &[]), true),
+            ("userinfo", base(Some("https://x@app.example.ts.net"), &[]), true),
+            ("lookalike suffix", base(Some("https://app.example.ts.net.evil.com"), &[]), true),
+            ("lookalike prefix", base(Some("https://evilapp.example.ts.net"), &[]), true),
+            ("sibling", base(Some("https://other.example.ts.net"), &[("sec-fetch-site", "same-site")]), true),
+            ("null", base(Some("null"), &[]), true),
+            ("empty", base(Some(""), &[]), true),
+            ("own + Sec-Fetch-Site cross-site", base(Some("https://app.example.ts.net"), &[("sec-fetch-site", "cross-site")]), true),
+            ("no origin, no Sec-Fetch-Site, no login (a program)", base(None, &[]), false),
+            ("no origin, Sec-Fetch-Site same-site", base(None, &[("sec-fetch-site", "same-site")]), true),
+            ("no origin, browser with cookie, own https referer", base(None, &[("user-agent", "Mozilla/5.0"), ("authorization", "Basic eDp5"), ("referer", "https://app.example.ts.net/x")]), false),
+            ("ipv6 origin", base(Some("https://[::1]"), &[]), true),
+        ];
+        assert_eq!(cases.len(), 18);
+        assert!(cross_site_with(&base(None, &[("user-agent", "Mozilla/5.0"), ("authorization", "Basic eDp5"), ("referer", "http://app.example.ts.net/x")]), &own));
+        for (label, hm, refused) in &cases {
+            assert_eq!(cross_site_with(hm, &own), *refused, "{label}");
+        }
+        let dev = Own { app_url: "http://127.0.0.1:3177".into(), public_url: String::new(), no_password: false };
+        for xfp in [None, Some("http")] {
+            let mut p = vec![("host", "127.0.0.1:3177"), ("origin", "http://127.0.0.1:3177")];
+            if let Some(x) = xfp {
+                p.push(("x-forwarded-proto", x));
+            }
+            assert!(!cross_site_with(&h(&p), &dev), "{xfp:?}");
+        }
+        assert!(cross_site_with(&h(&[("host", "127.0.0.1:3177"), ("origin", "https://127.0.0.1:3177")]), &dev), "an https page is not the http app");
+    }
+
+    #[tokio::test]
+    async fn the_layer_refuses_writes_and_sockets_from_another_site_but_not_reads_or_the_apps_own() {
+        use axum::routing::{get, post};
+        use axum::Router;
+        let app = Router::new().route("/w", post(|| async { "done" }).get(|| async { "read" })).route("/ws", get(|| async { "socket" })).layer(axum::middleware::from_fn(same_site_only));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let c = reqwest::Client::new();
+        let own = format!("http://{addr}");
+        let url = |p: &str| format!("http://{addr}{p}");
+        assert_eq!(c.post(url("/w")).header("origin", &own).header("sec-fetch-site", "same-origin").send().await.unwrap().status(), 200);
+        assert_eq!(c.post(url("/w")).send().await.unwrap().status(), 200);
+        let r = c.post(url("/w")).header("origin", "https://evil.example").send().await.unwrap();
+        assert_eq!(r.status(), 403);
+        assert!(r.text().await.unwrap().contains("another site"));
+        assert_eq!(c.post(url("/w")).header("sec-fetch-site", "cross-site").send().await.unwrap().status(), 403);
+        assert_eq!(c.get(url("/ws")).header("upgrade", "websocket").header("origin", "https://evil.example").send().await.unwrap().status(), 403);
+        assert_eq!(c.get(url("/w")).header("origin", "https://evil.example").send().await.unwrap().status(), 200);
     }
 }
