@@ -96,7 +96,7 @@ VectoBots never marks up AI tokens or locks you to one provider. Connect the acc
 
 ## How You Stay in Control
 
-Giving AI teammates their own computer only works if you have hard brakes. VectoBots puts your safety checks and your builder workspace side by side:
+Choose an approval mode for the work you’re doing. VectoBots also keeps app access and spending limits visible alongside your workspace:
 
 <table>
   <tr>
@@ -111,7 +111,13 @@ Giving AI teammates their own computer only works if you have hard brakes. Vecto
   </tr>
 </table>
 
-- **Phone Approval Cards:** Bots prepare emails, invoices, file deletes, or website updates, then pause. Nothing leaves your company, spends money, or goes live without your tap on screen. Voice calls can never auto-approve risky actions.
+- **Guarded:** Pauses for approval before risky or external actions, subject to explicit owner rules.
+- **Balanced (default):** Handles routine work such as edits, local builds, and searches. Actions such as sending as the owner, posting publicly, or deploying to production still require approval.
+- **Full Auto:** Runs without routine approval prompts. Explicit blocks, per-app access limits, isolated seats, and configured spend caps still apply.
+
+Set a workspace default in **Settings → Rules** or choose a mode for an individual bot. The same policy applies across Claude Code, Codex, and Antigravity. App access is separate: giving a bot more autonomy does not give it extra access to a connected app. [See how the modes work](docs/adr/0012-unified-permission-modes.md).
+
+- **Phone Approval Cards:** When an action needs approval, VectoBots shows a card on desktop or phone. A voice response does not grant approval.
 - **Simple App Permissions:** Connect Google Workspace, Microsoft Outlook, Notion, GitHub, MCP servers, or `n8n` / `Make` / `Zapier` through one **Apps** screen. Set every teammate to **Off**, **Read**, **Draft**, or **Change**.
 - **Hard Spend Limits:** Track daily, weekly, plus monthly AI costs from one screen. Set a monthly dollar ceiling so a busy week never surprises your card.
 
