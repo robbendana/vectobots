@@ -65,8 +65,8 @@
   }
   // Words that ask where things stand: answered from the chat, not by a new run.
   const W = (alts) => new RegExp(`(?<![\\p{L}])(?:${alts})(?![\\p{L}])`, "iu");
-  const STATUS_START = /^[\s¿¡"]*(so |and |okay |ok )?(is|are|was|did|has|have|any|still|how'?s|how is|how are|what'?s|what is|ya|cómo|como|qué|que|listo|terminaste|ya terminó)(?![\p{L}])/iu;
-  const STATUS_WORD = W("done|finish|finished|ready|status|going on|the issue|the problem|progress|any news|any update|still (on|working)|listo|terminó|terminaste|terminado|cómo va|como va|qué pasó|que paso|qué pasa|que pasa|avance");
+  const STATUS_START = /^[\s¿¡"]*(so |and |okay |ok )?(is|are|was|did|has|have|any|still|do you|don'?t you|have you|got|what about|how'?s|how is|how are|what'?s|what is|ya|tienes|ya tienes|cómo|como|qué|que|listo|terminaste|ya terminó)(?![\p{L}])/iu;
+  const STATUS_WORD = W("done|finish|finished|ready|status|going on|the issue|the problem|progress|any news|any update|updates?|update|answer|reply|have it|got it|hear back|results?|still (on|working)|listo|terminó|terminaste|terminado|actualizaci[oó]n|respuesta|cómo va|como va|qué pasó|que paso|qué pasa|que pasa|avance");
   const DO_WORD = W("write|make|create|send|draft|build|find|schedule|prepare|please|escribe|haz|crea|envía|manda|busca|prepara|por favor");
   const isStatus = (r) => { const t = String(r || "").trim(); return t.length > 0 && t.length <= 90 && STATUS_START.test(t) && STATUS_WORD.test(t) && !DO_WORD.test(t); };
   // A transcript that is mostly another script (Korean, Chinese, Arabic...) is a mis-hearing: the owner speaks English or Spanish only.
@@ -176,7 +176,7 @@
     startChat() {
       const onMsg = (e) => {
         const m = e && e.message;
-        if (!m || m.botId !== this.bot.id || m.role !== "bot" || m.error) return;
+        if (!m || m.botId !== this.bot.id || m.role !== "bot" || m.error || m.voice) return;
         const t = String(m.text || "").trim();
         // When the Bot's last real line asks the owner something, a bare yes, no or okay is the answer, not filler.
         if (t && !this.mine.has(t)) this.botAsked = !m.question && ASKS.test(t);
@@ -187,7 +187,7 @@
       };
       (MB._listeners.message ||= []).push(onMsg);
       const timer = setInterval(() => this.pushUnread(), 1000);
-      MB.api("GET", `/api/bots/${encodeURIComponent(this.bot.id)}/messages`).then((l) => { const r = (l || []).filter((m) => m.role === "bot" && String(m.text || "").trim()); const m = r[r.length - 1]; if (m && !this.mine.has(String(m.text).trim()) && this.botAsked === false && !this.unread.length && !m.question && Date.now() - Number(m.at || 0) < 600000) this.botAsked = ASKS.test(String(m.text).trim()); }).catch(() => {});
+      MB.api("GET", `/api/bots/${encodeURIComponent(this.bot.id)}/messages`).then((l) => { const r = (l || []).filter((m) => m.role === "bot" && !m.voice && !m.error && String(m.text || "").trim()); const m = r[r.length - 1]; if (m && !this.mine.has(String(m.text).trim()) && this.botAsked === false && !this.unread.length && !m.question && Date.now() - Number(m.at || 0) < 600000) this.botAsked = ASKS.test(String(m.text).trim()); }).catch(() => {});
       this.stopChat = () => { clearInterval(timer); const l = MB._listeners.message; const i = l ? l.indexOf(onMsg) : -1; if (i >= 0) l.splice(i, 1); };
     }
     // The owner's request (and the voice's side of this exchange) stay out of the chat: the request is sent to the chat as the owner's own words, or answered from it.
@@ -229,7 +229,7 @@
       if (this.unread.length) return this.takeUnread();
       let lines = [];
       try { lines = (await MB.api("GET", `/api/bots/${encodeURIComponent(this.bot.id)}/messages`)) || []; } catch { return null; }
-      const mineNot = lines.filter((m) => m.role === "bot" && String(m.text || "").trim() && !this.mine.has(String(m.text).trim()));
+      const mineNot = lines.filter((m) => m.role === "bot" && !m.voice && !m.error && String(m.text || "").trim() && !this.mine.has(String(m.text).trim()));
       const newest = mineNot[mineNot.length - 1];
       if (newest && newest.question && !(newest.question.picked >= 0)) return "I am waiting for your answer on a card in the chat. Open the chat and tap it.";
       const real = mineNot.filter((m) => !m.question);
@@ -511,22 +511,52 @@
     // The request goes into the chat as the owner's own words, so the Bot answers with its own model and memory.
     askBot(text, heard) {
       return new Promise(async (resolve, reject) => {
-        let sent, texts = [], got = false, done = false;
-        const off = () => { MB.off?.("message", onMsg); MB.off?.("bot", onBot); this.listeners.delete(guard); };
-        const finish = (s) => { if (done) return; done = true; off(); clearTimeout(timer); resolve(s); };
-        const onMsg = (e) => {
-          const m = e.message;
-          if (!sent || m.botId !== this.bot.id || m.role !== "bot" || m.id <= sent.id) return;
-          if (m.question) { finish("I am asking you something in the chat. Open the chat to answer."); return; } // a card needs a tap, not a voice
-          if (this.mine.has(String(m.text).trim())) return; // our own call words
-          texts.push(m.text); got = true; this.unread = this.unread.filter((u) => u.id !== m.id);
+        let sent = null, got = false, done = false, settled = null, polling = false;
+        const texts = [], seen = new Set(), buffered = [], id = this.bot.id;
+        const off = () => {
+          MB.off?.("message", onMsg); MB.off?.("bot", onBot); MB.off?.("status", onStatus);
+          clearInterval(poll); if (settled) { clearTimeout(settled); settled = null; }
+          this.listeners.delete(guard);
         };
-        const onBot = (e) => { if (got && e.bot?.id === this.bot.id && !e.bot.working) setTimeout(() => finish(texts.join("\n\n").slice(0, 3000)), 400); };
+        const finish = (s) => { if (done) return; done = true; off(); clearTimeout(timer); resolve(s); };
+        const settle = () => { if (!got || done || settled) return; settled = setTimeout(() => finish(texts.join("\n\n").slice(0, 3000)), 350); };
+        const collect = (m) => {
+          if (!m || m.botId !== id || m.role !== "bot" || m.voice) return;
+          if (!sent) { buffered.push(m); return; }
+          if (m.id <= sent.id || seen.has(m.id)) return;
+          if (m.question) { finish("I am asking you something in the chat. Open the chat to answer."); return; } // a card needs a tap, not a voice
+          const t = String(m.text || "").trim();
+          if (!t || this.mine.has(t)) return; // our own call words
+          seen.add(m.id); texts.push(m.text); got = true; this.unread = this.unread.filter((u) => u.id !== m.id);
+          const b = MB.bots().find((x) => x.id === id);
+          if (b && !b.working) settle();
+        };
+        const onMsg = (e) => collect(e && e.message);
+        const onBot = (e) => { if (got && e?.bot?.id === id && !e.bot.working) settle(); };
+        const onStatus = (e) => { if (got && e?.botId === id && !e.working) settle(); };
+        const poll = setInterval(async () => {
+          if (this.closing) return finish("");
+          if (!sent || done || polling) return;
+          polling = true;
+          try {
+            const [lines, botsList] = await Promise.all([
+              MB.api("GET", `/api/bots/${encodeURIComponent(id)}/messages`),
+              MB.api("GET", "/api/bots").catch(() => null),
+            ]);
+            if (Array.isArray(lines)) for (const m of lines) collect(m);
+            if (done) return;
+            const srvBot = Array.isArray(botsList) ? botsList.find((x) => x.id === id) : null;
+            if (got && srvBot && !srvBot.working) settle();
+          } catch { /* retry on next tick */ } finally { polling = false; }
+        }, 2000);
         const guard = () => {};
         const timer = setTimeout(() => finish(got ? texts.join("\n\n").slice(0, 3000) : "I am still working on it. The answer is not in the chat yet. Tell the owner in a few words that you are working on it. Do not say what you are doing, checking or monitoring: you do not know that. The moment the answer is in the chat you will be told, and then you say it."), 100000);
-        (MB._listeners.message ||= []).push(onMsg); (MB._listeners.bot ||= []).push(onBot);
         MB.off = MB.off || ((t, fn) => { const l = MB._listeners[t]; if (l) { const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); } });
-        try { sent = await MB.api("POST", "/api/voice/ask", { botId: this.bot.id, request: text, said: heard }); } catch (e) { off(); clearTimeout(timer); done = true; reject(e); }
+        (MB._listeners.message ||= []).push(onMsg); (MB._listeners.bot ||= []).push(onBot); (MB._listeners.status ||= []).push(onStatus);
+        try {
+          sent = await MB.api("POST", "/api/voice/ask", { botId: id, request: text, said: heard });
+          for (const m of buffered.splice(0)) collect(m);
+        } catch (e) { off(); clearTimeout(timer); done = true; reject(e); }
       });
     }
 

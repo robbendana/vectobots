@@ -196,12 +196,12 @@ pub async fn paid_gate(app: &App, bot: &crate::db::Bot, tool: &str, input: &Valu
 
 pub async fn paid_gate_mode(app: &App, bot: &crate::db::Bot, tool: &str, input: &Value, full_auto: bool) -> Option<Value> {
     let (id, name) = crate::plugins::split_tool(tool)?;
-    let plugin = app.plugins.get(id).filter(is_builtin)?;
-    if !is_paid(id, name) {
+    let plugin = app.plugins.get_for_tool(id).filter(is_builtin)?;
+    if !is_paid(&plugin.id, name) {
         return None;
     }
     // A call that can't be made, or would pass the day's limit, is refused without asking.
-    if id == "media" {
+    if plugin.id == "media" {
         if let Some(no) = media::refuse(app, name, input) {
             crate::features::activity::log(app, Some(&bot.id), "denied", &format!("Not asked ({}): {name}", plugin.name), None, None);
             return Some(json!({ "decision": "deny", "reason": no }));
@@ -209,11 +209,11 @@ pub async fn paid_gate_mode(app: &App, bot: &crate::db::Bot, tool: &str, input: 
     }
     if full_auto {
         let what = human_what(name);
-        app.paid_grants.lock().unwrap().insert((bot.id.clone(), tool.to_string()), (std::time::Instant::now(), args_hash(input)));
+        app.paid_grants.lock().unwrap().insert((bot.id.clone(), crate::plugins::grant_key(&plugin.id, name)), (std::time::Instant::now(), args_hash(input)));
         crate::features::activity::log(app, Some(&bot.id), "allowed", &format!("Full Auto: {}", capital(&what)), Some("Full Auto mode"), None);
         return Some(json!({ "decision": "allow", "reason": "Allowed (Full Auto mode)." }));
     }
-    let (price, list) = match id {
+    let (price, list) = match plugin.id.as_str() {
         "media" => media::price(&app.plugins, name, input),
         _ => None,
     }
@@ -227,7 +227,7 @@ pub async fn paid_gate_mode(app: &App, bot: &crate::db::Bot, tool: &str, input: 
     crate::features::activity::log(app, Some(&bot.id), "approval_asked", &format!("Asked: {what}"), Some(rule), None);
     match app.approve(bot, &what, &detail, extra, std::time::Duration::from_secs(10 * 60)).await {
         Some(p) if p == "Approve" => {
-            app.paid_grants.lock().unwrap().insert((bot.id.clone(), tool.to_string()), (std::time::Instant::now(), args_hash(input)));
+            app.paid_grants.lock().unwrap().insert((bot.id.clone(), crate::plugins::grant_key(&plugin.id, name)), (std::time::Instant::now(), args_hash(input)));
             crate::features::activity::log(app, Some(&bot.id), "approved", &format!("You approved: {what}"), Some(rule), None);
             Some(json!({ "decision": "allow", "reason": "Allowed by your OK." }))
         }

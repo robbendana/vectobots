@@ -1711,7 +1711,7 @@ async fn review_call(State(app): State<AppState>, Json(v): Json<Value>) -> Res {
     let d = features::rules::decide(&app, &bot, tool, &v["input"], &v["facts"]).await;
     // The forwarder lets an approved (or rule-allowed) change through once.
     if tool.starts_with("mcp__") && d["decision"] == "allow" {
-        app.mcp_grants.lock().unwrap().insert((bot.id.clone(), tool.to_string()), std::time::Instant::now());
+        app.mcp_grants.lock().unwrap().insert((bot.id.clone(), plugins::grant_key_from_full(tool)), std::time::Instant::now());
     }
     Ok(Json(d))
 }
@@ -2212,7 +2212,7 @@ fn decodes_query_values() {
 /// None = not a plugin tool, or a change within the Bot's level: the approval rules decide.
 fn plugins_gate(app: &App, bot: &db::Bot, tool: &str) -> Option<Value> {
     let (id, name) = plugins::split_tool(tool)?;
-    let plugin = app.plugins.get(id)?;
+    let plugin = app.plugins.get_for_tool(id)?;
     let need = plugins::needs_for(&plugin, name);
     let user = env("USER_NAME", "the user");
     match app.plugins.level(&bot.id, &plugin) {
@@ -2234,7 +2234,7 @@ fn plugins_gate(app: &App, bot: &db::Bot, tool: &str) -> Option<Value> {
 /// "stop asking" or batch OK can allow it. None = not such a tool: the approval rules decide.
 async fn custom_change_gate(app: &App, bot: &db::Bot, tool: &str, input: &Value) -> Option<Value> {
     let (id, name) = plugins::split_tool(tool)?;
-    let plugin = app.plugins.get(id).filter(|p| p.custom)?;
+    let plugin = app.plugins.get_for_tool(id).filter(|p| p.custom)?;
     if plugins::needs_for(&plugin, name) < plugins::Level::Change {
         return None;
     }
@@ -2248,7 +2248,7 @@ async fn custom_change_gate(app: &App, bot: &db::Bot, tool: &str, input: &Value)
     features::activity::log(app, Some(&bot.id), "approval_asked", &format!("Asked: {what}"), Some(rule), None);
     match app.approve(bot, &what, &detail, extra, Duration::from_secs(10 * 60)).await {
         Some(p) if p == "Approve" => {
-            app.mcp_grants.lock().unwrap().insert((bot.id.clone(), tool.to_string()), std::time::Instant::now());
+            app.mcp_grants.lock().unwrap().insert((bot.id.clone(), plugins::grant_key_from_full(tool)), std::time::Instant::now());
             features::activity::log(app, Some(&bot.id), "approved", &format!("You approved: {what}"), Some(rule), None);
             Some(json!({ "decision": "allow", "reason": "Allowed by your OK." }))
         }
@@ -2306,7 +2306,7 @@ async fn mcp_forward(
             if !adapters::review_on() {
                 return fail(StatusCode::FORBIDDEN, format!("\"{tool}\" costs money, and approvals are switched off, so it was not made"));
             }
-            let key = (bot.id.clone(), format!("mcp__{}__{tool}", plugin.id));
+            let key = (bot.id.clone(), plugins::grant_key(&plugin.id, &tool));
             let ok = app.paid_grants.lock().unwrap().remove(&key).is_some_and(|(t, h)| t.elapsed() < Duration::from_secs(120) && h == builtin::args_hash(&args));
             if !ok {
                 println!("Plugins: held {} calling {} on {} without approval of these exact details.", bot.name, tool, plugin.name);
@@ -2322,7 +2322,7 @@ async fn mcp_forward(
             if builtin::is_builtin(&plugin) && builtin::is_paid(&plugin.id, &tool) {
                 continue;
             }
-            let key = (bot.id.clone(), format!("mcp__{}__{tool}", plugin.id));
+            let key = (bot.id.clone(), plugins::grant_key(&plugin.id, &tool));
             let granted = app.mcp_grants.lock().unwrap().remove(&key).is_some_and(|t| t.elapsed() < Duration::from_secs(120));
             if !granted {
                 println!("Plugins: held {} calling {} on {} without approval.", bot.name, tool, plugin.name);

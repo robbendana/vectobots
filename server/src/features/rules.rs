@@ -2190,6 +2190,51 @@ mod tests {
         }
     }
 
+    /// Codex converts hyphens (`-`) to underscores (`_`) in hook tool names (`mcp__notion__notion_update_page`,
+    /// `mcp__gmail_work__label_message`) while the real MCP call carries hyphens (`notion-update-page`, `gmail-work`).
+    #[tokio::test]
+    async fn codex_underscored_mcp_hooks_match_hyphenated_plugins_and_tools() {
+        use crate::Caller;
+        use axum::extract::{Path, State};
+        let app = test_app();
+        let bot = app.db.create_bot("Sal", "#fff", "visor", "codex", None, false);
+        crate::features::settings::set(&app, &format!("permission_mode_{}", bot.id), "full_auto");
+        let notion = app.plugins.add(&json!({ "catalog": "notion" })).unwrap();
+        assert_eq!(notion.id, "notion");
+        let work = app.plugins.add(&json!({ "catalog": "gmail", "label": "Work" })).unwrap();
+        assert_eq!(work.id, "gmail-work");
+        for pid in [&notion.id, &work.id] {
+            let mut access = std::collections::BTreeMap::new();
+            access.insert(bot.id.clone(), crate::plugins::Level::Change);
+            app.plugins.set_access(pid, access).unwrap();
+        }
+        let hook = |tool: &'static str, input: Value| {
+            let (app, from) = (app.clone(), bot.id.clone());
+            async move { crate::review_call(State(app), axum::Json(json!({ "from": from, "tool": tool, "input": input, "facts": {} }))).await.unwrap().0 }
+        };
+        let held = |pid: &'static str, tool: &'static str| {
+            let (app, from) = (app.clone(), bot.id.clone());
+            async move {
+                let body = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": tool, "arguments": { "page_id": "p1" } } }).to_string();
+                let res = crate::mcp_forward(State(app), axum::Extension(Caller::Bot), Path((from, pid.into())), axum::http::Method::POST, Default::default(), body.into()).await;
+                let text = String::from_utf8_lossy(&axum::body::to_bytes(res.into_body(), 1 << 20).await.unwrap()).into_owned();
+                text.contains("needs the user's approval first")
+            }
+        };
+
+        assert!(held("notion", "notion-update-page").await, "unapproved Notion write must be held");
+        let d = hook("mcp__notion__notion_update_page", json!({ "page_id": "p1" })).await;
+        assert_eq!(d["decision"], "allow", "Full Auto should allow Notion write: {d}");
+        assert!(!held("notion", "notion-update-page").await, "Codex underscored hook pass must unlock hyphenated Notion write");
+        assert!(held("notion", "notion-update-page").await, "single-use pass must expire after one call");
+
+        assert!(held("gmail-work", "label_message").await);
+        let d2 = hook("mcp__gmail_work__label_message", json!({ "id": "m1" })).await;
+        assert_eq!(d2["decision"], "allow", "Codex underscored plugin id should resolve gmail-work: {d2}");
+        assert!(!held("gmail-work", "label_message").await, "hyphenated plugin pass should unlock forwarder");
+        assert!(held("gmail-work", "label_message").await, "single-use pass stays one-shot");
+    }
+
     /// The break table: every promise of auto mode attacked, with what comes back. `BREAK_TABLE_OUT=<file>` writes it as markdown.
     #[tokio::test]
     async fn break_table_every_promise_attacked() {

@@ -2,6 +2,14 @@
 
 Format: one entry per accepted release. Newest first.
 
+## [v0.1.5] - 2026-12-10
+
+_Verified across `1,862` Rust workspace tests (`0` failed, `4` ignored), `cargo check -p botd --features saas --tests --locked`, `213` static-checked JS files, `4,277` EN/ES translation keys (+ i18n unit & voice-lines checks), `946` server files / `961` repo files `0` privacy-check findings, `78` sober-corner selectors + `54/54` targeted Playwright E2E checks (`approvals`, `phone`, `pills`, `shell`, `spanish`, `voicetalk`, `r1-flows`, `r7-boardroom-briefing`), `20/20` `tests/voice-fixes.js` checks (`0` failed), and `4/4` EN/ES desktop/phone axe accessibility checks (`0` violations, `0` overflow)._
+
+### Fixed
+- **Connected-App Write Approvals Across Codex/ChatGPT Plus (`server/src/plugins.rs`, `server/src/main.rs`, `server/src/builtin/mod.rs`):** Normalized ASCII case and `-`/`_` spelling via `grant_key`, `grant_key_from_full`, and unambiguous fail-closed `get_for_tool` across `review_call`, `plugins_gate`, `custom_change_gate`, `paid_gate_mode`, and `mcp_forward` so Codex-sanitized underscore hook tool names (e.g., `mcp__notion__notion_update_page`, `mcp__gmail_work__label_message`) cleanly match hyphenated MCP tools (`notion-update-page`, `gmail-work`) for single-use write passes instead of returning HTTP `403`.
+- **Live Voice <-> Bot Brain Bridge & Call Transcript Filtering (`web/features/voice.js`, `server/src/features/voice.rs`, `server/src/db.rs`):** Fixed `askBot()` to listen to `status` SSE events alongside `bot` events, buffer replies arriving while `/api/voice/ask` is in flight, settle promptly when `!working`, and fall back to a 2-second poll so live voice no longer hangs for 100s after the Bot brain has already answered; marked `status = "voice"` transcript rows as `"voice": true` and excluded them from live voice instructions, `startChat()`, and `answerFromChat()`, while expanding status/update phrasing detection so old call chatter never hides the Bot's real chat answer.
+
 ## [v0.1.4] - 2026-12-09
 
 _Verified across `1,859` Rust workspace tests (`0` failed, `4` ignored), `cargo check -p botd --features saas --tests --locked`, `213` static-checked JS files, `4,277` EN/ES translation keys (+ i18n unit checks), `961` files `0` privacy-check findings, `78` sober-corner selectors + `45/45` targeted/pills & `7/7` `r1-flows` Playwright E2E checks (`0` failed), and `4/4` EN/ES desktop/phone axe accessibility checks (`0` violations, `0` overflow)._

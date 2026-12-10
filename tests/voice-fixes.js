@@ -94,9 +94,11 @@ const FAKE_WS = `(() => {
     check("a bare okay (and the short reply to it) never becomes a chat message", !after3.some((m) => m.text === "Okay." || m.text === "You're welcome.") && after3.length === n0b);
 
     // 4. Real work: a request goes to the Bot, and the voice is handed what the Bot posted (and speaks it, without posting that speech again).
+    const t4Start = Date.now();
     await say("user", "Please write me a short summary of the project plan"); await tool("t4", "write a short summary of the project plan");
     const r4 = await until(() => toolResult("t4"), "the real answer", 115000);
-    check("a real request reaches the Bot's run and its answer comes back to the voice", typeof r4 === "string" && r4.length > 3 && !/could not|couldn't start/.test(r4), r4);
+    const t4Ms = Date.now() - t4Start;
+    check("a real request reaches the Bot's run and its answer comes back to the voice promptly", typeof r4 === "string" && r4.length > 3 && !/could not|couldn't start|The answer is not in the chat yet/.test(r4) && t4Ms < 20000, `${t4Ms}ms: ${r4}`);
     await say("bot", "Here is the summary: " + String(r4).slice(0, 40)); await turnEnd(); await sleep(800);
 
     // 5. A result that lands while the voice is idle is pushed to the voice as a note, not left unseen.
@@ -164,6 +166,13 @@ const FAKE_WS = `(() => {
     const r3 = await until(() => toolResult("tc3"), "old-result status");
     await page.evaluate(() => { window.__vcAgeShift = 0; });
     check("\"is it done?\" with only an old result in the chat says it is old, not new", /not new|ago/.test(r3), r3.slice(0, 120));
+
+    // C4. Prior voice-only transcript ("Not yet, still working on it.") never hides the Bot's real chat answer on an update question.
+    await api("POST", "/api/voice/transcript", { botId: anchor.id, turns: [{ role: "bot", text: "Not yet, still working on it." }] });
+    await sleep(300);
+    await say("user", "So, do you have the update?"); await tool("tc4", "Do you have the update?");
+    const r4c = await until(() => toolResult("tc4"), "update skips voice transcript");
+    check("update check returns the Bot's real chat answer instead of stale voice transcript", !/Not yet, still working on it/.test(r4c) && /gamma nine|Echo:/i.test(r4c), String(r4c).slice(0, 120));
 
     // 6. The timing of the turns is logged on the server.
     const traces = await api("GET", "/api/voice/trace");

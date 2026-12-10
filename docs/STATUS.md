@@ -9,8 +9,8 @@ track: personal
 stage: launched
 release: R9
 budget: 0/3
-next: monitor v0.1.4 live
-updated: 2026-12-09
+next: monitor v0.1.5 live
+updated: 2026-12-10
 ---
 
 # Status
@@ -24,7 +24,7 @@ updated: 2026-12-09
 (R0–R9 live 2026-12-08 on public release `fe304b87`; G3 accepted for R0–R9.)
 
 ## Quality dashboard
-check: Linux sandbox pass for v0.1.4 (privacy-check 961 clean, js-check 213, i18n 4,277 EN/ES + unit pass, 78 round selectors clean, checkpoint/doctor/install-selfhost dry-run pass; [skip ci] mode) · e2e: PASS 45/45 targeted+pills + 7/7 r1-flows (0 failed) + 4/4 EN/ES axe 0 violations · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace (1,859 passed/0 failed/4 ignored) + cargo check -p botd --features saas --tests --locked + release botd/botctl · live: v0.1.4 deployed to :3000 (2026-12-09)
+check: Linux sandbox pass for v0.1.5 (privacy-check 946 server / 961 repo clean, js-check 213, i18n 4,277 EN/ES + unit/voice-lines pass, 78 round selectors clean, checkpoint/doctor/install-selfhost dry-run pass; [skip ci] mode) · e2e: PASS 54/54 targeted/pills/flows/shell (46 non-shell + 8 shell re-run) + 20/20 voice-fixes + 4/4 EN/ES axe 0 violations · audit: R5-R9 unanimous QA/Review/Security PASS/APPROVE (docs/reports/R5..R9-*.md) · coverage: full Rust workspace (1,862 passed/0 failed/4 ignored) + cargo check -p botd --features saas --tests --locked + release botd/botctl · live: v0.1.5 deployed to :3000 (2026-12-10)
 Open findings: critical 0 · high 0 (R2.2 `bot-worker` OS isolation & R0 SEC-R0-1 closed) · medium 1 (pre-existing loopback/proxy boundary documented in `docs/STAGE4-ROLLOUT.md`) · low 0 (personal login rate limit & `Sec-Fetch-Site` closed in Option 1 hardening)
 
 ## Tasks

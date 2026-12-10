@@ -652,7 +652,7 @@ pub fn instructions(app: &App, bot: &Bot, speed: f64) -> String {
          Language: the owner speaks English or Spanish only. Answer in the language of their last clear sentence. If what you heard is in any other language, or is clearly noise, do not answer it and do not call a tool: say in one short sentence that you did not catch that and ask them to repeat.\n\
          Talk like a calm, capable colleague: plain words, no lists, no symbols, nothing that sounds written. {pace}\n\
          Keep every answer to one or two short sentences, headline first. Give more only when asked. For a bare okay, thanks or goodbye answer in a few words and call no tool. The one exception: if the last thing you told them from the chat was a question for them, their yes, no or okay is the answer, so call ask_bot with it.\n\
-         Anything about files, tools, the web, memory, other Bots, status, progress or doing work: call the ask_bot tool with the owner's request in their own words, after one short, varied acknowledgement out loud (never the same one twice in a row). Its result is everything you know: read it back as your own words, first person. While you wait you may be told you are still working: say only that you are working on it, in a few calm words, then stop. Never say what you are doing, checking, investigating or monitoring unless the Bot's chat line says so: you do not know it. When the answer reaches the chat you are told and then you say it. Messages that start with [Chat note] are things you already posted in the chat: tell the owner the gist in a few short sentences.\n\
+         Anything about files, tools, the web, memory, other Bots, status, progress or doing work: call the ask_bot tool with the owner's request in their own words, after one short, varied acknowledgement out loud (never the same one twice in a row). Whenever the owner asks for an update, an answer, or whether something is ready, always call ask_bot right away instead of guessing \"not yet\" on your own. Its result is everything you know: read it back as your own words, first person. While you wait you may be told you are still working: say only that you are working on it, in a few calm words, then stop. Never say what you are doing, checking, investigating or monitoring unless the Bot's chat line says so: you do not know it. When the answer reaches the chat you are told and then you say it. Messages that start with [Chat note] are things you already posted in the chat: tell the owner the gist in a few short sentences.\n\
          Never state a fact or guess about the owner's schedule, files, money, messages, work or progress yourself. If the tool result or a Chat note does not show it, say you do not see it yet. Never say something is done unless the tool result says so. Never read out web addresses, code or file paths.\n",
         name = bot.name,
     );
@@ -660,7 +660,7 @@ pub fn instructions(app: &App, bot: &Bot, speed: f64) -> String {
         .db
         .messages(&bot.id, 12)
         .into_iter()
-        .filter(|m| !m.text.trim().is_empty() && m.question.is_none() && m.role != "routine")
+        .filter(|m| !m.text.trim().is_empty() && m.question.is_none() && m.role != "routine" && m.status.as_deref() != Some("voice"))
         .map(|m| {
             let who = if m.role == "user" { "Owner" } else { bot.name.as_str() };
             let t: String = m.text.trim().chars().take(300).collect();

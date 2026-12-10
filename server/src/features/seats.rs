@@ -1255,6 +1255,7 @@ pub fn seat_message(app: &Arc<App>, bot_id: &str, seat_msg_id: i64, text: &str) 
         kind: None,
         versions: 0,
         typed: false,
+        voice: false,
     };
     app.enqueue(msg);
 }

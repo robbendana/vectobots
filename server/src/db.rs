@@ -80,6 +80,10 @@ pub struct Message {
     /// What kind of plain note this is ("review", "change"): the app draws it as a small card. Sent only when set.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kind: Option<String>,
+    /// True for call-transcript rows saved with status = "voice", so live voice never mistakes
+    /// its own prior call chatter for a real Bot chat answer. Sent only when true.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub voice: bool,
 }
 
 impl Message {
@@ -254,6 +258,8 @@ fn message_row(r: &Row) -> rusqlite::Result<Message> {
     let (role, error): (String, bool) = (r.get("role")?, r.get("error")?);
     // The owner can open the tool's error text behind a failed run, and the whole brief one Bot sent another.
     let detail: Option<String> = if role == "bot" && error { r.get("detail").unwrap_or(None) } else if role == "peer" { for_bot.clone() } else { None };
+    let status: Option<String> = r.get("status")?;
+    let voice = status.as_deref() == Some("voice");
     Ok(Message {
         id: r.get("id")?,
         bot_id: r.get("bot_id")?,
@@ -262,7 +268,7 @@ fn message_row(r: &Row) -> rusqlite::Result<Message> {
         question: q.and_then(|s| serde_json::from_str(&s).ok()),
         error,
         stopped: r.get("stopped")?,
-        status: r.get("status")?,
+        status,
         from_bot: r.get("from_bot")?,
         created_at: r.get("created_at")?,
         reactions: Vec::new(),
@@ -272,6 +278,7 @@ fn message_row(r: &Row) -> rusqlite::Result<Message> {
         for_bot,
         kind: r.get("kind").unwrap_or(None),
         detail,
+        voice,
     })
 }
 
@@ -614,7 +621,7 @@ impl Db {
         } else {
             let _ = c.execute("DELETE FROM reactions WHERE message_id = ? AND emoji = ? AND who = ?", params![id, emoji, who]);
         }
-        let mut m = Message { id, bot_id: String::new(), role: String::new(), text: String::new(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: Vec::new(), hidden: false, for_bot: None, kind: None, detail: None, versions: 0, typed: false };
+        let mut m = Message { id, bot_id: String::new(), role: String::new(), text: String::new(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: Vec::new(), hidden: false, for_bot: None, kind: None, detail: None, versions: 0, typed: false, voice: false };
         load_reactions(&c, std::slice::from_mut(&mut m));
         Some(m.reactions)
     }

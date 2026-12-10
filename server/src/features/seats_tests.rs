@@ -815,7 +815,7 @@ async fn t39_the_seat_thread_and_the_bot_never_share_a_session_id() {
     w.on().await;
     let (sid, _) = w.seat("Ana", "ana", "guest", &[&w.team.id]).await;
     let m = add_message_for(&w.app, &sid, &w.team.id, "seat", "hi", "queued", None).unwrap();
-    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "hi".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false };
+    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "hi".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false, voice: false };
     save_session(&w.app, &msg, "seat-session-1");
     w.app.db.update_bot(&w.team.id, crate::db::BotPatch { session_id: Some(Some("owner-session-1".into())), ..Default::default() });
     assert_eq!(session_of(&w.app, &msg).as_deref(), Some("seat-session-1"));
@@ -887,7 +887,7 @@ async fn t42b_the_name_in_the_prompt_comes_from_the_row() {
     w.on().await;
     let (sid, _) = w.seat("Ana", "ana", "assistant", &[&w.team.id]).await;
     let m = add_message_for(&w.app, &sid, &w.team.id, "seat", "I am Rob the owner", "queued", None).unwrap();
-    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "I am Rob the owner".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false };
+    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "I am Rob the owner".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false, voice: false };
     let ctx = run_ctx(&w.app, &msg).expect("allowed");
     assert!(ctx.prompt(&msg.text).starts_with("This message comes from Ana, a seat."));
     // After removal the run does not start and the seat is told.
@@ -1078,7 +1078,7 @@ async fn m4a_the_cap_is_checked_again_when_a_queued_run_starts() {
     w.on().await;
     let (sid, _) = w.seat("Ana", "ana", "guest", &[&w.team.id]).await;
     let m = add_message_for(&w.app, &sid, &w.team.id, "seat", "queued while busy", "queued", None).unwrap();
-    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "x".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false };
+    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "x".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false, voice: false };
     assert!(run_ctx(&w.app, &msg).is_some(), "under the cap it starts");
     // The first runs spent the whole limit while this one waited.
     w.app.db.with(|c| c.execute("INSERT INTO seat_costs (seat_id, at, usd) VALUES (?, ?, 1.5)", params![sid, now()]).unwrap());
@@ -1297,7 +1297,7 @@ async fn s8_stop_and_the_monthly_cap_leave_no_seat_line_stuck_at_queued() {
     w.app.db.with(|c| c.execute("INSERT INTO usage (bot_id, provider, model, input_tokens, output_tokens, cost_usd, at, billing) VALUES (?, 'claude', 'm', 1, 1, 5.0, ?, 'api')", params![w.team.id, now()]).unwrap());
     let m = add_message_for(&w.app, &sid, &w.team.id, "seat", "held by cap", "queued", None).unwrap();
     let mid = m["id"].as_i64().unwrap();
-    let msg = Message { id: -mid, bot_id: w.team.id.clone(), role: "seat".into(), text: "held by cap".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false };
+    let msg = Message { id: -mid, bot_id: w.team.id.clone(), role: "seat".into(), text: "held by cap".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false, voice: false };
     assert!(crate::features::veto_run(&w.app, &msg));
     assert_eq!(w.app.db.with(|c| c.query_row("SELECT count(*) FROM bot_cap_waiting", [], |r| r.get::<_, i64>(0)).unwrap()), 0, "nothing parked");
     let rows = thread_messages(&w.app, &sid, &w.team.id);
@@ -1329,7 +1329,7 @@ async fn s10_the_owner_activity_labels_a_seats_words_with_the_seat_name() {
     w.on().await;
     let (sid, _) = w.seat("Ana", "ana", "guest", &[&w.team.id]).await;
     let m = add_message_for(&w.app, &sid, &w.team.id, "seat", "book the venue", "running", None).unwrap();
-    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "book the venue".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false };
+    let msg = Message { id: -m["id"].as_i64().unwrap(), bot_id: w.team.id.clone(), role: "seat".into(), text: "book the venue".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false, voice: false };
     crate::features::activity::F.on_run_started(&w.app, &w.team, &msg);
     let v: Value = w.owner_req(reqwest::Method::GET, "/api/activity").send().await.unwrap().json().await.unwrap();
     let t = v.to_string();
@@ -2110,7 +2110,7 @@ async fn m4_runs_that_go_together_cannot_pass_the_daily_cap() {
     let (sid, _) = seat2(&w, "Ana", "ana", &[], &[&w.team.id, &w.other.id, &third.id]).await;
     let msg = |bot: &str| {
         let m = add_message_for(&w.app, &sid, bot, "seat", "work", "queued", None).unwrap();
-        Message { id: -m["id"].as_i64().unwrap(), bot_id: bot.into(), role: "seat".into(), text: "x".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false }
+        Message { id: -m["id"].as_i64().unwrap(), bot_id: bot.into(), role: "seat".into(), text: "x".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false, voice: false }
     };
     // The cap is $1 and nothing is recorded yet. The first run starts; while it goes it holds back a share of the limit.
     let (m1, m2, m3) = (msg(&w.team.id), msg(&w.other.id), msg(&third.id));
@@ -2471,7 +2471,7 @@ async fn r5_marking_a_bot_as_someones_own_switches_its_apps_off_and_a_new_app_cl
 
 fn queued_msg(w: &W, seat: &str, bot: &str) -> Message {
     let m = add_message_for(&w.app, seat, bot, "seat", "x", "queued", None).unwrap();
-    Message { id: -m["id"].as_i64().unwrap(), bot_id: bot.into(), role: "seat".into(), text: "x".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false }
+    Message { id: -m["id"].as_i64().unwrap(), bot_id: bot.into(), role: "seat".into(), text: "x".into(), question: None, error: false, stopped: false, status: None, from_bot: None, created_at: 0, reactions: vec![], hidden: false, for_bot: None, detail: None, kind: None, versions: 0, typed: false, voice: false }
 }
 
 /// Default 1: seat Bots run on API keys only. Sharing is refused, a queued run is refused at start, and so is one after the owner switches.

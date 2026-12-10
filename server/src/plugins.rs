@@ -481,6 +481,25 @@ pub fn split_tool(full: &str) -> Option<(&str, &str)> {
     (valid_id(id) && !name.is_empty()).then_some((id, name))
 }
 
+/// Canonical ASCII-lowercase, underscore-normalized identifier for MCP grant matching
+/// (so harnesses like Codex that sanitize `-` to `_` match the real MCP plugin/tool name).
+pub fn norm_name(s: &str) -> String {
+    s.to_ascii_lowercase().replace('-', "_")
+}
+
+/// Canonical grant key for `mcp_grants` and `paid_grants`.
+pub fn grant_key(plugin_id: &str, tool: &str) -> String {
+    format!("mcp__{}__{}", norm_name(plugin_id), norm_name(tool))
+}
+
+/// Canonical grant key from a full hook tool name (`mcp__<id>__<tool>`).
+pub fn grant_key_from_full(full: &str) -> String {
+    match split_tool(full) {
+        Some((id, tool)) => grant_key(id, tool),
+        None => norm_name(full),
+    }
+}
+
 /// Plugin servers must be https.
 pub fn valid_url(url: &str) -> bool {
     url.starts_with("https://") && url.len() < 500 && !url.contains(char::is_whitespace) && crate::vault::host(url).contains('.')
@@ -779,6 +798,22 @@ impl Plugins {
 
     pub fn get(&self, id: &str) -> Option<Plugin> {
         self.store().plugins.iter().find(|p| p.id == id).cloned()
+    }
+
+    /// Finds a plugin by exact id first; if missing, falls back to an unambiguous `-`/`_` + case-normalized match.
+    /// Fails closed (`None`) if more than one plugin matches the normalized id.
+    pub fn get_for_tool(&self, id: &str) -> Option<Plugin> {
+        let store = self.store();
+        if let Some(p) = store.plugins.iter().find(|p| p.id == id) {
+            return Some(p.clone());
+        }
+        let want = norm_name(id);
+        let mut matches = store.plugins.iter().filter(|p| norm_name(&p.id) == want);
+        let first = matches.next()?;
+        if matches.next().is_some() {
+            return None;
+        }
+        Some(first.clone())
     }
 
     /// True when a plugin named `base`, or `base-<label>` (a second account, like `vercel-work`), is connected.
@@ -2596,6 +2631,26 @@ mod tests {
         assert!(p.connected(&p.get("gmail-work").unwrap()) && p.connected(&p.get("drive-work").unwrap()));
         assert!(!p.connected(&p.get("gmail-home").unwrap()), "another account stays signed out");
         assert_eq!(p.get("drive-work").unwrap().account.as_deref(), Some("rob@example.com"));
+    }
+
+    #[test]
+    fn norm_and_get_for_tool_handle_hyphens_and_ambiguity() {
+        assert_eq!(norm_name("notion-update-page"), "notion_update_page");
+        assert_eq!(grant_key("gmail-work", "notion-update-page"), "mcp__gmail_work__notion_update_page");
+        assert_eq!(grant_key_from_full("mcp__notion__notion_update_page"), "mcp__notion__notion_update_page");
+        assert_eq!(grant_key_from_full("mcp__notion__notion-update-page"), "mcp__notion__notion_update_page");
+
+        let p = Plugins::with_key(&tmp(), Some([2u8; 32]));
+        p.store().plugins.push(Plugin { id: "gmail-work".into(), name: "Gmail (Work)".into(), ..Default::default() });
+        assert_eq!(p.get_for_tool("gmail-work").unwrap().id, "gmail-work");
+        assert_eq!(p.get_for_tool("gmail_work").unwrap().id, "gmail-work");
+
+        // Exact match still wins; if an ambiguous normalized pair exists without exact match, fail closed.
+        p.store().plugins.push(Plugin { id: "slack-team".into(), name: "Slack 1".into(), ..Default::default() });
+        p.store().plugins.push(Plugin { id: "slack_team".into(), name: "Slack 2".into(), ..Default::default() });
+        assert_eq!(p.get_for_tool("slack-team").unwrap().name, "Slack 1");
+        assert_eq!(p.get_for_tool("slack_team").unwrap().name, "Slack 2");
+        assert!(p.get_for_tool("Slack-Team").is_none());
     }
 }
 

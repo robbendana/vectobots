@@ -682,3 +682,17 @@ fn openai_and_xai_realtime_sessions_mint_tokens_and_keep_single_brain_tools() {
     });
     assert_eq!(recorded, 2);
 }
+
+#[test]
+fn instructions_exclude_voice_transcripts_and_mark_voice_messages() {
+    let w = world();
+    let real_msg = w.app.db.add_bot_message(&w.bot.id, "Real brain update: Notion synced.", None, false, None, None);
+    let voice_msg = w.app.db.add_message(&w.bot.id, "bot", "Not yet, still checking.", None, false, Some("voice"));
+    let ins = instructions(&w.app, &w.bot, 1.0);
+    assert!(ins.contains("Real brain update: Notion synced."), "{ins}");
+    assert!(!ins.contains("Not yet, still checking."), "voice chatter must stay out of live instructions: {ins}");
+    let real_json = serde_json::to_value(&real_msg).unwrap();
+    let voice_json = serde_json::to_value(&voice_msg).unwrap();
+    assert!(real_json.get("voice").is_none(), "{real_json}");
+    assert_eq!(voice_json["voice"], true, "{voice_json}");
+}
